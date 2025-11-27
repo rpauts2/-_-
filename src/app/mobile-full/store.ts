@@ -15,7 +15,7 @@ const getInitialSkill = (level = 1): Skill => {
 };
 
 const getInitialState = (): GameState => ({
-  day: 1, actionsLeft: 5, actionsUsedToday: 0, dailySalary: 0, health: 100, hunger: 50, hygiene: 20, money: 25, motivation: 40,
+  day: 1, actionsLeft: 5, actionsUsedToday: 0, dailySalary: 0, accumulatedProfit: 0, health: 100, hunger: 50, hygiene: 20, money: 25, motivation: 40,
   inventory: [], isGameOver: false, gameoverMessage: '',
   dexterity: getInitialSkill(), charisma: getInitialSkill(), intelligence: getInitialSkill(),
   weather: 'Солнечно', policeAttention: 0, permanentPoliceAttention: 0,
@@ -76,18 +76,22 @@ export const useGameStore = create<GameStore>()(
         }
         return { gameState: { ...s.gameState, [skill]: { ...skillData, xp: newXp } } };
       }),
-      nextDay: () => set((s: any) => ({
-        gameState: {
-          ...s.gameState,
-          day: s.gameState.day + 1,
-          actionsUsedToday: 0,
-          dailySalary: 0,
-          health: clamp(s.gameState.health - 5, 0, 100),
-          hygiene: clamp(s.gameState.hygiene - 3, 0, 100),
-          motivation: clamp(s.gameState.motivation - 2, 0, 100),
-          hunger: clamp(s.gameState.hunger + 5, 0, 100),
-        }
-      })),
+      nextDay: () => set((s: any) => {
+        const profit = s.gameState.company ? Math.round(s.gameState.company.capital * 0.05) : 0;
+        return {
+          gameState: {
+            ...s.gameState,
+            day: s.gameState.day + 1,
+            actionsUsedToday: 0,
+            dailySalary: 0,
+            accumulatedProfit: s.gameState.accumulatedProfit + profit,
+            health: clamp(s.gameState.health - 5, 0, 100),
+            hygiene: clamp(s.gameState.hygiene - 3, 0, 100),
+            motivation: clamp(s.gameState.motivation - 2, 0, 100),
+            hunger: clamp(s.gameState.hunger + 5, 0, 100),
+          }
+        };
+      }),
       reset: () => set(() => ({ gameState: getInitialState(), log: ['День 1: Начало игры!'] })),
     }),
     { name: 'bomzh-simulator' }

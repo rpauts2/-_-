@@ -73,16 +73,34 @@ export default function BusinessPanel({ state }: { state: GameState }) {
     addLog(`📉 Закрыл компанию. Получил $${Math.round(proceeds)}`);
   };
 
+  const collectProfit = () => {
+    if (state.accumulatedProfit <= 0) return;
+    setGameState({ 
+      money: state.money + state.accumulatedProfit,
+      accumulatedProfit: 0 
+    });
+    addLog(`💰 Получил прибыль: $${Math.round(state.accumulatedProfit)}`);
+  };
+
   return (
     <div className="overflow-y-auto h-full p-4 space-y-3">
       {/* Company Info */}
       {state.company && (
-        <div className="bg-gradient-to-r from-blue-900 to-blue-800 p-4 rounded-lg border border-blue-700">
+        <div className="bg-gradient-to-r from-blue-900 to-blue-800 p-4 rounded-lg border border-blue-700 space-y-3">
           <div className="text-sm font-semibold mb-2">💼 {state.company.name}</div>
-          <div className="space-y-1 text-xs text-gray-300 mb-3">
+          <div className="space-y-1 text-xs text-gray-300">
             <div>Капитал: <span className="font-bold text-yellow-300">${Math.round(state.company.capital)}</span></div>
+            <div>Дневная прибыль: <span className="font-bold text-green-300">${Math.round(state.company.capital * 0.05)}</span></div>
+            <div>Накоплено: <span className="font-bold text-orange-300">${Math.round(state.accumulatedProfit)}</span></div>
           </div>
           <div className="space-y-2">
+            <button
+              onClick={collectProfit}
+              disabled={state.accumulatedProfit <= 0}
+              className="w-full bg-yellow-600 hover:bg-yellow-700 disabled:bg-gray-700 text-white py-2 rounded text-sm font-semibold transition"
+            >
+              💵 Получить прибыль
+            </button>
             <button
               onClick={investInCompany}
               className="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded text-sm font-semibold transition"

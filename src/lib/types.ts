@@ -266,6 +266,9 @@ export interface ActiveScheme {
 export interface GameState {
   day: number;
   actionsLeft: number;
+  actionsUsedToday: number;
+  dailySalary: number;
+  accumulatedProfit: number;
   health: number;
   hunger: number;
   hygiene: number;
