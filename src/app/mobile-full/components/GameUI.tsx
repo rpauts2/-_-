@@ -49,23 +49,31 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
   return (
     <div className="h-screen flex flex-col bg-gradient-to-br from-gray-950 via-gray-900 to-gray-800 transition-all duration-300">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-blue-900 p-4 border-b-2 border-purple-700 shadow-2xl animate-pulse" style={{animationDuration: '3s'}}>
-        <div className="flex justify-between items-start mb-2">
-          <div>
-            <h1 className="text-2xl font-bold text-white">🎮 День {gameState.day}</h1>
-            <div className="text-sm text-purple-300 font-semibold mt-1">💰 ${Math.round(gameState.money)}</div>
+      <div className="bg-gradient-to-r from-gray-950 via-purple-900 to-blue-900 p-4 border-b-2 border-purple-700/50 shadow-2xl relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-blue-500/10 opacity-0 hover:opacity-100 transition-opacity" />
+        <div className="relative z-10">
+          <div className="flex justify-between items-start mb-3">
+            <div>
+              <h1 className="text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-yellow-400 to-orange-400">
+                🎮 День {gameState.day}
+              </h1>
+              <div className="text-sm text-yellow-300 font-bold mt-1 flex items-center gap-1">
+                💰 ${Math.round(gameState.money)}
+                {gameState.money > 10000 && <span className="text-xs animate-bounce">💎</span>}
+              </div>
+            </div>
+            <button
+              onClick={onQuit}
+              className="text-xs px-4 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 rounded-lg transition font-bold text-white shadow-md hover:shadow-lg transform hover:scale-105"
+            >
+              🚪 Выход
+            </button>
           </div>
-          <button
-            onClick={onQuit}
-            className="text-xs px-4 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 rounded-lg transition font-bold text-white shadow-md"
-          >
-            🚪 Выход
-          </button>
-        </div>
-        <div className="flex gap-4 text-xs text-gray-300 mt-2">
-          <div>❤️ {Math.round(gameState.health)}/100</div>
-          <div>🍽️ {Math.round(gameState.hunger)}/100</div>
-          <div>🧠 {Math.round(gameState.motivation)}/100</div>
+          <div className="flex gap-3 text-xs font-semibold">
+            <div className="px-3 py-1 bg-red-900/50 rounded-full border border-red-700/50">❤️ {Math.round(gameState.health)}/100</div>
+            <div className="px-3 py-1 bg-orange-900/50 rounded-full border border-orange-700/50">🍽️ {Math.round(gameState.hunger)}/100</div>
+            <div className="px-3 py-1 bg-purple-900/50 rounded-full border border-purple-700/50">🧠 {Math.round(gameState.motivation)}/100</div>
+          </div>
         </div>
       </div>
 
