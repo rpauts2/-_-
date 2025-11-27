@@ -9,6 +9,7 @@ import SkillsPanel from './panels/SkillsPanel';
 import LogPanel from './panels/LogPanel';
 import EventsPanel from './panels/EventsPanel';
 import InventoryPanel from './panels/InventoryPanel';
+import ShopPanel from './panels/ShopPanel';
 
 const TABS = [
   { id: 'stats', label: '📊 Статус', icon: '📊' },
@@ -17,6 +18,7 @@ const TABS = [
   { id: 'events', label: '🎲 События', icon: '🎲' },
   { id: 'skills', label: '🎯 Навыки', icon: '🎯' },
   { id: 'inventory', label: '📦 Инвентарь', icon: '📦' },
+  { id: 'shop', label: '🛒 Магазин', icon: '🛒' },
   { id: 'log', label: '📝 Лог', icon: '📝' },
 ];
 
@@ -48,6 +50,7 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
         {activeTab === 'events' && <EventsPanel state={gameState} />}
         {activeTab === 'skills' && <SkillsPanel state={gameState} />}
         {activeTab === 'inventory' && <InventoryPanel state={gameState} />}
+        {activeTab === 'shop' && <ShopPanel state={gameState} />}
         {activeTab === 'log' && <LogPanel />}
       </div>
 
