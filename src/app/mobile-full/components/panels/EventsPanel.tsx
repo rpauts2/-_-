@@ -2,87 +2,90 @@
 
 import type { GameState } from '@/lib/types';
 import { useGameStore } from '../../store';
-import { randomEvents, conflictEvents } from '@/lib/game-data';
+import { randomEvents } from '@/lib/game-data';
 import { useState } from 'react';
 
 export default function EventsPanel({ state }: { state: GameState }) {
-  const { setGameState, addLog } = useGameStore();
-  const [activeEvent, setActiveEvent] = useState<{ type: 'random' | 'conflict'; index: number } | null>(null);
+  const { setGameState, addLog, addXP } = useGameStore();
+  const [selectedEvent, setSelectedEvent] = useState<typeof randomEvents[0] | null>(null);
 
-  const triggerRandomEvent = () => {
+  const startRandomEvent = () => {
     const event = randomEvents[Math.floor(Math.random() * randomEvents.length)];
-    setActiveEvent({ type: 'random', index: randomEvents.indexOf(event) });
+    setSelectedEvent(event);
   };
 
-  const triggerConflict = () => {
-    const event = conflictEvents[Math.floor(Math.random() * conflictEvents.length)];
-    setActiveEvent({ type: 'conflict', index: conflictEvents.indexOf(event) });
-  };
-
-  const handleEventChoice = (choice: 'A' | 'B', choiceObj: any) => {
-    const result = choiceObj.execute(state);
+  const handleChoice = (option: 'A' | 'B') => {
+    if (!selectedEvent) return;
+    const choice = option === 'A' ? selectedEvent.optionA : selectedEvent.optionB;
+    const result = choice.execute(state);
+    
     if (result.newState) setGameState(result.newState);
     if (result.log) addLog(result.log);
-    setActiveEvent(null);
-  };
+    if ('xp' in result && result.xp) addXP(result.xp.skill, result.xp.amount);
 
-  if (activeEvent) {
-    if (activeEvent.type === 'random') {
-      const event = randomEvents[activeEvent.index];
-      return (
-        <div className="overflow-y-auto h-full p-4 flex flex-col">
-          <div className="mb-4 p-4 bg-blue-900/50 rounded-lg">
-            <h3 className="font-bold text-sm mb-2">📢 {event.name}</h3>
-            <p className="text-xs text-gray-300 mb-4">{event.description}</p>
-            <div className="space-y-2">
-              <button
-                onClick={() => handleEventChoice('A', event.optionA)}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-3 rounded text-xs font-semibold transition text-left"
-              >
-                ✓ {event.optionA.text}
-              </button>
-              <button
-                onClick={() => handleEventChoice('B', event.optionB)}
-                className="w-full bg-gray-700 hover:bg-gray-600 text-white py-2 px-3 rounded text-xs font-semibold transition text-left"
-              >
-                ✗ {event.optionB.text}
-              </button>
-            </div>
-          </div>
-          <button
-            onClick={() => setActiveEvent(null)}
-            className="mt-auto bg-gray-800 hover:bg-gray-700 text-white py-2 rounded text-sm font-semibold transition"
-          >
-            Закрыть
-          </button>
-        </div>
-      );
-    }
-  }
+    setSelectedEvent(null);
+  };
 
   return (
     <div className="overflow-y-auto h-full p-4 space-y-3">
-      <div className="space-y-2">
-        <button
-          onClick={triggerRandomEvent}
-          className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-3 rounded-lg transition"
-        >
-          🎲 Случайное событие
-        </button>
-        <button
-          onClick={triggerConflict}
-          className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-3 rounded-lg transition"
-        >
-          ⚔️ Опасная ситуация
-        </button>
-      </div>
+      {!selectedEvent ? (
+        <div className="space-y-3">
+          <div className="text-sm font-semibold mb-2">🎲 События:</div>
+          <button
+            onClick={startRandomEvent}
+            className="w-full bg-gradient-to-r from-yellow-600 to-yellow-700 hover:from-yellow-700 hover:to-yellow-800 text-white py-3 rounded-lg text-sm font-semibold transition"
+          >
+            🎲 Вызвать случайное событие
+          </button>
 
-      <div className="bg-gray-800 p-3 rounded-lg border border-gray-700 text-xs text-gray-300">
-        <div className="font-semibold mb-2">📊 Статус:</div>
-        <div>🚔 Внимание полиции: {Math.round(state.policeAttention)}</div>
-        <div>⚖️ Долг ростовщика: ${Math.round(state.loanSharkDebt)}</div>
-        <div>🏢 В тюрьме: {state.inJail ? `${state.daysInJail} дней` : 'Нет'}</div>
-      </div>
+          <div className="grid grid-cols-1 gap-1 text-xs max-h-40 overflow-y-auto">
+            {randomEvents.slice(0, 11).map(evt => (
+              <button
+                key={evt.id}
+                onClick={() => setSelectedEvent(evt)}
+                className="p-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded text-left transition"
+              >
+                <div className="font-semibold text-yellow-400">{evt.name}</div>
+                <div className="text-gray-400 text-xs line-clamp-1">{evt.description}</div>
+              </button>
+            ))}
+          </div>
+
+          <div className="bg-blue-900/50 p-3 rounded-lg border border-blue-700 text-xs text-blue-200">
+            <div className="font-semibold mb-1">📊 Всего событий:</div>
+            <div>{randomEvents.length}+ случайных ситуаций</div>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div className="bg-gradient-to-r from-yellow-900 to-amber-900 p-4 rounded-lg border border-yellow-700">
+            <div className="text-sm font-semibold mb-2 text-yellow-300">{selectedEvent.name}</div>
+            <div className="text-xs text-gray-200">{selectedEvent.description}</div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2">
+            <button
+              onClick={() => handleChoice('A')}
+              className="p-3 bg-blue-900 hover:bg-blue-800 border border-blue-700 rounded-lg text-left transition"
+            >
+              <div className="text-sm font-semibold">✅ {selectedEvent.optionA.text}</div>
+            </button>
+            <button
+              onClick={() => handleChoice('B')}
+              className="p-3 bg-red-900 hover:bg-red-800 border border-red-700 rounded-lg text-left transition"
+            >
+              <div className="text-sm font-semibold">❌ {selectedEvent.optionB.text}</div>
+            </button>
+          </div>
+
+          <button
+            onClick={() => setSelectedEvent(null)}
+            className="w-full bg-gray-700 hover:bg-gray-600 text-white py-2 rounded text-xs font-semibold transition"
+          >
+            ↩️ Назад
+          </button>
+        </div>
+      )}
     </div>
   );
 }

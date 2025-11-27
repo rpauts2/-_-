@@ -18,6 +18,7 @@ import SchemePanel from './panels/SchemePanel';
 import MarketEventsPanel from './panels/MarketEventsPanel';
 import DebtPanel from './panels/DebtPanel';
 import RealEstatePanel from './panels/RealEstatePanel';
+import ConflictPanel from './panels/ConflictPanel';
 
 const TABS = [
   { id: 'stats', label: '📊 Статус', icon: '📊' },
@@ -31,6 +32,7 @@ const TABS = [
   { id: 'market', label: '🌍 Рынок', icon: '🌍' },
   { id: 'debt', label: '💳 Долги', icon: '💳' },
   { id: 'realestate', label: '🏠 Недвижимость', icon: '🏠' },
+  { id: 'conflict', label: '⚔️ Конфликт', icon: '⚔️' },
   { id: 'schemes', label: '🕵️ Аферы', icon: '🕵️' },
   { id: 'characters', label: '🤝 Товарищи', icon: '🤝' },
   { id: 'goals', label: '🏆 Цели', icon: '🏆' },
@@ -78,6 +80,7 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
         {activeTab === 'market' && <MarketEventsPanel state={gameState} />}
         {activeTab === 'debt' && <DebtPanel state={gameState} />}
         {activeTab === 'realestate' && <RealEstatePanel state={gameState} />}
+        {activeTab === 'conflict' && <ConflictPanel state={gameState} />}
         {activeTab === 'schemes' && <SchemePanel state={gameState} />}
         {activeTab === 'characters' && <CharactersPanel state={gameState} />}
         {activeTab === 'goals' && <GoalsPanel state={gameState} />}

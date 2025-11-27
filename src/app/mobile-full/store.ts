@@ -138,6 +138,17 @@ export const useGameStore = create<GameStore>()(
           logs.push(`День ${newState.day}: 🌍 ${event.name} - ${event.log}`);
         }
         
+        // Автоматические случайные события (15% шанс в день)
+        if (Math.random() < 0.15) {
+          try {
+            const { randomEvents } = require('@/lib/game-data');
+            const randomEvent = randomEvents[Math.floor(Math.random() * randomEvents.length)];
+            const result = Math.random() < 0.5 ? randomEvent.optionA.execute(newState) : randomEvent.optionB.execute(newState);
+            if (result.newState) Object.assign(newState, result.newState);
+            if (result.log) logs.push(`День ${newState.day}: 🎲 ${randomEvent.name} - ${result.log}`);
+          } catch(e) {}
+        }
+        
         // Обновление статов персонажа
         newState.day += 1;
         newState.actionsUsedToday = 0;
