@@ -33,19 +33,26 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
   const { gameState, nextDay } = useGameStore();
 
   return (
-    <div className="h-screen flex flex-col bg-gray-900">
+    <div className="h-screen flex flex-col bg-gradient-to-br from-gray-950 via-gray-900 to-gray-800">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-900 to-blue-800 p-3 border-b border-blue-700 flex justify-between items-center">
-        <div>
-          <h1 className="text-lg font-bold">День {gameState.day}</h1>
-          <div className="text-xs text-blue-300">${Math.round(gameState.money)}</div>
+      <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-blue-900 p-4 border-b-2 border-purple-700 shadow-lg">
+        <div className="flex justify-between items-start mb-2">
+          <div>
+            <h1 className="text-2xl font-bold text-white">🎮 День {gameState.day}</h1>
+            <div className="text-sm text-purple-300 font-semibold mt-1">💰 ${Math.round(gameState.money)}</div>
+          </div>
+          <button
+            onClick={onQuit}
+            className="text-xs px-4 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 rounded-lg transition font-bold text-white shadow-md"
+          >
+            🚪 Выход
+          </button>
         </div>
-        <button
-          onClick={onQuit}
-          className="text-xs px-3 py-1 bg-red-600 hover:bg-red-700 rounded transition"
-        >
-          Выход
-        </button>
+        <div className="flex gap-4 text-xs text-gray-300 mt-2">
+          <div>❤️ {Math.round(gameState.health)}/100</div>
+          <div>🍽️ {Math.round(gameState.hunger)}/100</div>
+          <div>🧠 {Math.round(gameState.motivation)}/100</div>
+        </div>
       </div>
 
       {/* Content */}
@@ -64,19 +71,19 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
       </div>
 
       {/* Tabs */}
-      <div className="grid gap-1 p-2 bg-gray-800 border-t border-gray-700" style={{ gridTemplateColumns: `repeat(${TABS.length}, 1fr)` }}>
+      <div className="grid gap-1 p-2 bg-gradient-to-r from-gray-900 to-gray-800 border-t-2 border-purple-700" style={{ gridTemplateColumns: `repeat(${TABS.length}, 1fr)` }}>
         {TABS.map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`py-1.5 px-1 rounded text-xs font-semibold transition ${
+            className={`py-2 px-1 rounded-lg text-xs font-bold transition transform ${
               activeTab === tab.id
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                ? 'bg-gradient-to-b from-purple-600 to-purple-700 text-white shadow-lg scale-105'
+                : 'bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white'
             }`}
           >
-            <div className="text-sm">{tab.icon}</div>
-            <div className="text-xs hidden sm:block">{tab.label.split(' ')[1]}</div>
+            <div className="text-lg mb-0.5">{tab.icon}</div>
+            <div className="text-xs hidden sm:block leading-tight">{tab.label.split(' ')[1]}</div>
           </button>
         ))}
       </div>
