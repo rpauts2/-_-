@@ -15,13 +15,20 @@ export default function JobsPanel({ state }: { state: GameState }) {
 
     setGameState({
       hasJob: true,
+      dailySalary: job.salary,
       jobApplication: { jobId: job.id, dayApplied: state.day } as any,
     });
-    addLog(`✅ Получил работу: ${job.title}!`);
+    addLog(`✅ Получил работу: ${job.title}! Зарплата: $${job.salary}`);
+  };
+
+  const claimSalary = () => {
+    if (state.dailySalary <= 0) return;
+    setGameState({ money: state.money + state.dailySalary });
+    addLog(`💰 Получил зарплату: $${state.dailySalary}`);
   };
 
   const quitJob = () => {
-    setGameState({ hasJob: false });
+    setGameState({ hasJob: false, dailySalary: 0 });
     addLog('👋 Уволился с работы');
   };
 
@@ -29,14 +36,23 @@ export default function JobsPanel({ state }: { state: GameState }) {
     <div className="overflow-y-auto h-full p-4 space-y-3">
       {/* Current Job */}
       {state.hasJob && (
-        <div className="bg-gradient-to-r from-green-900 to-green-800 p-4 rounded-lg border border-green-700">
+        <div className="bg-gradient-to-r from-green-900 to-green-800 p-4 rounded-lg border border-green-700 space-y-2">
           <div className="text-sm font-semibold mb-2">💼 Текущая работа:</div>
-          <div className="text-xs text-gray-200 mb-3">Получаешь зарплату за работу каждый день</div>
+          <div className="flex justify-between items-center bg-black/30 p-2 rounded">
+            <span className="text-xs text-gray-300">Дневная зарплата:</span>
+            <span className="text-lg font-bold text-yellow-300">${state.dailySalary}</span>
+          </div>
+          <button
+            onClick={claimSalary}
+            className="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-2 rounded text-sm font-semibold transition"
+          >
+            💰 Получить зарплату
+          </button>
           <button
             onClick={quitJob}
             className="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded text-sm font-semibold transition"
           >
-            Уволиться
+            👋 Уволиться
           </button>
         </div>
       )}
