@@ -25,8 +25,8 @@ const getInitialState = (): GameState => ({
   hasDiploma: false, hasPersonalChef: false, hasGymMembership: false, hasFullInsurance: false,
   addictionLevel: 0, addictionType: 'none', addictionCounter: 0, lastAddictionUseDay: 0,
   injury: 'none', injuryDaysLeft: 0, storage: { money: 0, items: [] },
-  jobApplication: null as any, interviewCooldownUntil: 0, name: 'Игрок', origin: 'worker',
-  activeConflict: null, factionRelations: { bandits: 0, police: 0 },
+  jobApplication: { jobId: '', dayApplied: 0 } as any, interviewCooldownUntil: 0, name: 'Игрок', origin: 'worker',
+  activeConflict: null as any, factionRelations: { bandits: 0, police: 0 },
   companions: [
     { id: 'vasya', name: 'Бомж Васек', isRecruited: false, fedCount: 0, questActive: false, questCompleted: false, permanentBonus: false },
     { id: 'colleague', name: 'Коллега', isRecruited: false, loyalty: 0, isPartner: false, lastMetDay: -7 }
@@ -52,12 +52,12 @@ interface GameStore {
 
 export const useGameStore = create<GameStore>()(
   persist(
-    (set, get) => ({
+    (set: any, get: any) => ({
       gameState: getInitialState(),
       log: ['День 1: Начало игры!'],
-      setGameState: (newState) => set((s) => ({ gameState: { ...s.gameState, ...newState } })),
-      addLog: (msg) => set((s) => ({ log: [...s.log, `День ${s.gameState.day}: ${msg}`] })),
-      addXP: (skill, amount) => set((s) => {
+      setGameState: (newState: any) => set((s: any) => ({ gameState: { ...s.gameState, ...newState } })),
+      addLog: (msg: any) => set((s: any) => ({ log: [...s.log, `День ${s.gameState.day}: ${msg}`] })),
+      addXP: (skill: any, amount: any) => set((s: any) => {
         const skillData = s.gameState[skill];
         const newXp = skillData.xp + amount;
         if (newXp >= skillData.xpToNextLevel) {
@@ -76,7 +76,7 @@ export const useGameStore = create<GameStore>()(
         }
         return { gameState: { ...s.gameState, [skill]: { ...skillData, xp: newXp } } };
       }),
-      nextDay: () => set((s) => ({
+      nextDay: () => set((s: any) => ({
         gameState: {
           ...s.gameState,
           day: s.gameState.day + 1,
