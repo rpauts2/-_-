@@ -44,7 +44,6 @@ export default function ShopPanel({ state }: { state: GameState }) {
       return;
     }
 
-    const dynamicPrice = getDynamicPrice(item.price);
     const newState: Partial<GameState> = {
       money: state.money - dynamicPrice,
     };
