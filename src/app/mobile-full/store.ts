@@ -43,6 +43,7 @@ const getInitialState = (): GameState => ({
   activeGift: null, temporaryIncomeBoost: null, daysWithoutFood: 0, deathByStarvationIn: -1, lastStoryEventDay: 0,
   storyAct: 'act1', vasyaRelationship: 0, colleagueRelationship: 0, endingReached: 'none',
   lastActions: [], criminalPoints: 0, legalPoints: 0,
+  enemies: [], totalWealthLost: 0,
 });
 
 interface GameStore {
@@ -170,6 +171,42 @@ export const useGameStore = create<GameStore>()(
         if (newState.hasRentedApartment || newState.hasApartment) newState.colleagueRelationship = Math.min(100, newState.colleagueRelationship + 5);
         if (newState.company) newState.vasyaRelationship = Math.min(100, newState.vasyaRelationship + 3);
         
+        // ВРАГИ - ДИНАМИЧЕСКАЯ СИСТЕМА
+        if (newState.day % 15 === 0 && Math.random() < 0.4) {
+          const enemyTypes = [
+            { type: 'business_rival', name: 'Конкурент "Ильич"', threat: 30, wealth: 50000 },
+            { type: 'gang_leader', name: 'Авторитет Миша', threat: 60, wealth: 100000 },
+            { type: 'loan_shark', name: 'Ростовщик Семён', threat: 50, wealth: 80000 },
+            { type: 'cop', name: 'Капитан Соколов', threat: 45, wealth: 0 },
+          ];
+          const newEnemy = enemyTypes[Math.floor(Math.random() * enemyTypes.length)];
+          newState.enemies = [...(newState.enemies || []), { 
+            id: `enemy_${newState.day}`,
+            name: newEnemy.name,
+            type: newEnemy.type as any,
+            threat: newEnemy.threat,
+            wealth: newEnemy.wealth,
+            methods: ['sabotage', 'steal', 'intimidate'],
+            allegiance: newState.criminalPoints > newState.legalPoints ? 'legal' : 'criminal',
+            dayMet: newState.day,
+            isActive: true
+          }];
+          logs.push(`⚠️ ВРАГ: Появился ${newEnemy.name}!`);
+        }
+
+        // ВРАГИ АТАКУЮТ
+        if ((newState.enemies || []).length > 0) {
+          (newState.enemies || []).forEach(enemy => {
+            if (!enemy.isActive) return;
+            if (Math.random() < enemy.threat / 100) {
+              const loss = Math.floor(Math.random() * 1000) + 500;
+              newState.money = Math.max(0, newState.money - loss);
+              newState.totalWealthLost = (newState.totalWealthLost || 0) + loss;
+              logs.push(`🔴 АТАКА: ${enemy.name} украл $${loss}!`);
+            }
+          });
+        }
+
         // КОНЦОВКИ
         if (newState.day >= 90) {
           if (newState.money >= 1000000 || (newState.company && newState.company.capital >= 5000000)) {

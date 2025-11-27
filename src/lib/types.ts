@@ -46,6 +46,18 @@ export interface Companion {
     lastMetDay?: number;
 }
 
+export interface Enemy {
+    id: string;
+    name: string;
+    type: 'business_rival' | 'gang_leader' | 'cop' | 'loan_shark';
+    threat: number; // 0-100
+    wealth: number; // их деньги
+    methods: string[]; // как они атакуют
+    allegiance?: 'criminal' | 'legal' | 'neutral';
+    dayMet?: number;
+    isActive: boolean;
+}
+
 export interface StoredItem {
   id: string;
   name: string;
@@ -384,6 +396,10 @@ export interface GameState {
   lastActions: string[];
   criminalPoints: number;
   legalPoints: number;
+  
+  // ВРАГИ
+  enemies: Enemy[];
+  totalWealthLost: number;
 }
 
 

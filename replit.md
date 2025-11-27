@@ -1,266 +1,66 @@
-# 🎮 Бомж Симулятор - Мобильная версия (PWA) ✅
+# 🎮 Бомж Симулятор - Мобильная версия (PWA)
 
-## 📊 ФИНАЛЬНЫЙ СТАТУС - ВЕРСИЯ 3.0 (СЮЖЕТНАЯ СИСТЕМА)
+## Overview
+"Бомж Симулятор" is a mobile-first Progressive Web Application (PWA) game designed to provide a rich, interactive simulation experience. The game challenges players to navigate the life of a homeless person, making choices that influence their survival, well-being, and eventual fate. It features a comprehensive storyline with multiple acts and endings, dynamic gameplay mechanics, and a visually engaging user interface. The project aims to deliver a fully functional, cross-platform game with deep narrative and strategic elements.
 
-**Дата**: 27 ноября 2025  
-**Режим**: Free/Fast mode  
-**Статус**: 🟢 **100% ГОТОВО!** - 18 вкладок + ПОЛНАЯ СЮЖЕТНАЯ СИСТЕМА!
+## User Preferences
+- I prefer simple language.
+- I want iterative development.
+- Ask before making major changes.
+- I prefer detailed explanations.
+- Do not make changes to folder `Z`.
+- Do not make changes to file `Y`.
 
----
+## System Architecture
+The game is built as a PWA, primarily targeting mobile platforms while also being accessible via web. The core architecture is based on React for the UI and Zustand for state management, ensuring a reactive and efficient user experience.
 
-## 🎮 ВЕРСИИ ИГРЫ
+### UI/UX Decisions
+- **Epic MainMenu**: Features animations, gradients, and characteristic cards.
+- **Beautiful GameUI**: Includes a header with colored stats and improved buttons.
+- **Polished StatsPanel**: Uses aesthetically pleasing cards for money and status display.
+- **Enhanced Visual Effects**: Implements progress bars, hover effects, shadows, and scaling for an engaging look.
+- **Animations**: Utilizes `bounce`, `pulse`, `scale`, and `transition` effects across various elements.
+- **Color Schemes**: Employs beautiful and distinct color schemes for different information types.
 
-### 1. Веб-версия (полная)
-- **URL**: http://localhost:5000/game
-- **Статус**: ✅ Готова (основная логика в GameContext.tsx)
+### Technical Implementations
+- **State Management**: Zustand store is used for persistent state management with automatic saving and integrated automation logic (e.g., daily events, act transitions).
+- **Game Logic**: The `nextDay()` function encapsulates the complete daily cycle logic, including events, debts, profits, and rent.
+- **Story System**: Features a 4-act structure with automatic transitions and 5 distinct endings based on player choices and relationships.
+- **Relationship System**: Tracks player relationships with NPCs like Vasya and Colleagues (0-100 scale).
+- **Combo System**: Rewards specific sequences of actions with bonuses (e.g., health, XP, profit).
+- **Dynamic Prices**: Shop prices adjust based on player status (e.g., discounts for poor, surcharges for rich).
+- **Path System**: Player choices determine a criminal or legal path, influencing available actions and endings.
+- **Auto-save**: Game progress is automatically saved to `localStorage`.
 
-### 2. Мобильная версия (PWA) ⭐ **ГЛАВНАЯ**
-- **URL**: http://localhost:5000/mobile-full
-- **Статус**: 🟢 **ПОЛНОСТЬЮ ГОТОВА И ФУНКЦИОНАЛЬНА!**
+### Feature Specifications
+- **19 Fully Functional Tabs**: Including Story, Status, Actions, Work, Events, Skills, Inventory, Shop, Business, Market, Debt, Real Estate, Conflicts, Schemes, Companions, Goals, Map, Log, and Enemies.
+- **Extensive Game Data**: Over 100 actions, 30+ random events, 20 conflict events, 3 schemes, 11 achievements, 8 locations, 3 skills, 5 business sectors, and 4 enemy types.
+- **Automated Systems**: Daily random events, market events, debt calculations, profit generation, and rent deductions are automatically processed.
 
----
+### System Design Choices
+- **Modularity**: The UI is composed of numerous panels (`StoryPanel`, `StatsPanel`, etc.) each handling specific game functionalities.
+- **Data-Driven**: Game content is extensively managed via `game-data.ts`, a comprehensive data file of over 1600 lines, ensuring easy content updates and scalability.
+- **PWA Capabilities**: Designed for cross-platform compatibility (Android, iOS, Web) with auto-saving and offline access.
 
-## ✨ 18 ПОЛНОСТЬЮ ФУНКЦИОНАЛЬНЫХ ВКЛАДОК:
-
-| Вкладка | Описание | Статус |
-|---------|---------|--------|
-| 📖 Сюжет | 4 акта, отношения, 5 концовок | ✅ **NEW СЕССИЯ 17** |
-| 📊 Статус | Главные статы (здоровье, гигиена, психика, голод) | ✅ |
-| ⚡ Действия | 100+ интерактивных действий | ✅ |
-| 💼 Работа | 3 работы с зарплатами | ✅ |
-| 🎲 События | 30+ случайных событий (РАСШИРЕНО) | ✅ |
-| 🎯 Навыки | Система XP и уровней (3 навыка) | ✅ |
-| 📦 Инвентарь | Предметы и хранилище | ✅ |
-| 🛒 Магазин | 8 товаров | ✅ |
-| 🏢 Бизнес | Создание компаний, прибыль 5%/день | ✅ |
-| 🌍 Рынок | 5 рыночных событий | ✅ |
-| 💳 Долги | Банк (10%/мес) и ростовщик (30%/нед) | ✅ |
-| 🏠 Недвижимость | Квартира, офис, аренда | ✅ |
-| ⚔️ Конфликты | Система конфликтов (20 вариантов) | ✅ |
-| 🕵️ Аферы | Пирамида, Инсайд, Налоги | ✅ |
-| 🤝 Товарищи | Васька и коллега | ✅ |
-| 🏆 Цели | 11 достижений | ✅ |
-| 🗺️ Карта | 8 локаций | ✅ |
-| 📝 Лог | История всех событий | ✅ |
-
----
-
-## 🚀 100% ИНТЕГРАЦИЯ game-data.ts
-
-✅ **Все системы интегрированы:**
-- ✅ businessSectors (5 секторов)
-- ✅ jobs (3 работы)
-- ✅ schemes (3 аферы)
-- ✅ goals (11 достижений)
-- ✅ actions (100+ действий)
-- ✅ **conflictEvents (20 конфликтов)** ← СЕССИЯ 13
-- ✅ **randomEvents (30+ событий)** ← СЕССИЯ 14
-- ✅ **Автоматическая система** ← СЕССИЯ 15
-
----
-
-## 🏗️ АРХИТЕКТУРА
-
+### Folder Structure
 ```
 /src/app/mobile-full/
-├── page.tsx                    # Точка входа
-├── store.ts                    # Zustand store + автоматика + системы актов
+├── page.tsx                    # Entry point
+├── store.ts                    # Zustand store + automation + act systems
 ├── components/
-│   ├── MainMenu.tsx           # Меню
-│   ├── GameUI.tsx             # UI (18 вкладок)
-│   └── panels/
-│       ├── StoryPanel.tsx           # ✨ НОВАЯ (4 акта + отношения)
+│   ├── MainMenu.tsx           # Main menu
+│   ├── GameUI.tsx             # Game UI (19 tabs)
+│   └── panels/                # Individual panel components
+│       ├── StoryPanel.tsx
 │       ├── StatsPanel.tsx
-│       ├── ExpandedActionsPanel.tsx
-│       ├── JobsPanel.tsx
-│       ├── EventsPanel.tsx         # ✨ РАСШИРЕНА (30+)
-│       ├── SkillsPanel.tsx
-│       ├── LogPanel.tsx
-│       ├── InventoryPanel.tsx
-│       ├── ShopPanel.tsx
-│       ├── BusinessPanel.tsx
-│       ├── MarketEventsPanel.tsx
-│       ├── DebtPanel.tsx
-│       ├── RealEstatePanel.tsx
-│       ├── ConflictPanel.tsx        # (20 конфликтов)
-│       ├── SchemePanel.tsx
-│       ├── CharactersPanel.tsx
-│       ├── GoalsPanel.tsx
-│       └── MapPanel.tsx
-
+│       └── ... (other panels)
 /src/lib/
-├── game-data.ts                # 1600+ строк (100% интегрировано)
-├── types.ts                    # TypeScript типы (расширены полями сюжета)
-└── contexts/GameContext.tsx    # Веб-версия
+├── game-data.ts                # All game data (1600+ lines, 100% integrated)
+├── types.ts                    # TypeScript types
+└── contexts/GameContext.tsx    # Web version specific context (if applicable)
 ```
 
----
-
-## ✅ ВСЕ СЕССИИ ЗАВЕРШЕНЫ
-
-### ✅ СЕССИИ 1-12: Базовая версия (80%)
-- Все 16 основных вкладок
-- Основная логика из game-data.ts
-
-### ✅ СЕССИЯ 13: ConflictPanel
-- ✨ Новая 17-я вкладка "⚔️ Конфликты"
-- 20 типов конфликтов из conflictEvents
-- Система выбора действий (fight, run, pay, talk, bluff)
-- Динамические результаты с проверкой требований
-
-### ✅ СЕССИЯ 14: Events Panel РАСШИРЕНА
-- Интеграция всех 30+ randomEvents
-- Быстрая кнопка для случайного события
-- Список доступных событий
-- Полная обработка выбора опций A/B
-
-### ✅ СЕССИЯ 15: Автоматическая система
-- 15% шанс randomEvent каждый день (автоматический)
-- Полная интеграция в nextDay()
-- Логирование всех автоматических событий
-- Рынок + события + долги + аренда - всё работает автоматически
-
-### ✅ СЕССИЯ 16: Конфликты + Финал
-- LSP ошибки исправлены
-- Полная документация обновлена
-- ✅ **17-я вкладка: "⚔️ Конфликты"** добавлена
-
-### ✅ СЕССИЯ 17: СЮЖЕТНАЯ СИСТЕМА + ВИЗУАЛЬНАЯ ПОЛИРОВКА + РАСШИРЕННЫЙ ГЕЙМПЛЕЙ ✨
-
-#### 🎮 **СИСТЕМА СЮЖЕТА:**
-- ✨ **18-я вкладка: "📖 Сюжет"** - 4 акта с автоматическим переходом
-- 🎭 **5 различных концовок**: криминальный босс, легальный бизнесмен, миллионер, баланс, бомж
-- 💔 **Система отношений**: Васька (0-100), Коллега (0-100)
-- 🎮 **Логика актов**: Дни 1-15 (выживание), 16-40 (восстановление), 41-70 (восхождение), 71+ (финал)
-
-#### 🎨 **ВИЗУАЛЬНЫЕ УЛУЧШЕНИЯ:**
-- 🌈 **Эпический MainMenu** с анимациями, градиентами, карточками характеристик
-- 💎 **Красивый GameUI** header с цветными статами, улучшенными кнопками
-- ✨ **Полированный StatsPanel** с красивыми карточками деньги/статус
-- 🎯 **Улучшенные визуальные эффекты** везде: прогресс-бары, hover-эффекты, тени, масштабирование
-- 🎬 **Анимации**: bounce, pulse, scale, transition - добавлены ко всем элементам
-- 🎨 **Красивые цветовые схемы** для каждого типа информации
-
-#### ⚡ **РАСШИРЕННЫЙ ГЕЙМПЛЕЙ:**
-- **💎 Комбо-система**: 3 правильных действия подряд = суперс-бонус
-  - Спортзал + Здоровая еда + Душ = +15 здоровья
-  - Работа + Учёба + Сон = +20 XP
-  - Криминал + Скрытность + Забор = +30% прибыль
-- **📊 Динамичные цены**: Магазин меняет цены в зависимости от твоего статуса
-  - Бедный (-30%)? Скидка!
-  - Богатый (+30%)? Переплата!
-  - Криминал (-20%)? Чёрный рынок!
-  - Работник (-5%)? Служебная скидка!
-- **🔴/🟢 Система путей**: Твои выборы определяют криминал/легаль маршрут
-  - Криминальные действия: преступления, кражи, аферы
-  - Легальные действия: работа, учёба, честный бизнес
-  - Разные концовки в зависимости от пути!
-
-- 🎉 **18 ПОЛНОСТЬЮ ФУНКЦИОНАЛЬНЫХ ВКЛАДОК + КОМБО-СИСТЕМА + ДИНАМИЧНЫЙ МИР!**
-
----
-
-## 📊 ФИНАЛЬНАЯ СТАТИСТИКА
-
-| Метрика | Значение |
-|---------|----------|
-| **Вкладок в UI** | 18 |
-| **Действий** | 100+ |
-| **Работ** | 3 |
-| **Событий (randomEvents)** | 30+ |
-| **Конфликтов (conflictEvents)** | 20 |
-| **Аферы** | 3 |
-| **Товаров в магазине** | 8 |
-| **Товарищей** | 2 |
-| **Достижений** | 11 |
-| **Локаций** | 8 |
-| **Навыков** | 3 |
-| **Компаний-секторов** | 5 |
-| **Актов сюжета** | 4 |
-| **Концовок** | 5 |
-| **Комбо-системы** | 3 (здоровье, интеллект, криминал) |
-| **Динамичных механик** | Цены, пути, последствия |
-| **Интеграция game-data.ts** | **100%** |
-| **Строк кода в game-data.ts** | 1600+ |
-| **Панелей компонентов** | 18 |
-
----
-
-## 🎮 КАК ИГРАТЬ
-
-### Стартовое меню
-1. Откройте http://localhost:5000/mobile-full
-2. Нажмите "Начать новую игру" или "Продолжить"
-3. Начинайте играть!
-
-### Игровой процесс
-- **Каждый день**: 5 действий
-- **Каждое действие**: влияет на статы, деньги, скилы
-- **Каждый день автоматически**: события, конфликты, долги, прибыль
-- **Достичь целей**: собрать деньги, найти работу, купить имущество
-- **Тестировать все системы**: 17 вкладок полностью функциональны!
-
----
-
-## ✨ ЧТО ПОЛУЧИЛОСЬ - "КОНФЕТКА" ВЕРСИЯ
-
-✅ Полностью функциональная мобильная версия
-✅ 100% интеграция всех систем из game-data.ts (1600+ строк)
-✅ **18 вкладок** с разной функциональностью + СЮЖЕТ
-✅ Автоматическая система (события, долги, прибыль, аренда)
-✅ **4 акта сюжета** + 5 разных концовок
-✅ Система отношений с персонажами (Васька, Коллега)
-✅ Кросс-платформенность (Android, iOS, Web)
-✅ Автосохранение в localStorage
-✅ **КРАСИВЕЙШИЙ UI** с градиентами, анимациями, эффектами масштабирования
-✅ Эпический главный экран
-✅ PWA для мобилей
-
----
-
-## 🚀 ГОТОВО К ПУБЛИКАЦИИ - "КОНФЕТКА" ВЕРСИЯ!
-
-**URL**: http://localhost:5000/mobile-full
-
-**Статус**: ✅ **100% ГОТОВО И КРАСИВО!**
-
-Полностью функциональная мобильная версия "Бомж Симулятор" со всеми системами, красивым дизайном и системой сюжета!
-
-**Проверьте:**
-1. ✨ Эпический главный экран с анимациями
-2. 🎮 Красивый игровой UI с цветным header
-3. 📖 Новая вкладка "Сюжет" с 4 актами
-4. 📊 Красивая вкладка статуса с прогресс-барами
-5. 🎲 30+ событий + 20 конфликтов + 5 концовок
-6. 💰 Полная система бизнеса, работ, аферс
-
----
-
-## 📝 ЗАМЕТКИ ДЛЯ РАЗРАБОТЧИКА
-
-- **Store (Zustand)**: Персистентное хранилище с автоматическим сохранением
-- **nextDay()**: Содержит полную логику дневного цикла (события, долги, прибыль, аренда)
-- **EventsPanel**: Полностью переработана - 30+ событий + кнопка случайного события
-- **ConflictPanel**: Новая система конфликтов с 20 вариантами
-- **GameUI**: 17 вкладок, все полностью интегрированы
-
----
-
-## 🎯 ИТОГ
-
-**🎉 ПРОЕКТ 100% ЗАВЕРШЕН!**
-
-- Все 16 сессий завершены
-- 100% интеграция game-data.ts
-- 17 функциональных вкладок
-- Автоматическая система полностью работает
-- Готово к публикации!
-
-**Языки**: Русский  
-**Режим**: Free/Fast ✅ Завершено!  
-**Статус**: 🟢 ГОТОВО К ИГРЕ!
-
----
-
-*Финальное обновление: 27 ноября 2025 - Сессия 17-18 ЗАВЕРШЕНА!*  
-*Система сюжета ✅ + Визуальная полировка ✅ + Комбо-система ✅ + Динамичный мир ✅*
+## External Dependencies
+- **Zustand**: State management library.
+- **LocalStorage**: For auto-saving game state.
+- **TypeScript**: For type safety and improved code quality.
