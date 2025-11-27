@@ -45,9 +45,9 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
   const { gameState, nextDay } = useGameStore();
 
   return (
-    <div className="h-screen flex flex-col bg-gradient-to-br from-gray-950 via-gray-900 to-gray-800">
+    <div className="h-screen flex flex-col bg-gradient-to-br from-gray-950 via-gray-900 to-gray-800 transition-all duration-300">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-blue-900 p-4 border-b-2 border-purple-700 shadow-lg">
+      <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-blue-900 p-4 border-b-2 border-purple-700 shadow-2xl animate-pulse" style={{animationDuration: '3s'}}>
         <div className="flex justify-between items-start mb-2">
           <div>
             <h1 className="text-2xl font-bold text-white">🎮 День {gameState.day}</h1>

@@ -15,7 +15,7 @@ export default function SchemePanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
 
   const startScheme = (schemeId: string) => {
-    const scheme = schemes.find(s => s.id === schemeId);
+    const scheme = schemes[schemeId as keyof typeof schemes];
     if (!scheme) return;
 
     const canStart = 

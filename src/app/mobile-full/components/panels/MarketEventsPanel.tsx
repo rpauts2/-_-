@@ -15,7 +15,7 @@ export default function MarketEventsPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
 
   const triggerEvent = (eventId: string) => {
-    const event = marketEvents.find(e => e.id === eventId);
+    const event = marketEvents.find(e => String(e.text).includes(eventId));
     if (!event || !state.company) return;
 
     const newCapital = Math.round(state.company.capital * event.effect);
