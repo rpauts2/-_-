@@ -8,6 +8,7 @@ import { useState } from 'react';
 export default function JobsPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
   const [lastAppliedJob, setLastAppliedJob] = useState<string | null>(null);
+  const [interviewResult, setInterviewResult] = useState<{ type: 'success' | 'failure'; job: string } | null>(null);
 
   const applyForJob = (job: Job) => {
     if (!job.requirements(state)) {
@@ -31,12 +32,15 @@ export default function JobsPanel({ state }: { state: GameState }) {
         jobApplication: { jobId: job.id, dayApplied: state.day } as any,
       });
       addLog(`🎉 СОБЕСЕДОВАНИЕ ПРОЙДЕНО! Получил работу: ${job.title}! Зарплата: $${job.salary}`);
+      setInterviewResult({ type: 'success', job: job.title });
     } else {
       addLog(`😞 Собеседование не прошло. Попробуй еще раз или улучши харизму!`);
+      setInterviewResult({ type: 'failure', job: job.title });
     }
 
     setLastAppliedJob(job.id);
     setTimeout(() => setLastAppliedJob(null), 2000); // Разблокировка через 2 секунды
+    setTimeout(() => setInterviewResult(null), 3000); // Очистить результат через 3 секунды
   };
 
   const claimSalary = () => {
@@ -52,6 +56,19 @@ export default function JobsPanel({ state }: { state: GameState }) {
 
   return (
     <div className="overflow-y-auto h-full p-4 space-y-3">
+      {/* Interview Result Alert */}
+      {interviewResult && (
+        <div className={`fixed top-4 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-lg font-bold text-white shadow-lg animate-bounce z-50 ${
+          interviewResult.type === 'success'
+            ? 'bg-gradient-to-r from-green-600 to-green-700'
+            : 'bg-gradient-to-r from-red-600 to-red-700'
+        }`}>
+          {interviewResult.type === 'success'
+            ? `🎉 УСПЕХ! Ты нанят на работу ${interviewResult.job}!`
+            : `😞 Неудача! Собеседование на ${interviewResult.job} не прошло!`}
+        </div>
+      )}
+
       {/* Current Job */}
       {state.hasJob && (
         <div className="bg-gradient-to-r from-green-900 to-green-800 p-4 rounded-lg border border-green-700 space-y-2">
