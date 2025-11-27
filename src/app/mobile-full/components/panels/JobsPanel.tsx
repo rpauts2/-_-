@@ -3,9 +3,11 @@
 import type { GameState, Job } from '@/lib/types';
 import { useGameStore } from '../../store';
 import { jobs } from '@/lib/game-data';
+import { useState } from 'react';
 
 export default function JobsPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
+  const [lastAppliedJob, setLastAppliedJob] = useState<string | null>(null);
 
   const applyForJob = (job: Job) => {
     if (!job.requirements(state)) {
@@ -13,12 +15,28 @@ export default function JobsPanel({ state }: { state: GameState }) {
       return;
     }
 
-    setGameState({
-      hasJob: true,
-      dailySalary: job.salary,
-      jobApplication: { jobId: job.id, dayApplied: state.day } as any,
-    });
-    addLog(`✅ Получил работу: ${job.title}! Зарплата: $${job.salary}`);
+    if (lastAppliedJob === job.id) {
+      addLog(`⏳ Ты уже подал заявку на эту работу! Жди результатов.`);
+      return;
+    }
+
+    // Случайный успех собеседования
+    const successChance = Math.min(state.charisma.level * 10 + 40, 90); // 40-90% в зависимости от харизмы
+    const success = Math.random() * 100 < successChance;
+
+    if (success) {
+      setGameState({
+        hasJob: true,
+        dailySalary: job.salary,
+        jobApplication: { jobId: job.id, dayApplied: state.day } as any,
+      });
+      addLog(`🎉 СОБЕСЕДОВАНИЕ ПРОЙДЕНО! Получил работу: ${job.title}! Зарплата: $${job.salary}`);
+    } else {
+      addLog(`😞 Собеседование не прошло. Попробуй еще раз или улучши харизму!`);
+    }
+
+    setLastAppliedJob(job.id);
+    setTimeout(() => setLastAppliedJob(null), 2000); // Разблокировка через 2 секунды
   };
 
   const claimSalary = () => {
@@ -80,14 +98,16 @@ export default function JobsPanel({ state }: { state: GameState }) {
               </div>
               <button
                 onClick={() => canApply && applyForJob(job)}
-                disabled={!canApply}
+                disabled={!canApply || lastAppliedJob === job.id}
                 className={`w-full py-1 rounded text-xs font-semibold transition ${
-                  canApply
-                    ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                    : 'bg-gray-700 text-gray-500 cursor-not-allowed'
+                  !canApply
+                    ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
+                    : lastAppliedJob === job.id
+                    ? 'bg-purple-600 text-white animate-pulse cursor-wait'
+                    : 'bg-blue-600 hover:bg-blue-700 text-white'
                 }`}
               >
-                {canApply ? 'Устроиться' : 'Недоступна'}
+                {!canApply ? '❌ Недоступна' : lastAppliedJob === job.id ? '⏳ Собеседование...' : '🎤 Пройти собеседование'}
               </button>
             </div>
           );
