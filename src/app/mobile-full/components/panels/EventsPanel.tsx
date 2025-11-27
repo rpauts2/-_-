@@ -21,7 +21,6 @@ export default function EventsPanel({ state }: { state: GameState }) {
     
     if (result.newState) setGameState(result.newState);
     if (result.log) addLog(result.log);
-    if ('xp' in result && result.xp) addXP(result.xp.skill, result.xp.amount);
 
     setSelectedEvent(null);
   };

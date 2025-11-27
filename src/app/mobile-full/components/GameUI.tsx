@@ -19,8 +19,10 @@ import MarketEventsPanel from './panels/MarketEventsPanel';
 import DebtPanel from './panels/DebtPanel';
 import RealEstatePanel from './panels/RealEstatePanel';
 import ConflictPanel from './panels/ConflictPanel';
+import StoryPanel from './panels/StoryPanel';
 
 const TABS = [
+  { id: 'story', label: '📖 Сюжет', icon: '📖' },
   { id: 'stats', label: '📊 Статус', icon: '📊' },
   { id: 'actions', label: '⚡ Действия', icon: '⚡' },
   { id: 'jobs', label: '💼 Работа', icon: '💼' },
@@ -69,6 +71,7 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
 
       {/* Content */}
       <div className="flex-1 overflow-hidden">
+        {activeTab === 'story' && <StoryPanel state={gameState} />}
         {activeTab === 'stats' && <StatsPanel state={gameState} />}
         {activeTab === 'actions' && <ExpandedActionsPanel state={gameState} onNextDay={nextDay} />}
         {activeTab === 'jobs' && <JobsPanel state={gameState} />}

@@ -41,6 +41,7 @@ const getInitialState = (): GameState => ({
   drugPrice: 50, weaponPrice: 100, taxRisk: 0, daysWorkedOffice: 0,
   inJail: false, daysInJail: 0, loanSharkDebt: 0, daysSinceLoanSharkPayment: 0, bankLoanDebt: 0,
   activeGift: null, temporaryIncomeBoost: null, daysWithoutFood: 0, deathByStarvationIn: -1, lastStoryEventDay: 0,
+  storyAct: 'act1', vasyaRelationship: 0, colleagueRelationship: 0, endingReached: 'none',
 });
 
 interface GameStore {
@@ -147,6 +148,45 @@ export const useGameStore = create<GameStore>()(
             if (result.newState) Object.assign(newState, result.newState);
             if (result.log) logs.push(`День ${newState.day}: 🎲 ${randomEvent.name} - ${result.log}`);
           } catch(e) {}
+        }
+        
+        // СИСТЕМА АКТОВ
+        if (newState.day <= 15 && newState.storyAct === 'act1') newState.storyAct = 'act1';
+        else if (newState.day > 15 && newState.day <= 40 && newState.storyAct === 'act1') {
+          newState.storyAct = 'act2';
+          logs.push(`📖 АКТ 2: Восстановление начинается!`);
+        }
+        else if (newState.day > 40 && newState.day <= 70 && newState.storyAct !== 'act4') {
+          newState.storyAct = 'act3';
+          logs.push(`📖 АКТ 3: Восхождение! Ты меняешься!`);
+        }
+        else if (newState.day > 70) {
+          newState.storyAct = 'act4';
+          logs.push(`📖 АКТ 4: Финал! Какой будет твой выбор?`);
+        }
+        
+        // ОТНОШЕНИЯ
+        if (newState.hasRentedApartment || newState.hasApartment) newState.colleagueRelationship = Math.min(100, newState.colleagueRelationship + 5);
+        if (newState.company) newState.vasyaRelationship = Math.min(100, newState.vasyaRelationship + 3);
+        
+        // КОНЦОВКИ
+        if (newState.day >= 90) {
+          if (newState.money >= 1000000 || (newState.company && newState.company.capital >= 5000000)) {
+            newState.endingReached = 'rich';
+            logs.push(`🎉 КОНЕЦ: Ты очень богат!`);
+          } else if (newState.hasJob && newState.hasApartment && newState.intelligence.level >= 5) {
+            newState.endingReached = 'legitimate';
+            logs.push(`🎉 КОНЕЦ: Ты стал уважаемым человеком!`);
+          } else if (newState.activeScheme || newState.hasDarkBusiness) {
+            newState.endingReached = 'criminal';
+            logs.push(`🎉 КОНЕЦ: Ты криминальный босс!`);
+          } else if (newState.money < 100) {
+            newState.endingReached = 'homeless';
+            logs.push(`🎉 КОНЕЦ: Ты остался бомжом...`);
+          } else {
+            newState.endingReached = 'balanced';
+            logs.push(`🎉 КОНЕЦ: Сбалансированная жизнь`);
+          }
         }
         
         // Обновление статов персонажа

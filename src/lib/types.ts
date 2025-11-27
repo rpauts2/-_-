@@ -373,6 +373,12 @@ export interface GameState {
   deathByStarvationIn: number;
 
   lastStoryEventDay: number;
+  
+  // СЮЖЕТНАЯ СИСТЕМА
+  storyAct: 'act1' | 'act2' | 'act3' | 'act4';
+  vasyaRelationship: number;
+  colleagueRelationship: number;
+  endingReached: 'none' | 'criminal' | 'legitimate' | 'rich' | 'homeless';
 }
 
 
