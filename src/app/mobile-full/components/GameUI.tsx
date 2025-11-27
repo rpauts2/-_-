@@ -12,6 +12,7 @@ import InventoryPanel from './panels/InventoryPanel';
 import ShopPanel from './panels/ShopPanel';
 import CharactersPanel from './panels/CharactersPanel';
 import GoalsPanel from './panels/GoalsPanel';
+import MapPanel from './panels/MapPanel';
 
 const TABS = [
   { id: 'stats', label: '📊 Статус', icon: '📊' },
@@ -23,6 +24,7 @@ const TABS = [
   { id: 'shop', label: '🛒 Магазин', icon: '🛒' },
   { id: 'characters', label: '🤝 Товарищи', icon: '🤝' },
   { id: 'goals', label: '🏆 Цели', icon: '🏆' },
+  { id: 'map', label: '🗺️ Карта', icon: '🗺️' },
   { id: 'log', label: '📝 Лог', icon: '📝' },
 ];
 
@@ -57,6 +59,7 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
         {activeTab === 'shop' && <ShopPanel state={gameState} />}
         {activeTab === 'characters' && <CharactersPanel state={gameState} />}
         {activeTab === 'goals' && <GoalsPanel state={gameState} />}
+        {activeTab === 'map' && <MapPanel state={gameState} />}
         {activeTab === 'log' && <LogPanel />}
       </div>
 
