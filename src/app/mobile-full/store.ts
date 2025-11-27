@@ -163,28 +163,39 @@ export const useGameStore = create<GameStore>()(
         // ГАРАНТИРОВАННОЕ СОБЫТИЕ: Встреча с Васьком (День 5+)
         // 100% ВЕРОЯТНОСТЬ! Срабатывает когда день >= 5 И Васька еще не рекрутирован
         if (newState.day >= 5 && !newState.companions.find(c => c.id === 'vasya')?.isRecruited && !newState.vasyaEventTriggered) {
+          logs.push(`День ${newState.day}: 🎲 ПРОВЕРКА СОБЫТИЯ ВАСЬКИ...`);
           try {
             const { randomEvents } = require('@/lib/game-data');
             const meetVasyaEvent = randomEvents.find(e => e.id === 'meet_vasya');
             if (meetVasyaEvent) {
-              const result = Math.random() < 0.5 ? meetVasyaEvent.optionA.execute(newState) : meetVasyaEvent.optionB.execute(newState);
+              logs.push(`День ${newState.day}: 🎲 СОБЫТИЕ ВАСЬКИ НАЙДЕНО!`);
+              // 50% шанс выбрать опцию
+              const chosenOption = Math.random() < 0.5;
+              const result = chosenOption ? meetVasyaEvent.optionA.execute(newState) : meetVasyaEvent.optionB.execute(newState);
               if (result.newState) Object.assign(newState, result.newState);
-              if (result.log) logs.push(`День ${newState.day}: 🎲 ${meetVasyaEvent.name} - ${result.log}`);
-              newState.vasyaEventTriggered = true; // Отметить, что событие произошло
+              if (result.log) logs.push(`День ${newState.day}: 👤 ВСТРЕЧА С ВАСЬКОМ - ${result.log}`);
+              newState.vasyaEventTriggered = true;
+              logs.push(`День ${newState.day}: ✅ СОБЫТИЕ ВАСЬКИ ВЫПОЛНЕНО!`);
+            } else {
+              logs.push(`День ${newState.day}: ❌ СОБЫТИЕ ВАСЬКИ НЕ НАЙДЕНО В БАЗЕ!`);
             }
           } catch(e) {
-            console.error('Error in Vasya event:', e);
+            logs.push(`День ${newState.day}: ⚠️ ОШИБКА В СОБЫТИИ ВАСЬКИ: ${String(e)}`);
           }
         }
 
         // ГАРАНТИРОВАННОЕ СОБЫТИЕ: Встреча с Колегой (День 10+)
         // 100% ВЕРОЯТНОСТЬ! Срабатывает когда день >= 10 И Колега еще не встречен
         if (newState.day >= 10 && !newState.metColleague && !newState.colleagueEventTriggered) {
+          logs.push(`День ${newState.day}: 🎲 ПРОВЕРКА СОБЫТИЯ КОЛЕГИ...`);
           try {
             const { randomEvents } = require('@/lib/game-data');
             const colleagueEvent = randomEvents.find(e => e.id === 'it_investment');
             if (colleagueEvent) {
-              const result = Math.random() < 0.5 ? colleagueEvent.optionA.execute(newState) : colleagueEvent.optionB.execute(newState);
+              logs.push(`День ${newState.day}: 🎲 СОБЫТИЕ КОЛЕГИ НАЙДЕНО!`);
+              // 50% шанс выбрать опцию
+              const chosenOption = Math.random() < 0.5;
+              const result = chosenOption ? colleagueEvent.optionA.execute(newState) : colleagueEvent.optionB.execute(newState);
               if (result.newState) {
                 Object.assign(newState, result.newState);
                 newState.metColleague = true;
@@ -192,14 +203,17 @@ export const useGameStore = create<GameStore>()(
                 if (!newState.hasDarkBusiness) {
                   newState.hasDarkBusiness = true;
                   newState.darkBusinessType = 'drugs';
-                  logs.push(`День ${newState.day}: 🌑 ТЕНЕВОЙ БИЗНЕС РАЗБЛОКИРОВАН! Теперь доступны заработки вне закона.`);
+                  logs.push(`День ${newState.day}: 🌑 ТЕНЕВОЙ БИЗНЕС РАЗБЛОКИРОВАН!`);
                 }
               }
-              if (result.log) logs.push(`День ${newState.day}: 💼 ${colleagueEvent.name} - ${result.log}`);
-              newState.colleagueEventTriggered = true; // Отметить, что событие произошло
+              if (result.log) logs.push(`День ${newState.day}: 👔 ВСТРЕЧА С КОЛЕГОЙ - ${result.log}`);
+              newState.colleagueEventTriggered = true;
+              logs.push(`День ${newState.day}: ✅ СОБЫТИЕ КОЛЕГИ ВЫПОЛНЕНО!`);
+            } else {
+              logs.push(`День ${newState.day}: ❌ СОБЫТИЕ КОЛЕГИ НЕ НАЙДЕНО В БАЗЕ!`);
             }
           } catch(e) {
-            console.error('Error in Colleague event:', e);
+            logs.push(`День ${newState.day}: ⚠️ ОШИБКА В СОБЫТИИ КОЛЕГИ: ${String(e)}`);
           }
         }
         
