@@ -56,7 +56,7 @@ export const useGameStore = create<GameStore>()(
       gameState: getInitialState(),
       log: ['День 1: Начало игры!'],
       setGameState: (newState) => set((s) => ({ gameState: { ...s.gameState, ...newState } })),
-      addLog: (msg) => set((s) => ({ log: [...s.log, msg] })),
+      addLog: (msg) => set((s) => ({ log: [...s.log, `День ${s.gameState.day}: ${msg}`] })),
       addXP: (skill, amount) => set((s) => {
         const skillData = s.gameState[skill];
         const newXp = skillData.xp + amount;
