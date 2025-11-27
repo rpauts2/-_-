@@ -34,7 +34,7 @@ const getInitialState = (): GameState => ({
     { id: 'vasya', name: 'Бомж Васек', isRecruited: false, fedCount: 0, questActive: false, questCompleted: false, permanentBonus: false },
     { id: 'colleague', name: 'Коллега', isRecruited: false, loyalty: 0, isPartner: false, lastMetDay: -7 }
   ],
-  metColleague: false, hasDarkBusiness: false, darkBusinessType: 'none', isDarkBusinessPaused: false,
+  metColleague: false, vasyaEventTriggered: false, colleagueEventTriggered: false, hasDarkBusiness: false, darkBusinessType: 'none', isDarkBusinessPaused: false,
   darkBusinessInventory: 0, darkBusinessCouriers: 0,
   itProject: { isActive: false, isFrozen: false, type: 'none', daysInDevelopment: 0, investedAmount: 0, bugs: 0 },
   company: null, competitors: [], portfolio: {}, activeScheme: null,
@@ -136,6 +136,12 @@ export const useGameStore = create<GameStore>()(
           newState.money = Math.max(0, newState.money - 2000);
           logs.push(`День ${newState.day}: 🏗️ Оплатил аренду офиса $2000`);
         }
+
+        // ЛИЧНЫЙ ПОВАР - Восстанавливает голод каждый день
+        if (newState.hasPersonalChef) {
+          newState.hunger = Math.min(100, newState.hunger + 30);
+          logs.push(`День ${newState.day}: 👨‍🍳 Повар приготовил обед (+30 голода)`);
+        }
         
         // Случайные рыночные события (20% шанс в день)
         if (newState.company && Math.random() < 0.2) {
@@ -154,8 +160,9 @@ export const useGameStore = create<GameStore>()(
           logs.push(`День ${newState.day}: 🌍 ${event.name} - ${event.log}`);
         }
         
-        // ГАРАНТИРОВАННОЕ СОБЫТИЕ: Встреча с Васьком на день 5
-        if (newState.day === 5 && !newState.companions.find(c => c.id === 'vasya')?.isRecruited) {
+        // ГАРАНТИРОВАННОЕ СОБЫТИЕ: Встреча с Васьком (День 5+)
+        // 100% ВЕРОЯТНОСТЬ! Срабатывает когда день >= 5 И Васька еще не рекрутирован
+        if (newState.day >= 5 && !newState.companions.find(c => c.id === 'vasya')?.isRecruited && !newState.vasyaEventTriggered) {
           try {
             const { randomEvents } = require('@/lib/game-data');
             const meetVasyaEvent = randomEvents.find(e => e.id === 'meet_vasya');
@@ -163,12 +170,16 @@ export const useGameStore = create<GameStore>()(
               const result = Math.random() < 0.5 ? meetVasyaEvent.optionA.execute(newState) : meetVasyaEvent.optionB.execute(newState);
               if (result.newState) Object.assign(newState, result.newState);
               if (result.log) logs.push(`День ${newState.day}: 🎲 ${meetVasyaEvent.name} - ${result.log}`);
+              newState.vasyaEventTriggered = true; // Отметить, что событие произошло
             }
-          } catch(e) {}
+          } catch(e) {
+            console.error('Error in Vasya event:', e);
+          }
         }
 
-        // ГАРАНТИРОВАННОЕ СОБЫТИЕ: Встреча с Колегой на день 10 (Открывает Теневой Бизнес + IT)
-        if (newState.day === 10 && !newState.metColleague) {
+        // ГАРАНТИРОВАННОЕ СОБЫТИЕ: Встреча с Колегой (День 10+)
+        // 100% ВЕРОЯТНОСТЬ! Срабатывает когда день >= 10 И Колега еще не встречен
+        if (newState.day >= 10 && !newState.metColleague && !newState.colleagueEventTriggered) {
           try {
             const { randomEvents } = require('@/lib/game-data');
             const colleagueEvent = randomEvents.find(e => e.id === 'it_investment');
@@ -185,8 +196,11 @@ export const useGameStore = create<GameStore>()(
                 }
               }
               if (result.log) logs.push(`День ${newState.day}: 💼 ${colleagueEvent.name} - ${result.log}`);
+              newState.colleagueEventTriggered = true; // Отметить, что событие произошло
             }
-          } catch(e) {}
+          } catch(e) {
+            console.error('Error in Colleague event:', e);
+          }
         }
         
         // Автоматические случайные события (15% шанс в день)

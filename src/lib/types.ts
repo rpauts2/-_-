@@ -355,6 +355,8 @@ export interface GameState {
   companions: Companion[];
 
   metColleague: boolean;
+  vasyaEventTriggered: boolean;
+  colleagueEventTriggered: boolean;
   
   hasDarkBusiness: boolean;
   darkBusinessType: DarkBusinessType;
