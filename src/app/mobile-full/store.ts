@@ -44,6 +44,7 @@ const getInitialState = (): GameState => ({
   storyAct: 'act1', vasyaRelationship: 0, colleagueRelationship: 0, endingReached: 'none',
   lastActions: [], criminalPoints: 0, legalPoints: 0,
   enemies: [], totalWealthLost: 0,
+  currentAlly: 'none', banditsReputation: 0, policeReputation: 0, factionMissions: 0,
 });
 
 interface GameStore {
@@ -194,17 +195,47 @@ export const useGameStore = create<GameStore>()(
           logs.push(`⚠️ ВРАГ: Появился ${newEnemy.name}!`);
         }
 
-        // ВРАГИ АТАКУЮТ
+        // ВРАГИ АТАКУЮТ - ФРАКЦИЯ МОЖЕТ ЗАЩИТИТЬ
         if ((newState.enemies || []).length > 0) {
           (newState.enemies || []).forEach(enemy => {
             if (!enemy.isActive) return;
-            if (Math.random() < enemy.threat / 100) {
+            
+            // Проверка защиты фракции
+            let isProtected = false;
+            if (newState.currentAlly === 'bandits' && enemy.type !== 'gang_leader' && newState.banditsReputation > 40) {
+              isProtected = true;
+              logs.push(`🔴 ЗАЩИТА: Бандиты защитили тебя от ${enemy.name}!`);
+            }
+            if (newState.currentAlly === 'police' && enemy.type !== 'cop' && newState.policeReputation > 40) {
+              isProtected = true;
+              logs.push(`🔴 ЗАЩИТА: Копы защитили тебя от ${enemy.name}!`);
+            }
+            
+            if (!isProtected && Math.random() < enemy.threat / 100) {
               const loss = Math.floor(Math.random() * 1000) + 500;
               newState.money = Math.max(0, newState.money - loss);
               newState.totalWealthLost = (newState.totalWealthLost || 0) + loss;
               logs.push(`🔴 АТАКА: ${enemy.name} украл $${loss}!`);
             }
           });
+        }
+
+        // СОБЫТИЯ ФРАКЦИЙ
+        if (newState.day % 20 === 0 && newState.currentAlly !== 'none') {
+          if (newState.currentAlly === 'bandits' && Math.random() < 0.6) {
+            const reward = Math.floor(Math.random() * 2000) + 1000;
+            newState.money += reward;
+            newState.banditsReputation = Math.min(100, newState.banditsReputation + 15);
+            newState.factionMissions = (newState.factionMissions || 0) + 1;
+            logs.push(`🔴 МИСИЯ: Бандиты дали тебе работу! +$${reward}, репутация +15`);
+          }
+          if (newState.currentAlly === 'police' && Math.random() < 0.6) {
+            const reward = Math.floor(Math.random() * 1500) + 800;
+            newState.money += reward;
+            newState.policeReputation = Math.min(100, newState.policeReputation + 15);
+            newState.factionMissions = (newState.factionMissions || 0) + 1;
+            logs.push(`🟢 МИСИЯ: Копы наняли тебя! +$${reward}, репутация +15`);
+          }
         }
 
         // КОНЦОВКИ

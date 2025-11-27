@@ -21,6 +21,7 @@ import RealEstatePanel from './panels/RealEstatePanel';
 import ConflictPanel from './panels/ConflictPanel';
 import StoryPanel from './panels/StoryPanel';
 import EnemiesPanel from './panels/EnemiesPanel';
+import FactionsPanel from './panels/FactionsPanel';
 
 const TABS = [
   { id: 'story', label: '📖 Сюжет', icon: '📖' },
@@ -39,6 +40,7 @@ const TABS = [
   { id: 'schemes', label: '🕵️ Аферы', icon: '🕵️' },
   { id: 'characters', label: '🤝 Товарищи', icon: '🤝' },
   { id: 'enemies', label: '👹 Враги', icon: '👹' },
+  { id: 'factions', label: '🔴 Фракции', icon: '🔴' },
   { id: 'goals', label: '🏆 Цели', icon: '🏆' },
   { id: 'map', label: '🗺️ Карта', icon: '🗺️' },
   { id: 'log', label: '📝 Лог', icon: '📝' },
@@ -97,6 +99,7 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
         {activeTab === 'schemes' && <SchemePanel state={gameState} />}
         {activeTab === 'characters' && <CharactersPanel state={gameState} />}
         {activeTab === 'enemies' && <EnemiesPanel state={gameState} />}
+        {activeTab === 'factions' && <FactionsPanel state={gameState} />}
         {activeTab === 'goals' && <GoalsPanel state={gameState} />}
         {activeTab === 'map' && <MapPanel state={gameState} />}
         {activeTab === 'log' && <LogPanel />}

@@ -30,6 +30,14 @@ export interface FactionRelations {
   police: number;
 }
 
+export interface FactionAlliance {
+  faction: 'bandits' | 'police' | 'none';
+  level: number; // 0-100, уровень доверия
+  benefits: string[]; // получаемые бонусы
+  missions: number; // выполненных миссий
+  reputation: number; // репутация в фракции
+}
+
 export interface Companion {
     id: 'vasya' | 'colleague';
     name: string;
@@ -400,6 +408,12 @@ export interface GameState {
   // ВРАГИ
   enemies: Enemy[];
   totalWealthLost: number;
+  
+  // ФРАКЦИИ
+  currentAlly: 'bandits' | 'police' | 'none';
+  banditsReputation: number; // -100 to 100
+  policeReputation: number; // -100 to 100
+  factionMissions: number;
 }
 
 
