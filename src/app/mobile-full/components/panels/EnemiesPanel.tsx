@@ -74,7 +74,7 @@ export default function EnemiesPanel({ state }: { state: GameState }) {
       {activeEnemies.length > 0 ? (
         <div className="space-y-3">
           {activeEnemies.map(enemy => (
-            <div key={enemy.id} className="bg-gradient-to-br from-red-900/50 to-orange-900/50 p-4 rounded-lg border border-red-700/50">
+            <div key={enemy.id} className="bg-gradient-to-br from-red-900/50 to-orange-900/50 p-4 rounded-lg border border-red-700/50 animate-pulse shadow-lg shadow-red-900/30">
               <div className="flex justify-between items-start mb-2">
                 <div>
                   <h3 className="font-bold text-lg">

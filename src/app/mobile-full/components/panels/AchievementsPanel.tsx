@@ -26,8 +26,8 @@ export default function AchievementsPanel({ state }: { state: GameState }) {
             key={idx}
             className={`p-3 rounded-lg border transition ${
               achievement.unlocked
-                ? 'bg-gradient-to-r from-green-900/50 to-emerald-900/50 border-green-700/50'
-                : 'bg-gray-900/50 border-gray-700/50 opacity-70'
+                ? 'bg-gradient-to-r from-green-900/50 to-emerald-900/50 border-green-700/50 animate-pulse shadow-lg shadow-green-900/30'
+                : 'bg-gray-900/50 border-gray-700/50 opacity-70 hover:opacity-100 hover:border-gray-600'
             }`}
           >
             <div className="flex justify-between items-start">

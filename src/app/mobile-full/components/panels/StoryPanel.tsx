@@ -75,7 +75,7 @@ export default function StoryPanel({ state }: { state: GameState }) {
 
       {/* Пасхалки */}
       {state.easterEggs && state.easterEggs.length > 0 && (
-        <div className="bg-gradient-to-r from-yellow-900/50 to-orange-900/50 p-3 rounded-lg border border-yellow-700/50">
+        <div className="bg-gradient-to-r from-yellow-900/50 to-orange-900/50 p-3 rounded-lg border border-yellow-700/50 animate-pulse shadow-lg shadow-yellow-900/50">
           <div className="font-bold text-yellow-300 mb-2">🎉 Пасхалки ({state.eastereggCounter}):</div>
           <div className="text-xs text-gray-300 space-y-1">
             {state.easterEggs.map((egg, idx) => (
@@ -87,8 +87,8 @@ export default function StoryPanel({ state }: { state: GameState }) {
 
       {/* Концовка */}
       {state.endingReached !== 'none' && (
-        <div className={`p-4 rounded-lg border-2 ${
-          ending.title.includes('СКРЫТАЯ') ? 'border-purple-600 bg-purple-900/50' : 'border-green-600 bg-green-900/50'
+        <div className={`p-4 rounded-lg border-2 animate-bounce shadow-2xl ${
+          ending.title.includes('СКРЫТАЯ') ? 'border-purple-600 bg-purple-900/50 shadow-purple-900/50' : 'border-green-600 bg-green-900/50 shadow-green-900/50'
         }`}>
           <div className="text-3xl mb-2">{ending.emoji}</div>
           <div className={`font-bold ${ending.title.includes('СКРЫТАЯ') ? 'text-purple-300' : 'text-green-300'}`}>{ending.title}</div>
