@@ -45,6 +45,7 @@ const getInitialState = (): GameState => ({
   lastActions: [], criminalPoints: 0, legalPoints: 0,
   enemies: [], totalWealthLost: 0,
   currentAlly: 'none', banditsReputation: 0, policeReputation: 0, factionMissions: 0,
+  easterEggs: [], eastereggCounter: 0,
 });
 
 interface GameStore {
@@ -238,9 +239,37 @@ export const useGameStore = create<GameStore>()(
           }
         }
 
-        // КОНЦОВКИ
+        // ПАСХАЛКИ - случайные события
+        if (newState.day % 25 === 0 && Math.random() < 0.3) {
+          const eggs = ['Нашел клад $5000!', 'Выиграл в лотерею $2000!', 'Встретил звезду!', 'Получил наследство!'];
+          const egg = eggs[Math.floor(Math.random() * eggs.length)];
+          if (!newState.easterEggs.includes(egg)) {
+            newState.easterEggs = [...(newState.easterEggs || []), egg];
+            newState.eastereggCounter = (newState.eastereggCounter || 0) + 1;
+            if (egg.includes('$')) {
+              const amount = parseInt(egg.match(/\$(\d+)/)?.[1] || '0');
+              newState.money += amount;
+            }
+            logs.push(`🎉 ПАСХАЛКА: ${egg}`);
+          }
+        }
+
+        // КОНЦОВКИ - включая СКРЫТЫЕ
         if (newState.day >= 90) {
-          if (newState.money >= 1000000 || (newState.company && newState.company.capital >= 5000000)) {
+          // СКРЫТЫЕ КОНЦОВКИ
+          if (newState.dexterity.level >= 10 && newState.charisma.level >= 10 && newState.intelligence.level >= 10 && newState.money >= 500000) {
+            newState.endingReached = 'legend';
+            logs.push(`👑 КОНЕЦ: ТЫ - ЛЕГЕНДА! Мастер всех навыков и богач!`);
+          } else if (newState.health >= 95 && newState.hygiene >= 90 && newState.motivation >= 80 && !newState.hasJob && !newState.hasRentedApartment && !newState.hasApartment && newState.money < 500) {
+            newState.endingReached = 'hermit';
+            logs.push(`🧘 КОНЕЦ: Отшельник. Ты нашел мир в простоте.`);
+          } else if (newState.dexterity.level >= 8 && newState.charisma.level >= 8 && newState.intelligence.level >= 8 && newState.vasyaRelationship >= 80 && newState.colleagueRelationship >= 80) {
+            newState.endingReached = 'sage';
+            logs.push(`🧠 КОНЕЦ: Мудрец. Ты стал советником многих!`);
+          } else if (newState.day >= 200 && newState.money < 100 && newState.hostelDays >= 50) {
+            newState.endingReached = 'forgotten';
+            logs.push(`👻 КОНЕЦ: Забытый. Никто больше не помнит о тебе...`);
+          } else if (newState.money >= 1000000 || (newState.company && newState.company.capital >= 5000000)) {
             newState.endingReached = 'rich';
             logs.push(`🎉 КОНЕЦ: Ты очень богат!`);
           } else if (newState.hasJob && newState.hasApartment && newState.intelligence.level >= 5) {

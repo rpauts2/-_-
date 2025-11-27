@@ -398,7 +398,7 @@ export interface GameState {
   storyAct: 'act1' | 'act2' | 'act3' | 'act4';
   vasyaRelationship: number;
   colleagueRelationship: number;
-  endingReached: 'none' | 'criminal' | 'legitimate' | 'rich' | 'homeless';
+  endingReached: 'none' | 'criminal' | 'legitimate' | 'rich' | 'homeless' | 'hermit' | 'sage' | 'forgotten' | 'legend';
   
   // КОМБО-СИСТЕМА & ПУТИ
   lastActions: string[];
@@ -414,6 +414,10 @@ export interface GameState {
   banditsReputation: number; // -100 to 100
   policeReputation: number; // -100 to 100
   factionMissions: number;
+  
+  // ПАСХАЛКИ
+  easterEggs: string[];
+  eastereggCounter: number;
 }
 
 

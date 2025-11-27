@@ -31,6 +31,10 @@ const endings = {
   rich: { emoji: '💎', title: 'МИЛЛИОНЕР', desc: 'Деньги - твоя главная награда!' },
   balanced: { emoji: '⚖️', title: 'БАЛАНС', desc: 'Ты нашел баланс во всем!' },
   homeless: { emoji: '⚫', title: 'БОМЖ', desc: 'Ты остался там, где начал...' },
+  hermit: { emoji: '🧘', title: 'ОТШЕЛЬНИК', desc: '✨ СКРЫТАЯ КОНЦОВКА! Ты нашел мир в простоте.' },
+  sage: { emoji: '🧠', title: 'МУДРЕЦ', desc: '✨ СКРЫТАЯ КОНЦОВКА! Ты стал советником многих!' },
+  forgotten: { emoji: '👻', title: 'ЗАБЫТЫЙ', desc: '✨ СКРЫТАЯ КОНЦОВКА! Никто больше не помнит о тебе...' },
+  legend: { emoji: '👑', title: 'ЛЕГЕНДА', desc: '✨ СКРЫТАЯ КОНЦОВКА! Мастер всех навыков и богач!' },
 };
 
 export default function StoryPanel({ state }: { state: GameState }) {
@@ -69,13 +73,27 @@ export default function StoryPanel({ state }: { state: GameState }) {
         </div>
       </div>
 
+      {/* Пасхалки */}
+      {state.easterEggs && state.easterEggs.length > 0 && (
+        <div className="bg-gradient-to-r from-yellow-900/50 to-orange-900/50 p-3 rounded-lg border border-yellow-700/50">
+          <div className="font-bold text-yellow-300 mb-2">🎉 Пасхалки ({state.eastereggCounter}):</div>
+          <div className="text-xs text-gray-300 space-y-1">
+            {state.easterEggs.map((egg, idx) => (
+              <div key={idx}>✨ {egg}</div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Концовка */}
       {state.endingReached !== 'none' && (
-        <div className="p-4 rounded-lg border-2 border-green-600 bg-green-900/50">
-          <div className="text-2xl mb-2">{ending.emoji}</div>
-          <div className="font-bold text-green-300">{ending.title}</div>
+        <div className={`p-4 rounded-lg border-2 ${
+          ending.title.includes('СКРЫТАЯ') ? 'border-purple-600 bg-purple-900/50' : 'border-green-600 bg-green-900/50'
+        }`}>
+          <div className="text-3xl mb-2">{ending.emoji}</div>
+          <div className={`font-bold ${ending.title.includes('СКРЫТАЯ') ? 'text-purple-300' : 'text-green-300'}`}>{ending.title}</div>
           <div className="text-sm text-gray-300 mt-2">{ending.desc}</div>
-          <div className="text-xs text-gray-400 mt-2">✅ КОНЕЦ ИГРЫ ДОСТИГНУТ</div>
+          <div className={`text-xs mt-2 ${ending.title.includes('СКРЫТАЯ') ? 'text-purple-400' : 'text-gray-400'}`}>✅ КОНЕЦ ИГРЫ ДОСТИГНУТ</div>
         </div>
       )}
 
