@@ -2,14 +2,14 @@
 
 import type { GameState } from '@/lib/types';
 import { useGameStore } from '../../store';
+import { marketEvents } from '@/lib/game-data';
 
-const marketEvents = [
-  { id: 'boom', name: '📈 Бум на рынке', effect: 1.2, desc: 'Все цены взлетели! Прибыль +20%' },
-  { id: 'crash', name: '📉 Крах рынка', effect: 0.8, desc: 'Цены упали. Прибыль -20%' },
-  { id: 'inflation', name: '💸 Инфляция', effect: 0.9, desc: 'Деньги дешевеют на 10%' },
-  { id: 'opportunity', name: '🎁 Выгодная сделка', effect: 1.3, desc: 'Найдена выгодная закупка +30%' },
-  { id: 'crisis', name: '🔴 Кризис', effect: 0.7, desc: 'Экономический кризис -30%' },
-];
+const displayEvents = marketEvents.map(e => ({ 
+  id: e.text.split('!')[0].substring(0, 10), 
+  name: e.text.split('!')[0].substring(0, 25), 
+  effect: 1 + (e.effect > 0 ? e.effect : -Math.abs(e.effect)), 
+  desc: e.text.substring(0, 60) + '...' 
+}));
 
 export default function MarketEventsPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
@@ -39,7 +39,7 @@ export default function MarketEventsPanel({ state }: { state: GameState }) {
       
       {state.company ? (
         <div className="space-y-2">
-          {marketEvents.map(event => (
+          {displayEvents.map(event => (
             <button
               key={event.id}
               onClick={() => triggerEvent(event.id)}
@@ -48,7 +48,7 @@ export default function MarketEventsPanel({ state }: { state: GameState }) {
               <div className="font-semibold text-sm">{event.name}</div>
               <div className="text-xs text-gray-400 mt-1">{event.desc}</div>
               <div className="text-xs text-orange-300 mt-1">
-                Коэффициент: x{event.effect}
+                Коэффициент: x{event.effect.toFixed(2)}
               </div>
             </button>
           ))}

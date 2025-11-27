@@ -2,27 +2,14 @@
 
 import type { GameState } from '@/lib/types';
 import { useGameStore } from '../../store';
+import { schemes } from '@/lib/game-data';
 
-const schemes = [
-  { 
-    id: 'ponzi', 
-    name: '🔺 Финансовая Пирамида', 
-    req: 'Харизма >= 10',
-    desc: 'Управляй притоком денег и паникой инвесторов'
-  },
-  { 
-    id: 'insider_trading', 
-    name: '📊 Инсайдерская Торговля', 
-    req: 'Интеллект >= 10',
-    desc: 'Собери информацию и совершай сделки'
-  },
-  { 
-    id: 'tax_fraud', 
-    name: '💼 Налоговое Мошенничество', 
-    req: 'Интеллект >= 10',
-    desc: 'Отмывай деньги через подставные компании'
-  }
-];
+const schemesList = Object.values(schemes).map(s => ({ 
+  id: s.id, 
+  name: (s.id === 'ponzi' ? '🔺 ' : s.id === 'insider_trading' ? '📊 ' : '💼 ') + s.name, 
+  req: `${s.requiredSkill === 'charisma' ? 'Харизма' : 'Интеллект'} >= ${s.requiredSkillLevel}`,
+  desc: s.description.substring(0, 60) + '...'
+}));
 
 export default function SchemePanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
@@ -90,7 +77,7 @@ export default function SchemePanel({ state }: { state: GameState }) {
         <div>
           <div className="text-sm font-semibold mb-2">🕵️ Аферы:</div>
           <div className="space-y-2">
-            {schemes.map(scheme => {
+            {schemesList.map(scheme => {
               const canStart = 
                 (scheme.id === 'ponzi' && state.charisma.level >= 10) ||
                 (scheme.id === 'insider_trading' && state.intelligence.level >= 10) ||

@@ -2,14 +2,13 @@
 
 import type { GameState } from '@/lib/types';
 import { useGameStore } from '../../store';
+import { businessSectors } from '@/lib/game-data';
 
-const sectors = [
-  { id: 'retail', name: '🛍️ Розница', initialInvestment: 500000 },
-  { id: 'it', name: '💻 IT', initialInvestment: 1000000 },
-  { id: 'energy', name: '⚡ Энергетика', initialInvestment: 10000000 },
-  { id: 'utilities', name: '🚰 ЖКХ', initialInvestment: 5000000 },
-  { id: 'manufacturing', name: '🏭 Производство', initialInvestment: 3000000 }
-];
+const sectors = Object.values(businessSectors).map(s => ({ 
+  id: s.id, 
+  name: s.name.split(' ')[0] === 'Розничная' ? '🛍️ Розница' : s.name.split(' ')[0] === 'Высокие' ? '💻 IT' : s.name.split(' ')[0] === 'Энергетика' ? '⚡ Энергетика' : s.name.split(' ')[0] === 'Коммунальные' ? '🚰 ЖКХ' : '🏭 ' + s.name,
+  initialInvestment: s.initialInvestment 
+}));
 
 export default function BusinessPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
