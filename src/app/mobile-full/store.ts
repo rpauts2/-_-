@@ -166,6 +166,28 @@ export const useGameStore = create<GameStore>()(
             }
           } catch(e) {}
         }
+
+        // ГАРАНТИРОВАННОЕ СОБЫТИЕ: Встреча с Колегой на день 10 (Открывает Теневой Бизнес + IT)
+        if (newState.day === 10 && !newState.metColleague) {
+          try {
+            const { randomEvents } = require('@/lib/game-data');
+            const colleagueEvent = randomEvents.find(e => e.id === 'it_investment');
+            if (colleagueEvent) {
+              const result = Math.random() < 0.5 ? colleagueEvent.optionA.execute(newState) : colleagueEvent.optionB.execute(newState);
+              if (result.newState) {
+                Object.assign(newState, result.newState);
+                newState.metColleague = true;
+                // ОТКРЫВАЕМ ТЕНЕВОЙ БИЗНЕС
+                if (!newState.hasDarkBusiness) {
+                  newState.hasDarkBusiness = true;
+                  newState.darkBusinessType = 'drugs';
+                  logs.push(`День ${newState.day}: 🌑 ТЕНЕВОЙ БИЗНЕС РАЗБЛОКИРОВАН! Теперь доступны заработки вне закона.`);
+                }
+              }
+              if (result.log) logs.push(`День ${newState.day}: 💼 ${colleagueEvent.name} - ${result.log}`);
+            }
+          } catch(e) {}
+        }
         
         // Автоматические случайные события (15% шанс в день)
         if (Math.random() < 0.15) {
