@@ -10,14 +10,13 @@ type CategoryType = 'resource' | 'needs' | 'social' | 'shop' | 'leisure' | 'busi
 export default function ExpandedActionsPanel({ state, onNextDay }: { state: GameState; onNextDay: () => void }) {
   const { setGameState, addLog, addXP, nextDay } = useGameStore();
   const [category, setCategory] = useState<CategoryType>('resource');
-  const [actionsUsed, setActionsUsed] = useState(0);
 
   const filteredActions = actions.filter(a => 
     category === 'all' ? true : a.category === category
   );
 
   const executeAction = (action: GameAction) => {
-    if (actionsUsed >= 5) {
+    if (state.actionsUsedToday >= 5) {
       addLog('❌ Действия закончились! Переди на следующий день.');
       return;
     }
@@ -27,7 +26,7 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
       if (result.newState) setGameState(result.newState);
       if (result.log) addLog(result.log);
       if ('xp' in result && result.xp) addXP(result.xp.skill, result.xp.amount);
-      setActionsUsed(actionsUsed + 1);
+      setGameState({ actionsUsedToday: state.actionsUsedToday + 1 });
     } catch (e) {
       addLog('⚠️ Ошибка при выполнении действия');
     }
@@ -35,7 +34,6 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
 
   const handleNextDay = () => {
     nextDay();
-    setActionsUsed(0);
     addLog('📅 Новый день!');
   };
 
@@ -49,7 +47,7 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
     <div className="overflow-y-auto h-full p-3 flex flex-col">
       {/* Info */}
       <div className="mb-2 p-2 bg-blue-900/50 rounded text-xs">
-        Действий: <span className="font-bold">{actionsUsed}/5</span> | Деньги: <span className="font-bold">${Math.round(state.money)}</span>
+        Действий: <span className="font-bold">{state.actionsUsedToday}/5</span> | Деньги: <span className="font-bold">${Math.round(state.money)}</span>
       </div>
 
       {/* Category Tabs */}
