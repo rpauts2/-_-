@@ -418,6 +418,16 @@ export interface GameState {
   // ПАСХАЛКИ
   easterEggs: string[];
   eastereggCounter: number;
+  
+  // КИНЕМАТИКИ И ДОСТИЖЕНИЯ
+  cinematicEvents: string[];
+  achievements: {
+    id: string;
+    name: string;
+    desc: string;
+    unlocked: boolean;
+    unlockedDay?: number;
+  }[];
 }
 
 

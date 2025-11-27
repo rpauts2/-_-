@@ -46,6 +46,17 @@ const getInitialState = (): GameState => ({
   enemies: [], totalWealthLost: 0,
   currentAlly: 'none', banditsReputation: 0, policeReputation: 0, factionMissions: 0,
   easterEggs: [], eastereggCounter: 0,
+  cinematicEvents: [],
+  achievements: [
+    { id: 'first_money', name: '💰 Первый заработок', desc: 'Заработал $100', unlocked: false },
+    { id: 'millionaire', name: '💎 Миллионер', desc: 'Заработал $1,000,000', unlocked: false },
+    { id: 'enemy_defeated', name: '⚔️ Враг побежден', desc: 'Враг был нейтрализован фракцией', unlocked: false },
+    { id: 'faction_master', name: '🔴 Мастер фракции', desc: 'Репутация в фракции > 90', unlocked: false },
+    { id: 'all_skills', name: '🧠 Все навыки', desc: 'Все навыки достигли уровня 5+', unlocked: false },
+    { id: 'both_companions', name: '🤝 Оба товарища', desc: 'Нанял обоих товарищей', unlocked: false },
+    { id: 'legend', name: '👑 ЛЕГЕНДА', desc: 'Достигнул СКРЫТУЮ концовку Legend', unlocked: false },
+    { id: 'hermit', name: '🧘 Отшельник', desc: 'Достигнул СКРЫТУЮ концовку Hermit', unlocked: false },
+  ],
 });
 
 interface GameStore {
@@ -253,6 +264,36 @@ export const useGameStore = create<GameStore>()(
             logs.push(`🎉 ПАСХАЛКА: ${egg}`);
           }
         }
+
+        // КИНЕМАТИЧЕСКИЕ СОБЫТИЯ - триггеры для эпических моментов
+        if (newState.money >= 100000 && !newState.cinematicEvents.includes('100k_milestone')) {
+          newState.cinematicEvents = [...(newState.cinematicEvents || []), '100k_milestone'];
+          logs.push(`\n🎬 === КИНЕМАТИКА === 🎬\n💰 ТЫ СОБРАЛ $100,000!\n🎭 Жизнь меняется... Тебя уже узнают в городе!\n`);
+        }
+        if (newState.money >= 1000000 && !newState.cinematicEvents.includes('1m_milestone')) {
+          newState.cinematicEvents = [...(newState.cinematicEvents || []), '1m_milestone'];
+          logs.push(`\n🎬 === КИНЕМАТИКА === 🎬\n💎 МИЛЛИОН ДОЛЛАРОВ!\n👑 Ты ЛЕГЕНДА улиц! Все тебя боятся и уважают!\n`);
+        }
+        if ((newState.enemies || []).length > 0 && (newState.enemies || []).some(e => !e.isActive) && !newState.cinematicEvents.includes('enemy_defeated')) {
+          newState.cinematicEvents = [...(newState.cinematicEvents || []), 'enemy_defeated'];
+          logs.push(`\n🎬 === КИНЕМАТИКА === 🎬\n⚔️ ВРАГ БЫЛ ПОБЕЖДЕН!\n🏆 Твоя фракция помогла тебе победить опасного противника!\n`);
+        }
+
+        // ДОСТИЖЕНИЯ
+        const achievesToUnlock = [];
+        if (newState.money >= 100 && !newState.achievements[0]?.unlocked) achievesToUnlock.push(0);
+        if (newState.money >= 1000000 && !newState.achievements[1]?.unlocked) achievesToUnlock.push(1);
+        if (newState.cinematicEvents.includes('enemy_defeated') && !newState.achievements[2]?.unlocked) achievesToUnlock.push(2);
+        if ((newState.banditsReputation > 90 || newState.policeReputation > 90) && !newState.achievements[3]?.unlocked) achievesToUnlock.push(3);
+        if (newState.dexterity.level >= 5 && newState.charisma.level >= 5 && newState.intelligence.level >= 5 && !newState.achievements[4]?.unlocked) achievesToUnlock.push(4);
+        if (vasyaCompanion?.isRecruited && colleagueCompanion?.isRecruited && !newState.achievements[5]?.unlocked) achievesToUnlock.push(5);
+        if (newState.endingReached === 'legend' && !newState.achievements[6]?.unlocked) achievesToUnlock.push(6);
+        if (newState.endingReached === 'hermit' && !newState.achievements[7]?.unlocked) achievesToUnlock.push(7);
+
+        achievesToUnlock.forEach(idx => {
+          newState.achievements[idx] = { ...newState.achievements[idx], unlocked: true, unlockedDay: newState.day };
+          logs.push(`🏆 ДОСТИЖЕНИЕ РАЗБЛОКИРОВАНО: ${newState.achievements[idx].name}`);
+        });
 
         // КОНЦОВКИ - включая СКРЫТЫЕ
         if (newState.day >= 90) {
