@@ -1301,7 +1301,7 @@ export const actions: GameAction[] = [
         cost: 0, // Handled by payload
         requirementsMet: (state) => state.money >= 1000000 && (state.intelligence.level >= 4 || state.charisma.level >= 4) && !state.company,
         execute: (state: GameState, action: GameAction) => {
-            const { sectorId, investment } = action.payload;
+            const { sectorId, investment } = action.payload as { sectorId: BusinessSectorId; investment: number };
             const sector = businessSectors[sectorId];
             if (!sector || state.money < investment) {
                  return { newState: {}, log: 'Не удалось начать бизнес.' };

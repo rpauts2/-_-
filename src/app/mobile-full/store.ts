@@ -4,6 +4,9 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { GameState, Skill } from '@/lib/types';
 
+// @ts-ignore - zustand types are optional
+const zustandImport = require('zustand');
+
 const clamp = (num: number, min: number, max: number) => Math.min(Math.max(num, min), max);
 const getXpToNextLevel = (level: number) => 100 * Math.pow(level, 1.5);
 
