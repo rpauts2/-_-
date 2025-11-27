@@ -77,20 +77,74 @@ export const useGameStore = create<GameStore>()(
         return { gameState: { ...s.gameState, [skill]: { ...skillData, xp: newXp } } };
       }),
       nextDay: () => set((s: any) => {
-        const profit = s.gameState.company ? Math.round(s.gameState.company.capital * 0.05) : 0;
-        return {
-          gameState: {
-            ...s.gameState,
-            day: s.gameState.day + 1,
-            actionsUsedToday: 0,
-            dailySalary: 0,
-            accumulatedProfit: s.gameState.accumulatedProfit + profit,
-            health: clamp(s.gameState.health - 5, 0, 100),
-            hygiene: clamp(s.gameState.hygiene - 3, 0, 100),
-            motivation: clamp(s.gameState.motivation - 2, 0, 100),
-            hunger: clamp(s.gameState.hunger + 5, 0, 100),
+        const logs = s.log ? [...s.log] : [];
+        const newState = { ...s.gameState };
+        
+        // Бизнес прибыль
+        const profit = newState.company ? Math.round(newState.company.capital * 0.05) : 0;
+        newState.accumulatedProfit = newState.accumulatedProfit + profit;
+        if (profit > 0) {
+          logs.push(`День ${newState.day}: 💰 Бизнес принес $${profit}`);
+        }
+        
+        // Долги - Банк (10% в месяц = 0.33% в день)
+        if (newState.bankLoanDebt > 0) {
+          const bankInterest = Math.round(newState.bankLoanDebt * 0.003);
+          newState.bankLoanDebt += bankInterest;
+          logs.push(`День ${newState.day}: 🏦 Банк начислил $${bankInterest} процентов`);
+        }
+        
+        // Долги - Ростовщик (30% в неделю = 4.3% в день)
+        if (newState.loanSharkDebt > 0) {
+          newState.daysSinceLoanSharkPayment += 1;
+          const sharkInterest = Math.round(newState.loanSharkDebt * 0.043);
+          newState.loanSharkDebt += sharkInterest;
+          logs.push(`День ${newState.day}: 💸 Ростовщик начислил $${sharkInterest} (дней без платежа: ${newState.daysSinceLoanSharkPayment})`);
+          
+          if (newState.daysSinceLoanSharkPayment > 14) {
+            logs.push(`День ${newState.day}: ⚠️ ВНИМАНИЕ! Ростовщик требует немедленного платежа!`);
           }
-        };
+        }
+        
+        // Аренда - квартира $500 в месяц
+        if (newState.hasRentedApartment && newState.day % 30 === 0) {
+          newState.money = Math.max(0, newState.money - 500);
+          logs.push(`День ${newState.day}: 🏘️ Оплатил аренду квартиры $500`);
+        }
+        
+        // Аренда - офис $2k в месяц
+        if (newState.hasRentedOffice && newState.day % 30 === 0) {
+          newState.money = Math.max(0, newState.money - 2000);
+          logs.push(`День ${newState.day}: 🏗️ Оплатил аренду офиса $2000`);
+        }
+        
+        // Случайные рыночные события (20% шанс в день)
+        if (newState.company && Math.random() < 0.2) {
+          const marketEvents = [
+            { name: '📈 Бум!', effect: 1.15, log: 'Рынок в восходящем тренде +15%' },
+            { name: '📉 Спад', effect: 0.85, log: 'Спад рынка -15%' },
+            { name: '💸 Инфляция', effect: 0.95, log: 'Инфляция снизила стоимость -5%' },
+          ];
+          const event = marketEvents[Math.floor(Math.random() * marketEvents.length)];
+          const oldCapital = newState.company.capital;
+          newState.company = {
+            ...newState.company,
+            capital: Math.round(oldCapital * event.effect),
+          };
+          const diff = newState.company.capital - oldCapital;
+          logs.push(`День ${newState.day}: 🌍 ${event.name} - ${event.log}`);
+        }
+        
+        // Обновление статов персонажа
+        newState.day += 1;
+        newState.actionsUsedToday = 0;
+        newState.dailySalary = 0;
+        newState.health = clamp(newState.health - 5, 0, 100);
+        newState.hygiene = clamp(newState.hygiene - 3, 0, 100);
+        newState.motivation = clamp(newState.motivation - 2, 0, 100);
+        newState.hunger = clamp(newState.hunger + 5, 0, 100);
+        
+        return { gameState: newState, log: logs };
       }),
       reset: () => set(() => ({ gameState: getInitialState(), log: ['День 1: Начало игры!'] })),
     }),
