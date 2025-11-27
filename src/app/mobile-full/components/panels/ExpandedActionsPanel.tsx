@@ -23,10 +23,37 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
 
     try {
       const result = action.execute(state, action);
+      const newLastActions = [...(state.lastActions || []), action.id].slice(-3);
+      let comboBonus = '';
+      
+      // КОМБО-СИСТЕМА
+      if (newLastActions.length === 3) {
+        if ((newLastActions.includes('gym') && newLastActions.includes('healthy_food') && newLastActions.includes('shower')) ||
+            (newLastActions.includes('hospital') && newLastActions.includes('medicine') && newLastActions.includes('sleep'))) {
+          comboBonus = ' 💎 КОМБО БОНУС! +15 здоровья!';
+          if (result.newState) result.newState.health = Math.min(100, (result.newState.health || state.health) + 15);
+        }
+        if ((newLastActions.includes('work') && newLastActions.includes('study') && newLastActions.includes('sleep'))) {
+          comboBonus = ' 🧠 КОМБО БОНУС! +20 XP!';
+          addXP('intelligence', 20);
+        }
+        if ((newLastActions.includes('crime') && newLastActions.includes('stealth') && newLastActions.includes('fence'))) {
+          comboBonus = ' 🔴 КРИМИНАЛЬНЫЙ КОМБО! +30% прибыль!';
+          if (result.newState && result.newState.money) result.newState.money *= 1.3;
+        }
+      }
+
+      // ПУТИ (криминал/легаль)
+      if (action.id?.includes('crime') || action.id?.includes('steal') || action.id?.includes('deal')) {
+        if (result.newState) result.newState.criminalPoints = (result.newState.criminalPoints || state.criminalPoints) + 1;
+      } else if (action.id?.includes('work') || action.id?.includes('study') || action.id?.includes('legitimate')) {
+        if (result.newState) result.newState.legalPoints = (result.newState.legalPoints || state.legalPoints) + 1;
+      }
+
       if (result.newState) setGameState(result.newState);
-      if (result.log) addLog(result.log);
+      if (result.log) addLog(result.log + comboBonus);
       if ('xp' in result && result.xp) addXP(result.xp.skill, result.xp.amount);
-      setGameState({ actionsUsedToday: state.actionsUsedToday + 1 });
+      setGameState({ actionsUsedToday: state.actionsUsedToday + 1, lastActions: newLastActions });
     } catch (e) {
       addLog('⚠️ Ошибка при выполнении действия');
     }

@@ -379,6 +379,11 @@ export interface GameState {
   vasyaRelationship: number;
   colleagueRelationship: number;
   endingReached: 'none' | 'criminal' | 'legitimate' | 'rich' | 'homeless';
+  
+  // КОМБО-СИСТЕМА & ПУТИ
+  lastActions: string[];
+  criminalPoints: number;
+  legalPoints: number;
 }
 
 

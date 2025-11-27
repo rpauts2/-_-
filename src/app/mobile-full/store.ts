@@ -42,6 +42,7 @@ const getInitialState = (): GameState => ({
   inJail: false, daysInJail: 0, loanSharkDebt: 0, daysSinceLoanSharkPayment: 0, bankLoanDebt: 0,
   activeGift: null, temporaryIncomeBoost: null, daysWithoutFood: 0, deathByStarvationIn: -1, lastStoryEventDay: 0,
   storyAct: 'act1', vasyaRelationship: 0, colleagueRelationship: 0, endingReached: 'none',
+  lastActions: [], criminalPoints: 0, legalPoints: 0,
 });
 
 interface GameStore {

@@ -27,14 +27,26 @@ export default function ShopPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
   const [boughtItems, setBoughtItems] = useState<string[]>([]);
 
+  // ДИНАМИЧНЫЕ ЦЕНЫ
+  const getDynamicPrice = (basePrice: number) => {
+    let multiplier = 1;
+    if (state.money < 100) multiplier = 0.7; // Скидка если бедный
+    if (state.money > 10000) multiplier = 1.3; // Дороже если богатый (дроп-таксис)
+    if (state.hasDarkBusiness) multiplier *= 0.8; // Скидка за криминал
+    if (state.hasJob) multiplier *= 0.95; // Мега-скидка за работу
+    return Math.round(basePrice * multiplier);
+  };
+
   const buyItem = (item: ShopItem) => {
-    if (state.money < item.price) {
-      addLog(`❌ Не хватает денег! Нужно $${item.price}`);
+    const dynamicPrice = getDynamicPrice(item.price);
+    if (state.money < dynamicPrice) {
+      addLog(`❌ Не хватает денег! Нужно $${dynamicPrice}`);
       return;
     }
 
+    const dynamicPrice = getDynamicPrice(item.price);
     const newState: Partial<GameState> = {
-      money: state.money - item.price,
+      money: state.money - dynamicPrice,
     };
 
     item.effects.forEach(effect => {
@@ -45,7 +57,8 @@ export default function ShopPanel({ state }: { state: GameState }) {
     });
 
     setGameState(newState);
-    addLog(`✅ Купил ${item.name} за $${item.price}`);
+    const discount = dynamicPrice < item.price ? ` (-${item.price - dynamicPrice})` : dynamicPrice > item.price ? ` (+${dynamicPrice - item.price})` : '';
+    addLog(`✅ Купил ${item.name} за $${dynamicPrice}${discount}`);
     setBoughtItems([...boughtItems, item.id]);
 
     setTimeout(() => {
@@ -73,15 +86,17 @@ export default function ShopPanel({ state }: { state: GameState }) {
           <h3 className="font-semibold text-sm text-blue-300">{category.name}</h3>
           <div className="grid grid-cols-2 gap-2">
             {category.items.map(item => {
-              const canBuy = state.money >= item.price;
+              const dynamicPrice = getDynamicPrice(item.price);
+              const canBuy = state.money >= dynamicPrice;
               const justBought = boughtItems.includes(item.id);
+              const hasDiscount = dynamicPrice < item.price;
 
               return (
                 <button
                   key={item.id}
                   onClick={() => canBuy && buyItem(item)}
                   disabled={!canBuy}
-                  className={`p-3 rounded-lg border transition ${
+                  className={`p-3 rounded-lg border transition relative ${
                     justBought
                       ? 'bg-green-600 border-green-500'
                       : canBuy
@@ -89,9 +104,13 @@ export default function ShopPanel({ state }: { state: GameState }) {
                         : 'bg-gray-800 border-gray-700 opacity-50 cursor-not-allowed'
                   }`}
                 >
+                  {hasDiscount && <div className="absolute top-1 right-1 text-xs bg-green-600 px-1 rounded">-{Math.round((item.price - dynamicPrice) / item.price * 100)}%</div>}
                   <div className="text-2xl mb-1">{item.icon}</div>
                   <div className="text-xs font-semibold mb-1">{item.name}</div>
-                  <div className="text-xs text-yellow-300">${item.price}</div>
+                  <div className="text-xs text-yellow-300">
+                    ${dynamicPrice}
+                    {dynamicPrice !== item.price && <span className="line-through text-gray-400 ml-1">${item.price}</span>}
+                  </div>
                 </button>
               );
             })}
