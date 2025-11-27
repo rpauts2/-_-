@@ -154,6 +154,19 @@ export const useGameStore = create<GameStore>()(
           logs.push(`День ${newState.day}: 🌍 ${event.name} - ${event.log}`);
         }
         
+        // ГАРАНТИРОВАННОЕ СОБЫТИЕ: Встреча с Васьком на день 5
+        if (newState.day === 5 && !newState.companions.find(c => c.id === 'vasya')?.isRecruited) {
+          try {
+            const { randomEvents } = require('@/lib/game-data');
+            const meetVasyaEvent = randomEvents.find(e => e.id === 'meet_vasya');
+            if (meetVasyaEvent) {
+              const result = Math.random() < 0.5 ? meetVasyaEvent.optionA.execute(newState) : meetVasyaEvent.optionB.execute(newState);
+              if (result.newState) Object.assign(newState, result.newState);
+              if (result.log) logs.push(`День ${newState.day}: 🎲 ${meetVasyaEvent.name} - ${result.log}`);
+            }
+          } catch(e) {}
+        }
+        
         // Автоматические случайные события (15% шанс в день)
         if (Math.random() < 0.15) {
           try {
