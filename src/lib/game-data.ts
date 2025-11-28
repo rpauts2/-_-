@@ -620,6 +620,104 @@ export const randomEvents: RandomEvent[] = [
                 log: 'Вы отказались от предложения и убежали. Лучше не связываться с опасными людьми.'
             }),
         },
+    },
+    {
+        id: 'found_cash',
+        name: 'Находка на дороге',
+        description: 'На середине дороги валяется кошелёк с деньгами. Никого рядом нет.',
+        optionA: {
+            text: 'Взять всё и уйти быстро.',
+            execute: (state: GameState) => ({ newState: { money: state.money + 75 }, log: '💰 Вы нашли $75! Удача улыбнулась вам.' }),
+        },
+        optionB: {
+            text: 'Оставить попытку найти хозяина.',
+            execute: (state: GameState) => ({ newState: { motivation: clamp(state.motivation - 3, 0, 100) }, log: 'Вы прошли мимо, но совесть вас грызёт.' }),
+        },
+    },
+    {
+        id: 'drunk_millionaire',
+        name: 'Пьяный миллионер',
+        description: 'Вы встречаете очень пьяного богатого человека. Он предлагает вам деньги за "интересный разговор".',
+        optionA: {
+            text: 'Развлечь его ($20-50).',
+            execute: (state: GameState) => { const amount = 20 + Math.floor(Math.random() * 30); return { newState: { money: state.money + amount }, log: `💵 Вы заработали $${amount} на занятном разговоре!` }; },
+        },
+        optionB: {
+            text: 'Избежать опасного знакомства.',
+            execute: (state: GameState) => ({ newState: {}, log: 'Вы прошли мимо. Может и к лучшему.' }),
+        },
+    },
+    {
+        id: 'job_interview_offer',
+        name: 'Внезапное предложение работы',
+        description: 'Вас замечает проходящий бизнесмен. "Эй, ты выглядишь бодрым! Нужен парень на временную работу. Платим $30 за день."',
+        optionA: {
+            text: 'Согласиться и пойти работать.',
+            execute: (state: GameState) => ({ newState: { money: state.money + 30, motivation: clamp(state.motivation + 10, 0, 100) }, log: '💼 Вы заработали $30 за день! Отличное начало!' }),
+        },
+        optionB: {
+            text: 'Отказаться и продолжить бродить.',
+            execute: (state: GameState) => ({ newState: {}, log: 'Вы отказались. Может быть, что-то лучше найдётся.' }),
+        },
+    },
+    {
+        id: 'hospital_injury',
+        name: 'Несчастный случай',
+        description: 'Вас сбила машина! Вас положили в больницу. Счастливо, что вы живы.',
+        optionA: {
+            text: 'Остаться и вылечиться ($50).',
+            execute: (state: GameState) => { if (state.money >= 50) return { newState: { money: state.money - 50, health: 100 }, log: '🏥 Вы вылечились, но потратили $50.' }; return { newState: { health: 70 }, log: '🏥 Врачи помогли вам бесплатно, но вы ранены.' }; },
+        },
+        optionB: {
+            text: 'Сбежать из больницы.',
+            execute: (state: GameState) => ({ newState: { health: 50, motivation: clamp(state.motivation - 10, 0, 100) }, log: '🏃 Вы сбежали, но ранены. Это была плохая идея.' }),
+        },
+    },
+    {
+        id: 'mentor_appears',
+        name: 'Появился Наставник',
+        description: 'Опытный старик замечает вас. "Слушай, парень, я вижу в тебе потенциал. Хочу научить тебя кое-чему полезному."',
+        optionA: {
+            text: 'Согласиться учиться (+1 Интеллект).',
+            execute: (state: GameState) => ({ newState: { intelligence: { ...state.intelligence, level: Math.min(10, state.intelligence.level + 1) }, motivation: clamp(state.motivation + 15, 0, 100) }, log: '📚 Вы нашли наставника! +1 уровень Интеллекта!' }),
+        },
+        optionB: {
+            text: 'Отказаться невежливо.',
+            execute: (state: GameState) => ({ newState: { motivation: clamp(state.motivation - 5, 0, 100) }, log: 'Старик разочарованно уходит. Может быть, это была ошибка.' }),
+        },
+    },
+    {
+        id: 'lucky_day',
+        name: 'Удачный День',
+        description: 'Сегодня вам просто везёт! Всё получается легче и быстрее обычного.',
+        optionA: {
+            text: 'Работать больше ($100 бонус).',
+            execute: (state: GameState) => ({ newState: { money: state.money + 100 }, log: '🍀 Удача помогла вам заработать дополнительно $100!' }),
+        },
+        optionB: {
+            text: 'Отдохнуть и насладиться удачей.',
+            execute: (state: GameState) => ({ newState: { motivation: clamp(state.motivation + 20, 0, 100) }, log: '😌 Вы отдохнули и почувствовали себя намного лучше.' }),
+        },
+    },
+    {
+        id: 'rival_encounter',
+        name: 'Встреча с Конкурентом',
+        description: 'Вы видите человека, который явно не любит людей, как вы. Он смотрит на вас вызывающе.',
+        optionA: {
+            text: 'Вызвать на конфликт.',
+            execute: (state: GameState) => {
+                const win = Math.random() < 0.4 + (state.dexterity.level * 0.05);
+                if (win) {
+                    return { newState: { money: state.money + 20, motivation: clamp(state.motivation + 10, 0, 100) }, log: '⚔️ Вы победили! Заработали $20.' };
+                } else {
+                    return { newState: { health: clamp(state.health - 20, 0, 100) }, log: '⚔️ Вы проиграли драку. Больно.' };
+                }
+            },
+        },
+        optionB: {
+            text: 'Избежать конфронтации.',
+            execute: (state: GameState) => ({ newState: { motivation: clamp(state.motivation - 2, 0, 100) }, log: 'Вы избежали драки. Честь спасена.' }),
+        },
     }
 ];
 
@@ -1026,7 +1124,7 @@ export const actions: GameAction[] = [
         description: 'Пройти интенсивный онлайн-курс по программированию ($300) и разблокировать IT бизнес. Требует интеллект уровня 2+.',
         category: 'social',
         cost: 300,
-        requirementsMet: (state) => state.money >= 300 && state.intelligence.level >= 2 && !state.hasITBusiness,
+        requirementsMet: (state) => state.money >= 300 && state.intelligence.level >= 2,
         execute: (state: GameState) => ({
             newState: { 
                 hasITBusiness: true,
