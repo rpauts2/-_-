@@ -1038,10 +1038,10 @@ export const actions: GameAction[] = [
     {
         id: 'feed_vasya_first',
         name: '🍜 Угостить Ваську едой',
-        description: 'Первое угощение Васьки - он откроет вам свои истории и станет верным другом.',
+        description: 'Первое угощение Васьки ($50) - он откроет вам свои истории и станет верным другом.',
         category: 'social',
         cost: 50,
-        requirementsMet: (state) => state.money >= 50 && !state.vasyaEventTriggered,
+        requirementsMet: (state) => state.money >= 50,
         execute: (state: GameState) => ({
             newState: { 
                 money: state.money - 50, 
