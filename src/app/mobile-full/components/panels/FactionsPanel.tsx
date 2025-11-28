@@ -177,7 +177,7 @@ export default function FactionsPanel({ state }: { state: GameState }) {
         <div className="font-bold text-gray-200">📋 О фракциях:</div>
         <div>• Репутация влияет на миссии и награды</div>
         <div>• Враги могут быть нейтрализованы фракцией</div>
-        <div>• Разные пути -> разные концовки</div>
+        <div>• Разные пути → разные концовки</div>
         <div>• Можно выйти в любой момент</div>
       </div>
     </div>
