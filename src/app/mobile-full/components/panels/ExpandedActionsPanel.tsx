@@ -81,7 +81,6 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
     { id: 'resource', label: 'Заработок', emoji: '💰' },
     { id: 'social', label: 'Социальные', emoji: '💬' },
     { id: 'needs', label: 'Нужды', emoji: '🍔' },
-    { id: 'shop', label: 'Магазин', emoji: '🛒' },
     { id: 'all', label: 'Все', emoji: '⭐' },
   ];
 
