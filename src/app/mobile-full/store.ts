@@ -38,6 +38,7 @@ const getInitialState = (): GameState => ({
   company: null, competitors: [], portfolio: {}, activeScheme: null,
   drugPrice: 50, weaponPrice: 100, taxRisk: 0, daysWorkedOffice: 0,
   inJail: false, daysInJail: 0, loanSharkDebt: 0, daysSinceLoanSharkPayment: 0, bankLoanDebt: 0,
+  lastEventDay: 0, lastConflictDay: 0,
   activeGift: null, temporaryIncomeBoost: null, daysWithoutFood: 0, deathByStarvationIn: -1, lastStoryEventDay: 0,
   storyAct: 'act1', vasyaRelationship: 0, colleagueRelationship: 0, endingReached: 'none',
   lastActions: [], criminalPoints: 0, legalPoints: 0,
@@ -104,6 +105,8 @@ export const useGameStore = create<GameStore>()(
         if (newState.vasyaEventTriggered === undefined) newState.vasyaEventTriggered = false;
         if (newState.colleagueEventTriggered === undefined) newState.colleagueEventTriggered = false;
         if (newState.metColleague === undefined) newState.metColleague = false;
+        if (newState.lastEventDay === undefined) newState.lastEventDay = 0;
+        if (newState.lastConflictDay === undefined) newState.lastConflictDay = 0;
         
         // Бизнес прибыль
         const profit = newState.company ? Math.round(newState.company.capital * 0.05) : 0;

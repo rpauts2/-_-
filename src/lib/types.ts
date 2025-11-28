@@ -386,6 +386,9 @@ export interface GameState {
   daysSinceLoanSharkPayment: number;
   bankLoanDebt: number;
   
+  lastEventDay: number;
+  lastConflictDay: number;
+  
   activeGift: VasyaGift | null;
   temporaryIncomeBoost: {
       multiplier: number;

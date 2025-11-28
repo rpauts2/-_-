@@ -11,8 +11,32 @@ export default function EventsAndConflictPanel({ state }: { state: GameState }) 
   const [selectedEvent, setSelectedEvent] = useState<typeof randomEvents[0] | null>(null);
   const [selectedConflict, setSelectedConflict] = useState<typeof conflictEvents[0] | null>(null);
 
+  // Check if can start event (once per 3 days)
+  const canStartEvent = () => {
+    return state.day - state.lastEventDay >= 3;
+  };
+
+  const daysUntilNextEvent = () => {
+    const daysPassed = state.day - state.lastEventDay;
+    return Math.max(0, 3 - daysPassed);
+  };
+
+  // Check if can start conflict (once per 3 days)
+  const canStartConflict = () => {
+    return state.day - state.lastConflictDay >= 3;
+  };
+
+  const daysUntilNextConflict = () => {
+    const daysPassed = state.day - state.lastConflictDay;
+    return Math.max(0, 3 - daysPassed);
+  };
+
   // Events handlers
   const startRandomEvent = () => {
+    if (!canStartEvent()) {
+      addLog(`❌ Событие будет доступно через ${daysUntilNextEvent()} дней`);
+      return;
+    }
     const event = randomEvents[Math.floor(Math.random() * randomEvents.length)];
     setSelectedEvent(event);
   };
@@ -22,7 +46,7 @@ export default function EventsAndConflictPanel({ state }: { state: GameState }) 
     const choice = option === 'A' ? selectedEvent.optionA : selectedEvent.optionB;
     const result = choice.execute(state);
     
-    if (result.newState) setGameState(result.newState);
+    if (result.newState) setGameState({ ...result.newState, lastEventDay: state.day });
     if (result.log) addLog(result.log);
 
     setSelectedEvent(null);
@@ -30,6 +54,10 @@ export default function EventsAndConflictPanel({ state }: { state: GameState }) 
 
   // Conflicts handlers
   const startConflict = () => {
+    if (!canStartConflict()) {
+      addLog(`❌ Конфликт будет доступен через ${daysUntilNextConflict()} дней`);
+      return;
+    }
     const conflict = conflictEvents[Math.floor(Math.random() * conflictEvents.length)];
     setSelectedConflict(conflict);
   };
@@ -45,7 +73,7 @@ export default function EventsAndConflictPanel({ state }: { state: GameState }) 
     }
 
     const result = choice.execute(state);
-    if (result.newState) setGameState(result.newState);
+    if (result.newState) setGameState({ ...result.newState, lastConflictDay: state.day });
     if (result.log) addLog(result.log);
     if (result.xp) addXP(result.xp.skill, result.xp.amount);
 
@@ -93,9 +121,14 @@ export default function EventsAndConflictPanel({ state }: { state: GameState }) 
             <div className="space-y-3">
               <button
                 onClick={startRandomEvent}
-                className="w-full bg-gradient-to-r from-yellow-600 to-yellow-700 hover:from-yellow-700 hover:to-yellow-800 text-white py-3 rounded-lg text-sm font-semibold transition"
+                disabled={!canStartEvent()}
+                className={`w-full py-3 rounded-lg text-sm font-semibold transition ${
+                  canStartEvent()
+                    ? 'bg-gradient-to-r from-yellow-600 to-yellow-700 hover:from-yellow-700 hover:to-yellow-800 text-white cursor-pointer'
+                    : 'bg-gray-700 text-gray-400 cursor-not-allowed opacity-50'
+                }`}
               >
-                🎲 Вызвать случайное событие
+                🎲 Вызвать случайное событие{!canStartEvent() && ` (через ${daysUntilNextEvent()} д.)`}
               </button>
 
               <div className="grid grid-cols-1 gap-1 text-xs max-h-64 overflow-y-auto">
@@ -156,9 +189,14 @@ export default function EventsAndConflictPanel({ state }: { state: GameState }) 
             <div className="space-y-3">
               <button
                 onClick={startConflict}
-                className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-3 rounded-lg text-sm font-semibold transition"
+                disabled={!canStartConflict()}
+                className={`w-full py-3 rounded-lg text-sm font-semibold transition ${
+                  canStartConflict()
+                    ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white cursor-pointer'
+                    : 'bg-gray-700 text-gray-400 cursor-not-allowed opacity-50'
+                }`}
               >
-                ⚔️ Начать случайный конфликт
+                ⚔️ Начать случайный конфликт{!canStartConflict() && ` (через ${daysUntilNextConflict()} д.)`}
               </button>
 
               <div className="space-y-2 max-h-64 overflow-y-auto">
