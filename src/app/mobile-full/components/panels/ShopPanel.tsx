@@ -24,6 +24,29 @@ const simpleItems: SimpleItem[] = [
   { id: 'energy_drink', name: 'Энергетик', icon: '⚡', price: 6, effects: [{ statName: 'motivation', value: 25 }, { statName: 'health', value: -10 }] },
 ];
 
+// Иконки для товаров
+const shopItemIcons: Record<string, string> = {
+  buy_newspaper: '📰',
+  buy_phone: '📱',
+  buy_passport: '📄',
+  buy_diploma: '🎓',
+  buy_knife: '🔪',
+  buy_gun: '🔫',
+  buy_ak47: '🪖',
+  buy_car: '🚗',
+  buy_helicopter: '🚁',
+  rent_hostel: '🏠',
+  rent_apartment: '🏢',
+  buy_apartment: '🏡',
+  rent_office: '🏗️',
+  buy_office: '🏢',
+  hire_personal_chef: '👨‍🍳',
+  hire_gym_trainer: '💪',
+  hire_insurance_agent: '📋',
+  buy_book: '📚',
+  take_online_course: '💻',
+};
+
 export default function ShopPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
   const [boughtItems, setBoughtItems] = useState<string[]>([]);
@@ -197,7 +220,7 @@ export default function ShopPanel({ state }: { state: GameState }) {
                         }`}
                       >
                         {hasDiscount && <div className="absolute top-1 right-1 text-xs bg-green-600 px-1 rounded">-{Math.round((action.cost - dynamicPrice) / action.cost * 100)}%</div>}
-                        <div className="text-lg mb-1">{action.name.split(' ')[0]}</div>
+                        <div className="text-2xl mb-1">{shopItemIcons[action.id] || '📦'}</div>
                         <div className="text-xs font-semibold mb-1 line-clamp-2">{action.name}</div>
                         <div className="text-xs text-gray-400 mb-2 line-clamp-1">{action.description}</div>
                         <div className="text-xs text-yellow-300 font-bold">
