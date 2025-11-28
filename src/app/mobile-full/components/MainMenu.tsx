@@ -61,7 +61,10 @@ export default function MainMenu({ onStart }: { onStart: () => void }) {
 
         {/* Кнопка с эффектами */}
         <button
-          onClick={onStart}
+          onClick={() => {
+            console.log('[MAINMENU] Кнопка нажата!');
+            onStart();
+          }}
           onMouseEnter={() => setIsHovering(true)}
           onMouseLeave={() => setIsHovering(false)}
           className={`w-full relative group overflow-hidden font-black py-4 px-6 rounded-xl text-lg transition-all duration-300 transform ${

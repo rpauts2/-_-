@@ -14,14 +14,27 @@ export default function MobileFullGame() {
     setMounted(true);
   }, []);
 
+  const handleStart = () => {
+    console.log('[MENU] Нажата кнопка Start!');
+    setStarted(true);
+  };
+
+  const handleQuit = () => {
+    console.log('[GAME] Нажата кнопка Quit!');
+    setStarted(false);
+    reset();
+  };
+
   if (!mounted) return null;
+
+  console.log('[PAGE] Рендер. started:', started, 'mounted:', mounted);
 
   return (
     <div className="min-h-screen bg-gray-900 text-white overflow-hidden">
       {!started ? (
-        <MainMenu onStart={() => setStarted(true)} />
+        <MainMenu onStart={handleStart} />
       ) : (
-        <GameUI onQuit={() => { setStarted(false); reset(); }} />
+        <GameUI onQuit={handleQuit} />
       )}
     </div>
   );
