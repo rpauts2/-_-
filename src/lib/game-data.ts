@@ -70,6 +70,41 @@ export const jobs: Job[] = [
         requirements: (state) => !!state.intelligence && state.hasPassport && (state.hasRentedApartment || state.hasApartment) && state.charisma.level >= 5 && state.motivation >= 70 && !!state.hasDiploma,
         reqsText: "Паспорт, Аренда, Харизма >= 5, Психика >= 70, Диплом"
     },
+    {
+        id: 'taxi_driver',
+        title: 'Водитель Такси',
+        salary: 80,
+        requirements: (state) => state.dexterity.level >= 4 && state.hasPassport && state.health > 70,
+        reqsText: "Ловкость >= 4, Паспорт, Здоровье > 70"
+    },
+    {
+        id: 'security_guard',
+        title: 'Охранник (ТЦ "Галилея")',
+        salary: 65,
+        requirements: (state) => state.health > 80 && state.dexterity.level >= 3 && state.hasPassport,
+        reqsText: "Здоровье > 80, Ловкость >= 3, Паспорт"
+    },
+    {
+        id: 'delivery_man',
+        title: 'Курьер доставки',
+        salary: 50,
+        requirements: (state) => state.health > 60 && state.dexterity.level >= 2,
+        reqsText: "Здоровье > 60, Ловкость >= 2"
+    },
+    {
+        id: 'cleaner',
+        title: 'Уборщик Офиса',
+        salary: 40,
+        requirements: (state) => state.hygiene > 50,
+        reqsText: "Гигиена > 50"
+    },
+    {
+        id: 'bartender',
+        title: 'Бармен (Клуб "Небоскреб")',
+        salary: 75,
+        requirements: (state) => state.charisma.level >= 4 && state.hygiene > 80,
+        reqsText: "Харизма >= 4, Гигиена > 80"
+    },
 ];
 
 export const schemes: Record<SchemeId, Scheme> = {
@@ -134,328 +169,146 @@ export const schemes: Record<SchemeId, Scheme> = {
 
 export const conflictEvents: ConflictEvent[] = [
     {
-        id: 'gang_attack',
-        name: 'ОПАСНОСТЬ!',
-        description: 'На вас напали два члена Банды из-за того, что вы зашли на их территорию! Они требуют $20.',
-        opponents: { name: 'Члены банды', count: 2 },
+        id: 'street_thug_1',
+        name: '👊 Уличный хулиган',
+        description: 'Агрессивный парень требует вашу сумку. "Давай на спор!"',
+        threat: 5,
+        loot: 20,
         choices: [
             {
-                id: 'fight',
-                text: 'Сражаться',
-                requirements: (state) => state.health > 50,
-                reqsText: 'Здоровье > 50',
-                execute: (state) => {
-                    const motivationPenalty = state.motivation < 30 ? -0.1 : 0;
-                    const weaponBonus = state.hasAK47 ? 1.0 : state.hasGun ? 0.4 : (state.hasKnife ? 0.2 : 0);
-                    const successChance = 0.2 + (state.dexterity.level * 0.1) * (state.injury === 'broken_arm' ? 0.5 : 1) + motivationPenalty + weaponBonus;
-                    if (Math.random() < successChance) {
-                        let log = `Благодаря вашему оружию и ловкости вам удалось отбиться! Они отступили, но вы получили пару ушибов. (-10 Отношения с Бандой, +10 Ловкость XP)`;
-                        let newState: Partial<GameState> = { 
-                            health: clamp(state.health - (state.hasGun ? 0 : 15), 0, 100),
-                            factionRelations: { ...state.factionRelations, bandits: state.factionRelations.bandits - 10 }
-                        };
-                        if (state.hasAK47) {
-                            log = "Вы достали АК-47. Бандиты в ужасе разбежались, но стрельба привлекла полицию. Вы арестованы.";
-                            newState = { ...newState, inJail: true, daysInJail: 15, policeAttention: 100 };
-                        }
-                        return {
-                            newState,
-                            log,
-                            xp: { skill: 'dexterity', amount: 10 }
-                        };
-                    } else {
-                        const moneyTaken = state.money;
-                        const injuryChance = 0.3;
-                        let injury: GameState['injury'] = 'none';
-                        let injuryDaysLeft = 0;
-                        if (Math.random() < injuryChance) {
-                            injury = 'broken_arm';
-                            injuryDaysLeft = 7;
-                        }
-                        return {
-                            newState: { 
-                                health: clamp(state.health - 40, 0, 100), 
-                                money: 0, 
-                                loanSharkDebt: (state.loanSharkDebt ?? 0) - moneyTaken > 0 ? (state.loanSharkDebt ?? 0) - moneyTaken : 0,
-                                motivation: clamp(state.motivation - 20, 0, 100),
-                                factionRelations: { ...state.factionRelations, bandits: state.factionRelations.bandits - 25 },
-                                injury,
-                                injuryDaysLeft
-                            },
-                            log: `Вы не рассчитали силы. Вас избили и забрали все деньги. (-25 Отношения с Бандой) Долг уменьшен на $${moneyTaken.toFixed(2)}.${injury === 'broken_arm' ? ' Вам сломали руку!' : ''}`,
-                        };
-                    }
-                }
-            },
-            {
-                id: 'run',
-                text: 'Бежать',
+                id: 'fight_thug',
+                text: 'Дать отпор',
                 requirements: () => true,
-                reqsText: '',
                 execute: (state) => {
-                    const transportBonus = state.hasCar || state.hasHelicopter ? 0.5 : 0;
-                    const successChance = 0.4 + (state.dexterity.level * 0.05) * (state.injury === 'broken_arm' ? 0.5 : 1) + transportBonus;
-                    if (Math.random() < successChance) {
-                        return {
-                            newState: { hunger: clamp(state.hunger - 10, 0, 100) },
-                            log: `Вы смогли убежать${state.hasCar ? ' на своей машине' : ''}, но сильно устали и проголодались.`,
-                        };
+                    const win = Math.random() < 0.4 + (state.dexterity.level * 0.05);
+                    if (win) {
+                        return { newState: { health: clamp(state.health - 10, 0, 100) }, log: '✅ Вы победили хулигана!' };
                     } else {
-                        const moneyTaken = state.money;
-                         return {
-                            newState: { 
-                                health: clamp(state.health - 40, 0, 100), 
-                                money: 0, 
-                                loanSharkDebt: (state.loanSharkDebt ?? 0) - moneyTaken > 0 ? (state.loanSharkDebt ?? 0) - moneyTaken : 0,
-                                motivation: clamp(state.motivation - 20, 0, 100),
-                                factionRelations: { ...state.factionRelations, bandits: state.factionRelations.bandits - 25 }
-                            },
-                            log: `Попытка побега провалилась. Вас догнали, избили и забрали все деньги. (-25 Отношения с Бандой) Долг уменьшен на $${moneyTaken.toFixed(2)}.`,
-                        };
+                        return { newState: { health: clamp(state.health - 30, 0, 100), money: state.money - 20 }, log: '❌ Вас избили. Потеря $20.' };
                     }
                 }
             },
             {
-                id: 'pay',
-                text: 'Отдать деньги',
-                requirements: (state) => state.money >= 20,
-                reqsText: '$20',
-                execute: (state) => ({
-                    newState: { 
-                        money: state.money - 20, 
-                        motivation: clamp(state.motivation + 5, 0, 100),
-                        factionRelations: { ...state.factionRelations, bandits: state.factionRelations.bandits + 5 }
-                    },
-                    log: 'Вы отдали $20. Вас оставили в покое. Вы чувствуете облегчение, но кошелек опустел. (+5 Отношения с Бандой)',
-                })
-            },
-            {
-                id: 'talk',
-                text: 'Попытаться договориться',
-                requirements: (state) => state.charisma.level >= 4,
-                reqsText: 'Харизма 4+',
+                id: 'run_thug',
+                text: 'Убежать',
+                requirements: () => true,
                 execute: (state) => {
-                    const motivationPenalty = state.motivation < 30 ? -0.2 : 0;
-                    const successChance = 0.1 + ((state.charisma.level - 3) * 0.15) + motivationPenalty; 
-                     if (Math.random() < successChance) {
-                        return {
-                            newState: { 
-                                money: state.money - 5, 
-                                motivation: clamp(state.motivation + 5, 0, 100),
-                                factionRelations: { ...state.factionRelations, bandits: state.factionRelations.bandits + 10 }
-                            },
-                            log: 'Вам удалось их заговорить и сторговаться до $5. (+10 Отношения с Бандой, +15 Харизма XP)',
-                            xp: { skill: 'charisma', amount: 15 }
-                        };
+                    const escape = Math.random() < 0.6 + (state.dexterity.level * 0.05);
+                    if (escape) {
+                        return { newState: {}, log: '✅ Вы убежали!' };
                     } else {
-                        const moneyTaken = state.money;
-                        return {
-                            newState: { 
-                                health: clamp(state.health - 40, 0, 100), 
-                                money: 0, 
-                                loanSharkDebt: (state.loanSharkDebt ?? 0) - moneyTaken > 0 ? (state.loanSharkDebt ?? 0) - moneyTaken : 0,
-                                motivation: clamp(state.motivation - 20, 0, 100),
-                                factionRelations: { ...state.factionRelations, bandits: state.factionRelations.bandits - 25 }
-                            },
-                            log: `Ваши слова их только разозлили. Вас избили и забрали все деньги. (-25 Отношения с Бандой) Долг уменьшен на $${moneyTaken.toFixed(2)}.`,
-                        };
+                        return { newState: { health: clamp(state.health - 20, 0, 100), money: state.money - 20 }, log: '❌ Вас поймали. Потеря $20 и здоровья.' };
                     }
                 }
             },
         ]
     },
     {
-        id: 'courier_arrest',
-        name: 'АРЕСТ!',
-        description: 'Полиция остановила вас во время доставки нелегального товара. У вас есть выбор...',
-        opponents: { name: 'Полицейский патруль', count: 2 },
+        id: 'gang_offer',
+        name: '🔴 Предложение от бандитов',
+        description: 'Банда предлагает вам присоединиться и "защищать" квартал.',
+        threat: 7,
+        loot: 100,
         choices: [
             {
-                id: 'pay',
-                text: 'Дать взятку',
-                requirements: (state) => state.money >= 10000,
-                reqsText: '$10,000',
-                execute: (state) => ({
-                    newState: {
-                        money: state.money - 10000,
-                        factionRelations: { ...state.factionRelations, police: state.factionRelations.police - 50 },
-                        motivation: clamp(state.motivation - 30, 0, 100)
-                    },
-                    log: 'Вы отдали огромную взятку. Вас отпустили, но кошелек пуст, а на душе тяжело. (-50 Репутации с полицией)',
-                })
+                id: 'join_gang',
+                text: 'Присоединиться',
+                requirements: () => true,
+                execute: (state) => ({ newState: { factionRelations: { ...state.factionRelations, bandits: Math.min(100, state.factionRelations.bandits + 20) } }, log: '✅ Вы присоединились к банде! +20 репутация' })
             },
             {
-                id: 'run',
-                text: 'Отправиться в тюрьму',
+                id: 'refuse_gang',
+                text: 'Отказаться',
                 requirements: () => true,
-                reqsText: '',
-                execute: (state) => ({
-                    newState: {
-                        inJail: true,
-                        daysInJail: 10,
-                        money: state.money > 1000 ? state.money - 1000 : 0,
-                        darkBusinessInventory: 0,
-                        darkBusinessCouriers: 0,
-                        factionRelations: { ...state.factionRelations, police: state.factionRelations.police - 100 },
-                    },
-                    log: 'Вы арестованы. Ваш бизнес раскрыт, вы отправляетесь в тюрьму на 10 дней и платите штраф $1000. (-100 Репутации с полицией)',
-                })
-            }
+                execute: (state) => ({ newState: { factionRelations: { ...state.factionRelations, bandits: Math.max(0, state.factionRelations.bandits - 15) } }, log: '⚠️ Бандиты разозлились на вас...' })
+            },
         ]
     },
     {
-        id: 'debt_collection',
-        name: 'ВЗЫСКАНИЕ ДОЛГА',
-        description: 'Вас находит человек ростовщика. "Время платить по счетам," - говорит он, поигрывая кастетом.',
-        opponents: { name: 'Коллектор', count: 1 },
+        id: 'drunk_fight',
+        name: '🍻 Пьяная ссора',
+        description: 'В баре вас случайно толкнул пьяный парень. Хочет драку.',
+        threat: 4,
+        loot: 10,
         choices: [
-             {
-                id: 'pay',
-                text: 'Заплатить долг',
-                requirements: (state) => state.money >= (state.loanSharkDebt ?? 0),
-                reqsText: 'Отдать всю сумму',
-                execute: (state) => ({
-                    newState: {
-                        money: state.money - (state.loanSharkDebt ?? 0),
-                        loanSharkDebt: 0,
-                        daysSinceLoanSharkPayment: 0,
-                        factionRelations: { ...state.factionRelations, bandits: state.factionRelations.bandits + 5 },
-                    },
-                    log: 'Вы отдали весь долг. Коллектор ушел, оставив вас в покое... на время. (+5 Отношения с Бандой)',
-                })
-            },
             {
-                id: 'talk',
-                text: 'Попросить отсрочку',
-                requirements: (state) => state.charisma.level >= 5,
-                reqsText: 'Харизма 5+',
+                id: 'fight_drunk',
+                text: 'Вызвать на бой',
+                requirements: () => true,
                 execute: (state) => {
-                     const successChance = 0.2 + ((state.charisma.level - 5) * 0.1);
-                     if (Math.random() < successChance) {
-                        return {
-                            newState: { 
-                                daysSinceLoanSharkPayment: -2,
-                                factionRelations: { ...state.factionRelations, bandits: state.factionRelations.bandits + 10 }
-                            },
-                            log: 'Вам удалось убедить коллектора дать вам еще пару дней. (+10 Отношения с Бандой, +20 Харизма XP)',
-                            xp: { skill: 'charisma', amount: 20 }
-                        };
+                    const win = Math.random() < 0.6;
+                    if (win) {
+                        return { newState: { health: clamp(state.health - 5, 0, 100) }, log: '✅ Легко победили пьяного!' };
                     } else {
-                       const moneyTaken = state.money;
-                       return {
-                            newState: { 
-                                health: clamp(state.health - 50, 0, 100), 
-                                money: 0, 
-                                loanSharkDebt: (state.loanSharkDebt ?? 0) - moneyTaken > 0 ? (state.loanSharkDebt ?? 0) - moneyTaken : 0,
-                                daysSinceLoanSharkPayment: 0,
-                                motivation: clamp(state.motivation - 30, 0, 100),
-                                factionRelations: { ...state.factionRelations, bandits: state.factionRelations.bandits - 15 }
-                            },
-                            log: `Ваши уговоры не сработали. Вас жестоко избили, забрав все деньги ($${moneyTaken.toFixed(2)}) в счет долга, но вы все еще должны. (-15 Отношения с Бандой)`,
-                        };
+                        return { newState: { health: clamp(state.health - 15, 0, 100) }, log: '❌ Он был сильнее, чем выглядел.' };
                     }
                 }
             },
             {
-                id: 'bluff',
-                text: 'Пригрозить полицией',
-                requirements: (state) => (state.intelligence?.level ?? 0) >= 4,
-                reqsText: 'Интеллект 4+',
-                execute: (state) => {
-                     const successChance = 0.15 + (((state.intelligence?.level ?? 0) - 4) * 0.05) + (state.factionRelations.police / 200);
-                     if (Math.random() < successChance) {
-                        return {
-                            newState: { 
-                                loanSharkDebt: 0,
-                                daysSinceLoanSharkPayment: 0,
-                                factionRelations: { ...state.factionRelations, bandits: state.factionRelations.bandits - 50 }
-                            },
-                            log: 'Ваш блеф сработал! Коллектор, опасаясь проблем, списал долг и скрылся. Вы стали его личным врагом. (-50 Отношения с Бандой, +30 Интеллект XP)',
-                            xp: { skill: 'intelligence', amount: 30 }
-                        };
-                    } else {
-                        const moneyTaken = state.money;
-                       return {
-                            newState: { 
-                                health: clamp(state.health - 60, 0, 100), 
-                                money: 0,
-                                loanSharkDebt: (state.loanSharkDebt ?? 0) - moneyTaken > 0 ? (state.loanSharkDebt ?? 0) - moneyTaken : 0,
-                                daysSinceLoanSharkPayment: 0,
-                                motivation: clamp(state.motivation - 40, 0, 100),
-                                factionRelations: { ...state.factionRelations, bandits: state.factionRelations.bandits - 20 }
-                            },
-                            log: `"Полиция? Ты серьезно?" Вас избили с особой жестокостью, забрав все деньги ($${moneyTaken.toFixed(2)}), но вы все еще должны. (-20 Отношения с Бандой)`,
-                        };
-                    }
-                }
-            }
+                id: 'ignore_drunk',
+                text: 'Уйти спокойно',
+                requirements: () => true,
+                execute: (state) => ({ newState: {}, log: '✅ Вы спокойно ушли. Умная стратегия.' })
+            },
         ]
     },
     {
-        id: 'server_heist',
-        name: 'Рейд на Серверную',
-        description: 'Ваш коллега предлагает ограбить серверную конкурирующей фирмы. Это очень рискованно, но может принести огромную прибыль.',
-        opponents: { name: 'Охрана', count: 3 },
+        id: 'police_bust',
+        name: '🚓 Полицейский облав',
+        description: 'Полиция делает облаву в районе. Вас спрашивают о документах.',
+        threat: 6,
+        loot: 0,
         choices: [
             {
-                id: 'fight',
-                text: 'Прорываться с боем',
-                requirements: (state) => state.health > 80 && (state.hasGun || state.hasAK47),
-                reqsText: 'Здоровье > 80, Оружие',
-                execute: (state) => {
-                    const weaponBonus = state.hasAK47 ? 0.3 : (state.hasGun ? 0.15 : 0);
-                    const successChance = 0.1 + (state.dexterity.level * 0.05) + weaponBonus;
-                    if (Math.random() < successChance) {
-                        return {
-                            newState: { money: state.money + 50000, health: clamp(state.health - 30, 0, 100) },
-                            log: 'Вы с боем прорвались через охрану и получили доступ к данным. Продажа информации принесла вам $50,000!',
-                        };
-                    } else {
-                        return {
-                            newState: { health: 0, motivation: 0 },
-                            log: 'Охрана оказалась сильнее. Вас поймали и сдали полиции. Ваша история на этом закончена.',
-                        };
-                    }
-                }
+                id: 'show_docs',
+                text: 'Показать документы',
+                requirements: (state) => state.hasPassport,
+                execute: (state) => ({ newState: {}, log: '✅ Вы чистены. Полиция отпустила вас.' })
             },
             {
-                id: 'bluff',
-                text: 'Подкупить/Обмануть охрану',
-                requirements: (state) => state.charisma.level >= 8 && state.money >= 5000,
-                reqsText: 'Харизма 8+, $5000',
-                execute: (state) => {
-                    const successChance = 0.2 + ((state.charisma.level - 8) * 0.1);
-                    if (Math.random() < successChance) {
-                        return {
-                            newState: { money: state.money - 5000 + 50000 },
-                            log: 'Вам удалось убедить охрану "отвернуться" за $5000. Продажа данных принесла вам $50,000. Чистая прибыль: $45,000.',
-                            xp: { skill: 'charisma', amount: 50 }
-                        };
-                    } else {
-                         return {
-                            newState: { money: state.money - 5000, health: clamp(state.health - 20, 0, 100) },
-                            log: 'Ваш блеф не сработал. Охрана забрала деньги и вызвала подкрепление. Вам едва удалось сбежать.',
-                        };
-                    }
-                }
-            },
-            {
-                id: 'run',
-                text: 'Отказаться от дела',
+                id: 'run_police',
+                text: 'Убежать',
                 requirements: () => true,
-                reqsText: '',
                 execute: (state) => {
-                    return {
-                        newState: {},
-                        log: 'Вы решили, что риск слишком велик, и отказались от предложения.',
-                    };
+                    const escape = Math.random() < 0.5 + (state.dexterity.level * 0.1);
+                    if (escape) {
+                        return { newState: {}, log: '✅ Удалось скрыться!' };
+                    } else {
+                        return { newState: { policeAttention: Math.min(10, state.policeAttention + 3), inJail: true, daysInJail: 3 }, log: '❌ Вас поймали! 3 дня в тюрьме.' };
+                    }
                 }
             },
         ]
-    }
+    },
+    {
+        id: 'rival_homeless',
+        name: '😠 Территориальный конфликт',
+        description: 'Другой бездомный претендует на ваше "место" для ночлега.',
+        threat: 5,
+        loot: 5,
+        choices: [
+            {
+                id: 'fight_rival',
+                text: 'Защитить территорию',
+                requirements: () => true,
+                execute: (state) => {
+                    const win = Math.random() < 0.5 + (state.health / 200);
+                    if (win) {
+                        return { newState: { health: clamp(state.health - 15, 0, 100) }, log: '✅ Вы защитили свою территорию!' };
+                    } else {
+                        return { newState: { health: clamp(state.health - 25, 0, 100) }, log: '❌ Вас прогнали. Нужно найти новое место.' };
+                    }
+                }
+            },
+            {
+                id: 'share_space',
+                text: 'Поделиться местом',
+                requirements: () => true,
+                execute: (state) => ({ newState: { motivation: clamp(state.motivation + 10, 0, 100) }, log: '✅ Вы поделились местом. Появился новый друг!' })
+            },
+        ]
+    },
 ];
-
-export const randomEvents: RandomEvent[] = [
     {
         id: 'found_wallet',
         name: 'Найдена сумка',
@@ -1795,6 +1648,103 @@ export const actions: GameAction[] = [
             const newCompany: Company = { ...state.company, metrics: newMetrics, capital: state.company.capital - cost };
             return { newState: { company: newCompany }, log: `Вы расширили ассортимент за $${cost.toLocaleString()}. Уровень метрики "Ассортимент" вырос.` };
         }
+    },
+    {
+        id: 'street_gambling',
+        name: '🎲 Уличные азартные игры',
+        description: 'Сыграть в кости или карты с местными. Высокий риск, высокая награда.',
+        category: 'social',
+        cost: 0,
+        requirementsMet: (state) => state.money >= 10,
+        execute: (state: GameState) => {
+            const bet = Math.min(Math.floor(state.money * 0.1), 50);
+            const win = Math.random() < 0.35;
+            if (win) {
+                const winnings = bet * (1 + Math.random() * 3);
+                return { newState: { money: state.money + winnings, motivation: clamp(state.motivation + 5, 0, 100) }, log: `🎲 ВЫ ВЫИГРАЛИ! +$${winnings.toFixed(0)}!` };
+            } else {
+                return { newState: { money: state.money - bet, motivation: clamp(state.motivation - 10, 0, 100) }, log: `🎲 Вы проиграли -$${bet}. Азартные игры не приносят прибыль.` };
+            }
+        },
+    },
+    {
+        id: 'teach_skills',
+        name: '👨‍🏫 Обучать других навыкам',
+        description: 'Помочь людям научиться чему-то, получить деньги или уважение.',
+        category: 'social',
+        cost: 0,
+        requirementsMet: (state) => state.charisma.level >= 3,
+        execute: (state: GameState) => {
+            const earnings = 20 + state.charisma.level * 5;
+            return { newState: { money: state.money + earnings, charisma: { ...state.charisma, xp: state.charisma.xp + 10 } }, log: `👨‍🏫 Вы научили кого-то навыку и заработали $${earnings}! +10 XP Харизма` };
+        },
+    },
+    {
+        id: 'meditation',
+        name: '🧘 Медитация',
+        description: 'Успокоить ум и восстановить мотивацию.',
+        category: 'social',
+        cost: 0,
+        requirementsMet: () => true,
+        execute: (state: GameState) => {
+            return { newState: { motivation: clamp(state.motivation + 25, 0, 100), psychic: clamp(state.psychic + 10, 0, 100) }, log: '🧘 Вы медитировали. Душа чувствует облегчение. +25 Мотивация, +10 Психика' };
+        },
+    },
+    {
+        id: 'write_book',
+        name: '📖 Написать историю о жизни',
+        description: 'Поделиться своей историей в социальных сетях.',
+        category: 'social',
+        cost: 0,
+        requirementsMet: (state) => state.intelligence.level >= 3,
+        execute: (state: GameState) => {
+            const likes = 100 + Math.floor(Math.random() * 500);
+            const earnings = Math.floor(likes * 0.5);
+            return { newState: { money: state.money + earnings }, log: `📖 Ваша история набрала ${likes} лайков! Вы заработали $${earnings}!` };
+        },
+    },
+    {
+        id: 'steal_item',
+        name: '🔓 Попытка кражи',
+        description: 'Украсть что-то из магазина. Высокий риск.',
+        category: 'social',
+        cost: 0,
+        requirementsMet: (state) => state.dexterity.level >= 4,
+        execute: (state: GameState) => {
+            const success = Math.random() < 0.3 + (state.dexterity.level * 0.05);
+            if (success) {
+                const loot = 50 + Math.random() * 150;
+                return { newState: { money: state.money + loot, factionRelations: { ...state.factionRelations, police: Math.max(0, state.factionRelations.police - 5) } }, log: `🔓 Вы успешно украли $${loot.toFixed(0)}! Полиция внимательнее...` };
+            } else {
+                return { newState: { policeAttention: Math.min(10, state.policeAttention + 2) }, log: '🚓 Охранник заметил вас! Едва удалось убежать.' };
+            }
+        },
+    },
+    {
+        id: 'help_elderly',
+        name: '🤲 Помочь пожилому человеку',
+        description: 'Помочь старушке с покупками или по дому.',
+        category: 'social',
+        cost: 0,
+        requirementsMet: () => true,
+        execute: (state: GameState) => {
+            const reward = Math.random() < 0.5 ? 15 : 40;
+            return { newState: { money: state.money + reward, motivation: clamp(state.motivation + 15, 0, 100) }, log: `🤲 Старушка благодарна! Дала вам $${reward}. +15 Мотивация` };
+        },
+    },
+    {
+        id: 'organize_event',
+        name: '🎉 Организовать вечеринку',
+        description: 'Устроить маленький праздник, заработать на пожертвованиях.',
+        category: 'social',
+        cost: 50,
+        requirementsMet: (state) => state.money >= 50 && state.charisma.level >= 2,
+        execute: (state: GameState) => {
+            const attendance = 5 + Math.floor(Math.random() * 20);
+            const donations = attendance * (5 + state.charisma.level * 2);
+            const profit = donations - 50;
+            return { newState: { money: state.money + profit, motivation: clamp(state.motivation + 20, 0, 100) }, log: `🎉 Пришло ${attendance} человек! Вы заработали $${profit}!` };
+        },
     }
 ];
 
