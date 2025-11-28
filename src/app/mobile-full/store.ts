@@ -98,6 +98,7 @@ export const useGameStore = create<GameStore>()(
       nextDay: () => set((s: any) => {
         const logs = s.log ? [...s.log] : [];
         const newState = { ...s.gameState };
+        console.log(`[NEXTDAY] День ${newState.day} → ${newState.day + 1}`);
         
         // Бизнес прибыль
         const profit = newState.company ? Math.round(newState.company.capital * 0.05) : 0;
@@ -163,28 +164,35 @@ export const useGameStore = create<GameStore>()(
         // ГАРАНТИРОВАННОЕ СОБЫТИЕ: Встреча с Васьком (День 5+)
         // 100% ВЕРОЯТНОСТЬ! Срабатывает когда день >= 5 И Васька еще не рекрутирован
         if (newState.day >= 5 && !newState.companions.find(c => c.id === 'vasya')?.isRecruited && !newState.vasyaEventTriggered) {
+          console.log(`[VASYA_EVENT] День ${newState.day}: проверка события...`);
           try {
             const { randomEvents } = require('@/lib/game-data');
             const meetVasyaEvent = randomEvents.find((e: any) => e.id === 'meet_vasya');
             if (meetVasyaEvent) {
+              console.log(`[VASYA_EVENT] Событие найдено!`);
               const chosenOption = Math.random() < 0.5;
               const result = chosenOption ? meetVasyaEvent.optionA.execute(newState) : meetVasyaEvent.optionB.execute(newState);
               if (result.newState) Object.assign(newState, result.newState);
-              if (result.log) logs.push(`День ${newState.day}: 👤 ВСТРЕЧА С ВАСЬКОМ - ${result.log}`);
+              if (result.log) {
+                logs.push(`День ${newState.day}: 👤 ВСТРЕЧА С ВАСЬКОМ - ${result.log}`);
+                console.log(`[VASYA_EVENT] Логирование: ${result.log}`);
+              }
               newState.vasyaEventTriggered = true;
             }
           } catch(e) {
-            // Silently ignore if event cannot be loaded
+            console.error(`[VASYA_EVENT] Ошибка:`, e);
           }
         }
 
         // ГАРАНТИРОВАННОЕ СОБЫТИЕ: Встреча с Колегой (День 10+)
         // 100% ВЕРОЯТНОСТЬ! Срабатывает когда день >= 10 И Колега еще не встречен
         if (newState.day >= 10 && !newState.metColleague && !newState.colleagueEventTriggered) {
+          console.log(`[COLLEAGUE_EVENT] День ${newState.day}: проверка события...`);
           try {
             const { randomEvents } = require('@/lib/game-data');
             const colleagueEvent = randomEvents.find((e: any) => e.id === 'it_investment');
             if (colleagueEvent) {
+              console.log(`[COLLEAGUE_EVENT] Событие найдено!`);
               const chosenOption = Math.random() < 0.5;
               const result = chosenOption ? colleagueEvent.optionA.execute(newState) : colleagueEvent.optionB.execute(newState);
               if (result.newState) {
@@ -196,11 +204,14 @@ export const useGameStore = create<GameStore>()(
                   logs.push(`День ${newState.day}: 🌑 ТЕНЕВОЙ БИЗНЕС РАЗБЛОКИРОВАН!`);
                 }
               }
-              if (result.log) logs.push(`День ${newState.day}: 👔 ВСТРЕЧА С КОЛЕГОЙ - ${result.log}`);
+              if (result.log) {
+                logs.push(`День ${newState.day}: 👔 ВСТРЕЧА С КОЛЕГОЙ - ${result.log}`);
+                console.log(`[COLLEAGUE_EVENT] Логирование: ${result.log}`);
+              }
               newState.colleagueEventTriggered = true;
             }
           } catch(e) {
-            // Silently ignore if event cannot be loaded
+            console.error(`[COLLEAGUE_EVENT] Ошибка:`, e);
           }
         }
         
@@ -380,6 +391,7 @@ export const useGameStore = create<GameStore>()(
         
         // Обновление статов персонажа
         newState.day += 1;
+        console.log(`[NEXTDAY_END] Новый день: ${newState.day}, логов: ${logs.length}`);
         newState.actionsUsedToday = 0;
         newState.dailySalary = 0;
         newState.health = clamp(newState.health - 5, 0, 100);
@@ -387,6 +399,7 @@ export const useGameStore = create<GameStore>()(
         newState.motivation = clamp(newState.motivation - 2, 0, 100);
         newState.hunger = clamp(newState.hunger + 5, 0, 100);
         
+        console.log(`[LOGS] Все логи:`, logs);
         return { gameState: newState, log: logs };
       }),
       reset: () => set(() => ({ gameState: getInitialState(), log: ['День 1: Начало игры!'] })),
