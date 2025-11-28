@@ -49,62 +49,20 @@ export const businessSectors: Record<BusinessSectorId, BusinessSector> = {
 
 
 export const jobs: Job[] = [
-    {
-        id: 'dishwasher',
-        title: 'Мойщик Посуды (Ресторан "Уют")',
-        salary: 45,
-        requirements: (state) => state.hygiene > 70 && state.dexterity.level >= 2,
-        reqsText: "Гигиена > 70, Ловкость >= 2"
-    },
-    {
-        id: 'nightguard',
-        title: 'Ночной Сторож (Стройка)',
-        salary: 55,
-        requirements: (state) => state.health > 85 && state.dexterity.level >= 3,
-        reqsText: "Здоровье > 85, Ловкость >= 3"
-    },
-    {
-        id: 'clerk',
-        title: 'Клерк (Офисный центр "City Plaza")',
-        salary: 70,
-        requirements: (state) => !!state.intelligence && state.hasPassport && (state.hasRentedApartment || state.hasApartment) && state.charisma.level >= 5 && state.motivation >= 70 && !!state.hasDiploma,
-        reqsText: "Паспорт, Аренда, Харизма >= 5, Психика >= 70, Диплом"
-    },
-    {
-        id: 'taxi_driver',
-        title: 'Водитель Такси',
-        salary: 80,
-        requirements: (state) => state.dexterity.level >= 4 && state.hasPassport && state.health > 70,
-        reqsText: "Ловкость >= 4, Паспорт, Здоровье > 70"
-    },
-    {
-        id: 'security_guard',
-        title: 'Охранник (ТЦ "Галилея")',
-        salary: 65,
-        requirements: (state) => state.health > 80 && state.dexterity.level >= 3 && state.hasPassport,
-        reqsText: "Здоровье > 80, Ловкость >= 3, Паспорт"
-    },
-    {
-        id: 'delivery_man',
-        title: 'Курьер доставки',
-        salary: 50,
-        requirements: (state) => state.health > 60 && state.dexterity.level >= 2,
-        reqsText: "Здоровье > 60, Ловкость >= 2"
-    },
-    {
-        id: 'cleaner',
-        title: 'Уборщик Офиса',
-        salary: 40,
-        requirements: (state) => state.hygiene > 50,
-        reqsText: "Гигиена > 50"
-    },
-    {
-        id: 'bartender',
-        title: 'Бармен (Клуб "Небоскреб")',
-        salary: 75,
-        requirements: (state) => state.charisma.level >= 4 && state.hygiene > 80,
-        reqsText: "Харизма >= 4, Гигиена > 80"
-    },
+    { id: 'dishwasher', title: 'Мойщик Посуды (Ресторан "Уют")', salary: 45, requirements: (state) => state.hygiene > 70 && state.dexterity.level >= 2, reqsText: "Гигиена > 70, Ловкость >= 2" },
+    { id: 'nightguard', title: 'Ночной Сторож (Стройка)', salary: 55, requirements: (state) => state.health > 85 && state.dexterity.level >= 3, reqsText: "Здоровье > 85, Ловкость >= 3" },
+    { id: 'clerk', title: 'Клерк (Офисный центр "City Plaza")', salary: 70, requirements: (state) => !!state.intelligence && state.hasPassport && (state.hasRentedApartment || state.hasApartment) && state.charisma.level >= 5 && state.motivation >= 70 && !!state.hasDiploma, reqsText: "Паспорт, Аренда, Харизма >= 5, Психика >= 70, Диплом" },
+    { id: 'taxi_driver', title: 'Водитель Такси', salary: 80, requirements: (state) => state.dexterity.level >= 4 && state.hasPassport && state.health > 70, reqsText: "Ловкость >= 4, Паспорт, Здоровье > 70" },
+    { id: 'security_guard', title: 'Охранник (ТЦ "Галилея")', salary: 65, requirements: (state) => state.health > 80 && state.dexterity.level >= 3 && state.hasPassport, reqsText: "Здоровье > 80, Ловкость >= 3, Паспорт" },
+    { id: 'delivery_man', title: 'Курьер доставки', salary: 50, requirements: (state) => state.health > 60 && state.dexterity.level >= 2, reqsText: "Здоровье > 60, Ловкость >= 2" },
+    { id: 'cleaner', title: 'Уборщик Офиса', salary: 40, requirements: (state) => state.hygiene > 50, reqsText: "Гигиена > 50" },
+    { id: 'bartender', title: 'Бармен (Клуб "Небоскреб")', salary: 75, requirements: (state) => state.charisma.level >= 4 && state.hygiene > 80, reqsText: "Харизма >= 4, Гигиена > 80" },
+    { id: 'programmer', title: 'Программист (Стартап)', salary: 200, requirements: (state) => state.intelligence.level >= 5 && state.hasPassport, reqsText: "Интеллект >= 5, Паспорт" },
+    { id: 'designer', title: 'Дизайнер (Агентство)', salary: 150, requirements: (state) => state.charisma.level >= 4 && state.intelligence.level >= 3, reqsText: "Харизма >= 4, Интеллект >= 3" },
+    { id: 'chef', title: 'Повар (Ресторан 5 звёзд)', salary: 120, requirements: (state) => state.health > 80, reqsText: "Здоровье > 80" },
+    { id: 'doctor', title: 'Врач (Клиника)', salary: 180, requirements: (state) => state.intelligence.level >= 5 && state.hasPassport && state.hasDiploma, reqsText: "Интеллект >= 5, Паспорт, Диплом" },
+    { id: 'teacher', title: 'Учитель (Школа)', salary: 100, requirements: (state) => state.charisma.level >= 3 && state.intelligence.level >= 4, reqsText: "Харизма >= 3, Интеллект >= 4" },
+    { id: 'journalist', title: 'Журналист (Газета)', salary: 140, requirements: (state) => state.intelligence.level >= 4 && state.charisma.level >= 3, reqsText: "Интеллект >= 4, Харизма >= 3" },
 ];
 
 export const schemes: Record<SchemeId, Scheme> = {
@@ -168,147 +126,17 @@ export const schemes: Record<SchemeId, Scheme> = {
 };
 
 export const conflictEvents: ConflictEvent[] = [
-    {
-        id: 'street_thug_1',
-        name: '👊 Уличный хулиган',
-        description: 'Агрессивный парень требует вашу сумку. "Давай на спор!"',
-        threat: 5,
-        loot: 20,
-        choices: [
-            {
-                id: 'fight_thug',
-                text: 'Дать отпор',
-                requirements: () => true,
-                execute: (state) => {
-                    const win = Math.random() < 0.4 + (state.dexterity.level * 0.05);
-                    if (win) {
-                        return { newState: { health: clamp(state.health - 10, 0, 100) }, log: '✅ Вы победили хулигана!' };
-                    } else {
-                        return { newState: { health: clamp(state.health - 30, 0, 100), money: state.money - 20 }, log: '❌ Вас избили. Потеря $20.' };
-                    }
-                }
-            },
-            {
-                id: 'run_thug',
-                text: 'Убежать',
-                requirements: () => true,
-                execute: (state) => {
-                    const escape = Math.random() < 0.6 + (state.dexterity.level * 0.05);
-                    if (escape) {
-                        return { newState: {}, log: '✅ Вы убежали!' };
-                    } else {
-                        return { newState: { health: clamp(state.health - 20, 0, 100), money: state.money - 20 }, log: '❌ Вас поймали. Потеря $20 и здоровья.' };
-                    }
-                }
-            },
-        ]
-    },
-    {
-        id: 'gang_offer',
-        name: '🔴 Предложение от бандитов',
-        description: 'Банда предлагает вам присоединиться и "защищать" квартал.',
-        threat: 7,
-        loot: 100,
-        choices: [
-            {
-                id: 'join_gang',
-                text: 'Присоединиться',
-                requirements: () => true,
-                execute: (state) => ({ newState: { factionRelations: { ...state.factionRelations, bandits: Math.min(100, state.factionRelations.bandits + 20) } }, log: '✅ Вы присоединились к банде! +20 репутация' })
-            },
-            {
-                id: 'refuse_gang',
-                text: 'Отказаться',
-                requirements: () => true,
-                execute: (state) => ({ newState: { factionRelations: { ...state.factionRelations, bandits: Math.max(0, state.factionRelations.bandits - 15) } }, log: '⚠️ Бандиты разозлились на вас...' })
-            },
-        ]
-    },
-    {
-        id: 'drunk_fight',
-        name: '🍻 Пьяная ссора',
-        description: 'В баре вас случайно толкнул пьяный парень. Хочет драку.',
-        threat: 4,
-        loot: 10,
-        choices: [
-            {
-                id: 'fight_drunk',
-                text: 'Вызвать на бой',
-                requirements: () => true,
-                execute: (state) => {
-                    const win = Math.random() < 0.6;
-                    if (win) {
-                        return { newState: { health: clamp(state.health - 5, 0, 100) }, log: '✅ Легко победили пьяного!' };
-                    } else {
-                        return { newState: { health: clamp(state.health - 15, 0, 100) }, log: '❌ Он был сильнее, чем выглядел.' };
-                    }
-                }
-            },
-            {
-                id: 'ignore_drunk',
-                text: 'Уйти спокойно',
-                requirements: () => true,
-                execute: (state) => ({ newState: {}, log: '✅ Вы спокойно ушли. Умная стратегия.' })
-            },
-        ]
-    },
-    {
-        id: 'police_bust',
-        name: '🚓 Полицейский облав',
-        description: 'Полиция делает облаву в районе. Вас спрашивают о документах.',
-        threat: 6,
-        loot: 0,
-        choices: [
-            {
-                id: 'show_docs',
-                text: 'Показать документы',
-                requirements: (state) => state.hasPassport,
-                execute: (state) => ({ newState: {}, log: '✅ Вы чистены. Полиция отпустила вас.' })
-            },
-            {
-                id: 'run_police',
-                text: 'Убежать',
-                requirements: () => true,
-                execute: (state) => {
-                    const escape = Math.random() < 0.5 + (state.dexterity.level * 0.1);
-                    if (escape) {
-                        return { newState: {}, log: '✅ Удалось скрыться!' };
-                    } else {
-                        return { newState: { policeAttention: Math.min(10, state.policeAttention + 3), inJail: true, daysInJail: 3 }, log: '❌ Вас поймали! 3 дня в тюрьме.' };
-                    }
-                }
-            },
-        ]
-    },
-    {
-        id: 'rival_homeless',
-        name: '😠 Территориальный конфликт',
-        description: 'Другой бездомный претендует на ваше "место" для ночлега.',
-        threat: 5,
-        loot: 5,
-        choices: [
-            {
-                id: 'fight_rival',
-                text: 'Защитить территорию',
-                requirements: () => true,
-                execute: (state) => {
-                    const win = Math.random() < 0.5 + (state.health / 200);
-                    if (win) {
-                        return { newState: { health: clamp(state.health - 15, 0, 100) }, log: '✅ Вы защитили свою территорию!' };
-                    } else {
-                        return { newState: { health: clamp(state.health - 25, 0, 100) }, log: '❌ Вас прогнали. Нужно найти новое место.' };
-                    }
-                }
-            },
-            {
-                id: 'share_space',
-                text: 'Поделиться местом',
-                requirements: () => true,
-                execute: (state) => ({ newState: { motivation: clamp(state.motivation + 10, 0, 100) }, log: '✅ Вы поделились местом. Появился новый друг!' })
-            },
-        ]
-    },
+    { id: 'street_thug_1', name: '👊 Уличный хулиган', description: 'Агрессивный парень требует вашу сумку.', threat: 5, loot: 20, choices: [ { id: 'fight_thug', text: 'Дать отпор', requirements: () => true, execute: (state) => ({ newState: { health: clamp(state.health - (Math.random() < 0.4 + state.dexterity.level * 0.05 ? 10 : 30), 0, 100) }, log: Math.random() < 0.4 + state.dexterity.level * 0.05 ? '✅ Вы победили!' : '❌ Вас избили!' }) }, { id: 'run_thug', text: 'Убежать', requirements: () => true, execute: (state) => ({ newState: { health: clamp(state.health - (Math.random() < 0.6 + state.dexterity.level * 0.05 ? 0 : 20), 0, 100) }, log: Math.random() < 0.6 ? '✅ Убежали!' : '❌ Поймали!' }) } ] },
+    { id: 'gang_offer', name: '🔴 Предложение от бандитов', description: 'Банда предлагает работу.', threat: 7, loot: 100, choices: [ { id: 'join_gang', text: 'Присоединиться', requirements: () => true, execute: (state) => ({ newState: { factionRelations: { ...state.factionRelations, bandits: Math.min(100, state.factionRelations.bandits + 20) } }, log: '✅ +20 репутация у бандитов' }) }, { id: 'refuse_gang', text: 'Отказаться', requirements: () => true, execute: (state) => ({ newState: { factionRelations: { ...state.factionRelations, bandits: Math.max(0, state.factionRelations.bandits - 15) } }, log: '⚠️ Разозлили бандитов' }) } ] },
+    { id: 'drunk_fight', name: '🍻 Пьяная ссора', description: 'Пьяный в баре требует драку.', threat: 4, loot: 10, choices: [ { id: 'fight_drunk', text: 'Дать бой', requirements: () => true, execute: (state) => ({ newState: { health: clamp(state.health - (Math.random() < 0.6 ? 5 : 15), 0, 100) }, log: Math.random() < 0.6 ? '✅ Легко!' : '❌ Сильнее' }) }, { id: 'ignore_drunk', text: 'Уйти', requirements: () => true, execute: (state) => ({ newState: {}, log: '✅ Ушли спокойно' }) } ] },
+    { id: 'police_bust', name: '🚓 Полицейский облав', description: 'Облава, проверка документов.', threat: 6, loot: 0, choices: [ { id: 'show_docs', text: 'Документы', requirements: (state) => state.hasPassport, execute: (state) => ({ newState: {}, log: '✅ Отпустили' }) }, { id: 'run_police', text: 'Убежать', requirements: () => true, execute: (state) => ({ newState: { policeAttention: state.policeAttention + (Math.random() < 0.5 ? 0 : 3), inJail: Math.random() < 0.5 ? false : true, daysInJail: Math.random() < 0.5 ? 0 : 3 }, log: Math.random() < 0.5 ? '✅ Скрылись!' : '❌ Тюрьма!' }) } ] },
+    { id: 'rival_homeless', name: '😠 Территориальный конфликт', description: 'Другой бездомный на вашем месте.', threat: 5, loot: 5, choices: [ { id: 'fight_rival', text: 'Защитить', requirements: () => true, execute: (state) => ({ newState: { health: clamp(state.health - 20, 0, 100) }, log: '⚔️ Конфликт!' }) }, { id: 'share_space', text: 'Поделиться', requirements: () => true, execute: (state) => ({ newState: { motivation: clamp(state.motivation + 10, 0, 100) }, log: '✅ Новый друг!' }) } ] },
+    { id: 'robbery', name: '💰 Грабёж на улице', description: 'Двое грабят прохожих рядом с вами.', threat: 8, loot: 50, choices: [ { id: 'help', text: 'Помочь жертве', requirements: () => true, execute: (state) => ({ newState: { health: clamp(state.health - 25, 0, 100), motivation: clamp(state.motivation + 20, 0, 100) }, log: '⚔️ Помогли жертве, но получили пиши!' }) }, { id: 'ignore_robbery', text: 'Не вмешиваться', requirements: () => true, execute: (state) => ({ newState: {}, log: '😐 Прошли мимо' }) } ] },
+    { id: 'beggar_scam', name: '🎭 Афёра просящего', description: 'Просящий достаёт нож - это афёра!', threat: 6, loot: 30, choices: [ { id: 'resist', text: 'Дать отпор', requirements: () => true, execute: (state) => ({ newState: { health: clamp(state.health - 15, 0, 100) }, log: '⚔️ Ножевая! Победили!' }) }, { id: 'give_money', text: 'Отдать деньги', requirements: () => true, execute: (state) => ({ newState: { money: Math.max(0, state.money - 30) }, log: '💸 Потеряли $30' }) } ] },
+    { id: 'mugging', name: '🔫 Попытка грабежа', description: 'Вас пытаются ограбить трое.', threat: 9, loot: 100, choices: [ { id: 'fight_muggers', text: 'Сопротивляться', requirements: (state) => state.health > 60, execute: (state) => ({ newState: { health: clamp(state.health - 35, 0, 100) }, log: '⚔️ Жестокая схватка!' }) }, { id: 'comply', text: 'Отдать всё', requirements: () => true, execute: (state) => ({ newState: { money: 0 }, log: '💸 Потеряли всё!' }) } ] },
 ];
+
+export const randomEvents: RandomEvent[] = [
     {
         id: 'found_wallet',
         name: 'Найдена сумка',
@@ -1687,7 +1515,7 @@ export const actions: GameAction[] = [
         cost: 0,
         requirementsMet: () => true,
         execute: (state: GameState) => {
-            return { newState: { motivation: clamp(state.motivation + 25, 0, 100), psychic: clamp(state.psychic + 10, 0, 100) }, log: '🧘 Вы медитировали. Душа чувствует облегчение. +25 Мотивация, +10 Психика' };
+            return { newState: { motivation: clamp(state.motivation + 25, 0, 100) }, log: '🧘 Вы медитировали. Душа чувствует облегчение. +25 Мотивация' };
         },
     },
     {
@@ -1745,7 +1573,23 @@ export const actions: GameAction[] = [
             const profit = donations - 50;
             return { newState: { money: state.money + profit, motivation: clamp(state.motivation + 20, 0, 100) }, log: `🎉 Пришло ${attendance} человек! Вы заработали $${profit}!` };
         },
-    }
+    },
+    { id: 'busking', name: '🎸 Уличные выступления', description: 'Петь или играть музыку на улице.', category: 'social', cost: 0, requirementsMet: (state) => state.charisma.level >= 2, execute: (state: GameState) => ({ newState: { money: state.money + (15 + Math.random() * 35), motivation: clamp(state.motivation + 10, 0, 100) }, log: '🎸 Люди благодарны! Деньги в кармане.' }) },
+    { id: 'repair_stuff', name: '🔧 Чинить предметы', description: 'Чинить разломанные вещи для соседей.', category: 'social', cost: 0, requirementsMet: (state) => state.dexterity.level >= 2, execute: (state: GameState) => ({ newState: { money: state.money + (30 + Math.random() * 40) }, log: '🔧 Чинили весь день. Заработали хорошо!' }) },
+    { id: 'cook_food', name: '👨‍🍳 Готовить еду', description: 'Готовить еду и продавать соседям.', category: 'social', cost: 20, requirementsMet: (state) => state.money >= 20, execute: (state: GameState) => ({ newState: { money: state.money + (80 - 20 + Math.random() * 60) }, log: '👨‍🍳 Готовили деликатесы! +$60-80!' }) },
+    { id: 'teach_english', name: '📚 Преподавать английский', description: 'Давать уроки английского соседям.', category: 'social', cost: 0, requirementsMet: (state) => state.intelligence.level >= 4, execute: (state: GameState) => ({ newState: { money: state.money + 50, intelligence: { ...state.intelligence, xp: state.intelligence.xp + 15 } }, log: '📚 Урок прошел отлично! +$50 +15 XP' }) },
+    { id: 'write_articles', name: '✍️ Писать статьи', description: 'Писать статьи в блог и зарабатывать на просмотрах.', category: 'social', cost: 0, requirementsMet: (state) => state.intelligence.level >= 3, execute: (state: GameState) => { const views = 500 + Math.random() * 3500; const earn = Math.floor(views / 5); return { newState: { money: state.money + earn }, log: `✍️ Статья получила ${Math.floor(views)} просмотров! +$${earn}` } } },
+    { id: 'photo_session', name: '📷 Фотосессия', description: 'Фотографировать людей и продавать фото.', category: 'social', cost: 0, requirementsMet: () => true, execute: (state: GameState) => ({ newState: { money: state.money + (25 + Math.random() * 75) }, log: '📷 Отличные кадры! Люди платят хорошо!' }) },
+    { id: 'translate_docs', name: '🌐 Переводить документы', description: 'Переводить документы для иностранцев.', category: 'social', cost: 0, requirementsMet: (state) => state.intelligence.level >= 3, execute: (state: GameState) => ({ newState: { money: state.money + 100 }, log: '🌐 Сложный перевод! +$100!' }) },
+    { id: 'clean_windows', name: '🪟 Мыть окна', description: 'Мыть окна в многоэтажках.', category: 'social', cost: 0, requirementsMet: (state) => state.health > 60, execute: (state: GameState) => ({ newState: { health: clamp(state.health - 5, 0, 100), money: state.money + 60 }, log: '🪟 Покрутились на верёвке. +$60, -5 здоровья' }) },
+    { id: 'car_wash', name: '🚗 Мывка автомобилей', description: 'Мыть машины на парковке.', category: 'social', cost: 0, requirementsMet: () => true, execute: (state: GameState) => ({ newState: { money: state.money + (20 + Math.random() * 40), hygiene: clamp(state.hygiene - 5, 0, 100) }, log: '🚗 Пару машин помыли. +$30-50!' }) },
+    { id: 'dog_walking', name: '🐕 Выгуливать собак', description: 'Выгуливать собак для занятых людей.', category: 'social', cost: 0, requirementsMet: () => true, execute: (state: GameState) => ({ newState: { money: state.money + 25, motivation: clamp(state.motivation + 15, 0, 100) }, log: '🐕 Собаки счастливы, деньги в кармане. +$25!' }) },
+    { id: 'resell_items', name: '💼 Перепродавать вещи', description: 'Покупать дешевые вещи и продавать дороже.', category: 'social', cost: 0, requirementsMet: (state) => state.money >= 50, execute: (state: GameState) => { const invested = Math.min(100, state.money * 0.5); const profit = invested + (Math.random() * invested * 0.8); return { newState: { money: state.money - invested + profit }, log: `💼 Удачная сделка! Прибыль $${Math.floor(profit * 0.3)}!` } } },
+    { id: 'tutoring', name: '🎓 Репетиторство', description: 'Давать уроки по матиматике и русскому.', category: 'social', cost: 0, requirementsMet: (state) => state.intelligence.level >= 3, execute: (state: GameState) => ({ newState: { money: state.money + 75, intelligence: { ...state.intelligence, xp: state.intelligence.xp + 20 } }, log: '🎓 Репетитор отлично заработал! +$75 +20 XP' }) },
+    { id: 'street_food', name: '🌭 Продавать еду на улице', description: 'Жарить сосиски и булки на углу.', category: 'social', cost: 30, requirementsMet: (state) => state.money >= 30, execute: (state: GameState) => ({ newState: { money: state.money + (120 - 30 + Math.random() * 80) }, log: '🌭 Бизнес выстрелил! +$100-150!' }) },
+    { id: 'donate_plasma', name: '🩸 Донировать плазму', description: 'Сдать плазму в медицинском центре.', category: 'social', cost: 0, requirementsMet: (state) => state.health > 70, execute: (state: GameState) => ({ newState: { health: clamp(state.health - 10, 0, 100), money: state.money + 200 }, log: '🩸 Плазма - ценный товар! +$200, -10 здоровья' }) },
+    { id: 'yard_work', name: '🛠️ Работы по дому', description: 'Делать ремонты и уборку в домах.', category: 'social', cost: 0, requirementsMet: (state) => state.health > 50, execute: (state: GameState) => ({ newState: { health: clamp(state.health - 8, 0, 100), money: state.money + 90 }, log: '🛠️ Хороший день на работе! +$90!' }) },
+    { id: 'fortune_telling', name: '🔮 Гадание', description: 'Гадать для поверивших в судьбу.', category: 'social', cost: 0, requirementsMet: (state) => state.charisma.level >= 3, execute: (state: GameState) => ({ newState: { money: state.money + (40 + Math.random() * 60), charisma: { ...state.charisma, xp: state.charisma.xp + 10 } }, log: '🔮 Люди верят в гадание! +$50-80!' }) }
 ];
 
 export const marketEvents: MarketEvent[] = [
