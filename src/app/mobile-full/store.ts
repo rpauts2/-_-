@@ -138,10 +138,10 @@ export const useGameStore = create<GameStore>()(
           logs.push(`День ${newState.day}: 🏗️ Оплатил аренду офиса $2000`);
         }
 
-        // ЛИЧНЫЙ ПОВАР - Восстанавливает голод каждый день
+        // ЛИЧНЫЙ ПОВАР - Восстанавливает голод ДО МАКСИМУМА каждый день
         if (newState.hasPersonalChef) {
-          newState.hunger = Math.min(100, newState.hunger + 30);
-          logs.push(`День ${newState.day}: 👨‍🍳 Повар приготовил обед (+30 голода)`);
+          newState.hunger = 100;
+          logs.push(`День ${newState.day}: 👨‍🍳 Повар приготовил полный обед (голод на максимуме 100)`);
         }
         
         // Случайные рыночные события (20% шанс в день)
