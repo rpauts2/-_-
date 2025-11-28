@@ -41,10 +41,10 @@ const shopItemIcons: Record<string, string> = {
   rent_office: '🏗️',
   buy_office: '🏢',
   hire_personal_chef: '👨‍🍳',
-  hire_gym_trainer: '💪',
-  hire_insurance_agent: '📋',
-  buy_book: '📚',
-  take_online_course: '💻',
+  buy_gym_membership: '💪',
+  buy_full_insurance: '🏥',
+  read_book: '📚',
+  study_programming: '💻',
 };
 
 export default function ShopPanel({ state }: { state: GameState }) {
