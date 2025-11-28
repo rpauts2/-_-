@@ -7,7 +7,7 @@ import ExpandedActionsPanel from './panels/ExpandedActionsPanel';
 import JobsPanel from './panels/JobsPanel';
 import SkillsPanel from './panels/SkillsPanel';
 import LogPanel from './panels/LogPanel';
-import EventsPanel from './panels/EventsPanel';
+import EventsAndConflictPanel from './panels/EventsAndConflictPanel';
 import InventoryPanel from './panels/InventoryPanel';
 import ShopPanel from './panels/ShopPanel';
 import CharactersPanel from './panels/CharactersPanel';
@@ -18,7 +18,6 @@ import SchemePanel from './panels/SchemePanel';
 import MarketEventsPanel from './panels/MarketEventsPanel';
 import DebtPanel from './panels/DebtPanel';
 import RealEstatePanel from './panels/RealEstatePanel';
-import ConflictPanel from './panels/ConflictPanel';
 import StoryPanel from './panels/StoryPanel';
 import EnemiesPanel from './panels/EnemiesPanel';
 import FactionsPanel from './panels/FactionsPanel';
@@ -29,7 +28,7 @@ const TABS = [
   { id: 'stats', label: '📊 Статус', icon: '📊' },
   { id: 'actions', label: '⚡ Действия', icon: '⚡' },
   { id: 'jobs', label: '💼 Работа', icon: '💼' },
-  { id: 'events', label: '🎲 События', icon: '🎲' },
+  { id: 'events', label: '🎲 События & ⚔️ Конфликты', icon: '🎲' },
   { id: 'skills', label: '🎯 Навыки', icon: '🎯' },
   { id: 'inventory', label: '📦 Инвентарь', icon: '📦' },
   { id: 'shop', label: '🛒 Магазин', icon: '🛒' },
@@ -37,7 +36,6 @@ const TABS = [
   { id: 'market', label: '🌍 Рынок', icon: '🌍' },
   { id: 'debt', label: '💳 Долги', icon: '💳' },
   { id: 'realestate', label: '🏠 Недвижимость', icon: '🏠' },
-  { id: 'conflict', label: '⚔️ Конфликт', icon: '⚔️' },
   { id: 'schemes', label: '🕵️ Аферы', icon: '🕵️' },
   { id: 'characters', label: '🤝 Товарищи', icon: '🤝' },
   { id: 'enemies', label: '👹 Враги', icon: '👹' },
@@ -89,7 +87,7 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
         {activeTab === 'stats' && <StatsPanel state={gameState} />}
         {activeTab === 'actions' && <ExpandedActionsPanel state={gameState} onNextDay={nextDay} />}
         {activeTab === 'jobs' && <JobsPanel state={gameState} />}
-        {activeTab === 'events' && <EventsPanel state={gameState} />}
+        {activeTab === 'events' && <EventsAndConflictPanel state={gameState} />}
         {activeTab === 'skills' && <SkillsPanel state={gameState} />}
         {activeTab === 'inventory' && <InventoryPanel state={gameState} />}
         {activeTab === 'shop' && <ShopPanel state={gameState} />}
@@ -97,7 +95,6 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
         {activeTab === 'market' && <MarketEventsPanel state={gameState} />}
         {activeTab === 'debt' && <DebtPanel state={gameState} />}
         {activeTab === 'realestate' && <RealEstatePanel state={gameState} />}
-        {activeTab === 'conflict' && <ConflictPanel state={gameState} />}
         {activeTab === 'schemes' && <SchemePanel state={gameState} />}
         {activeTab === 'characters' && <CharactersPanel state={gameState} />}
         {activeTab === 'enemies' && <EnemiesPanel state={gameState} />}
