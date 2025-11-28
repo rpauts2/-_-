@@ -33,6 +33,8 @@ const TABS = [
   { id: 'inventory', label: '📦 Инвентарь', icon: '📦' },
   { id: 'shop', label: '🛒 Магазин', icon: '🛒' },
   { id: 'business', label: '🏢 Бизнес', icon: '🏢' },
+  { id: 'itbusiness', label: '💻 ИТ', icon: '💻' },
+  { id: 'darkbusiness', label: '🌑 Теневой бизнес', icon: '🌑' },
   { id: 'market', label: '🌍 Рынок', icon: '🌍' },
   { id: 'debt', label: '💳 Долги', icon: '💳' },
   { id: 'realestate', label: '🏠 Недвижимость', icon: '🏠' },
@@ -92,6 +94,8 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
         {activeTab === 'inventory' && <InventoryPanel state={gameState} />}
         {activeTab === 'shop' && <ShopPanel state={gameState} />}
         {activeTab === 'business' && <BusinessPanel state={gameState} />}
+        {activeTab === 'itbusiness' && <BusinessPanel state={gameState} />}
+        {activeTab === 'darkbusiness' && <BusinessPanel state={gameState} />}
         {activeTab === 'market' && <MarketEventsPanel state={gameState} />}
         {activeTab === 'debt' && <DebtPanel state={gameState} />}
         {activeTab === 'realestate' && <RealEstatePanel state={gameState} />}
