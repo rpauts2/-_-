@@ -38,6 +38,10 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
         inMiniGame: false,
         miniGameBugs: 0,
         miniGameScore: 0,
+        miniGameCombo: 0,
+        miniGameComboTarget: 2,
+        miniGameMisses: 0,
+        miniGameMaxCombo: 0,
         isSoldOut: false,
         sellPrice: 0,
         bestBugsCount: type === 'app' ? 50 : 30,
@@ -96,12 +100,10 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
       return;
     }
 
-    // СЛУЧАЙНОЕ СОБЫТИЕ: предложение инвестировать
     const investmentChance = Math.random();
     let newOffer = state.itProject.currentInvestmentOffer;
 
     if (investmentChance < 0.25 && !state.itProject.currentInvestmentOffer && !state.itProject.investmentOfferDismissed) {
-      // 25% шанс получить предложение инвестировать
       const possibleAmounts = [100, 250, 350, 500, 700, 1000, 1500];
       const randomAmount = possibleAmounts[Math.floor(Math.random() * possibleAmounts.length)];
       newOffer = { amount: randomAmount, dayOffered: state.day };
@@ -137,9 +139,13 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
         inMiniGame: true,
         miniGameBugs: state.itProject.bugs,
         miniGameScore: 0,
+        miniGameCombo: 0,
+        miniGameComboTarget: 2 + Math.floor(Math.random() * 2), // 2-3 ловли
+        miniGameMisses: 0,
+        miniGameMaxCombo: 0,
       },
     });
-    addLog('🎮 Запустил мини-игру отладки!');
+    addLog('🎮 МИНИ-ИГРА: Лови ошибки подряд без пропусков! 🎯');
   };
 
   const playMiniGame = () => {
@@ -149,67 +155,96 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
     }
 
     const successChance = Math.random();
-    const isSuccess = successChance > 0.3;
+    const isSuccess = successChance > 0.25; // 75% шанс
 
     if (isSuccess) {
-      const newBugs = Math.max(0, state.itProject.miniGameBugs - 1);
-      const newScore = state.itProject.miniGameScore + 1;
+      const newCombo = state.itProject.miniGameCombo + 1;
+      const newMaxCombo = Math.max(state.itProject.miniGameMaxCombo, newCombo);
+
+      if (newCombo >= state.itProject.miniGameComboTarget) {
+        // ЗАВЕРШИЛ КОМБО - ошибка исправлена!
+        const newBugs = Math.max(0, state.itProject.miniGameBugs - 1);
+        const newScore = state.itProject.miniGameScore + (10 + newCombo * 5); // Бонус за длинную комбо
+        const newTarget = 2 + Math.floor(Math.random() * 2);
+
+        setGameState({
+          itProject: {
+            ...state.itProject,
+            miniGameBugs: newBugs,
+            miniGameScore: newScore,
+            miniGameCombo: 0,
+            miniGameComboTarget: newTarget,
+            miniGameMaxCombo: newMaxCombo,
+          },
+        });
+        addLog(`🎉 КОМБО ЗАВЕРШЕНА! Ошибка исправлена! Очки: +${10 + newCombo * 5} | Осталось ошибок: ${newBugs}`);
+
+        if (newBugs === 0) {
+          addLog('🏆 ВСЕ ОШИБКИ ИСПРАВЛЕНЫ! ИДЕАЛЬНЫЙ ЗАПУСК!');
+        }
+      } else {
+        // Продолжаем комбо
+        setGameState({
+          itProject: {
+            ...state.itProject,
+            miniGameCombo: newCombo,
+            miniGameMaxCombo: newMaxCombo,
+          },
+        });
+        addLog(`✅ ПОЙМАЛ! КОМБО: ${newCombo}/${state.itProject.miniGameComboTarget} (нужно ещё ${state.itProject.miniGameComboTarget - newCombo})`);
+      }
+    } else {
+      // ОШИБКА - комбо обнулилась!
+      const newMisses = state.itProject.miniGameMisses + 1;
 
       setGameState({
         itProject: {
           ...state.itProject,
-          miniGameBugs: newBugs,
-          miniGameScore: newScore,
+          miniGameCombo: 0,
+          miniGameMisses: newMisses,
         },
       });
-      addLog(`✅ Поймал ошибку! (+1 очко)`);
-
-      if (newBugs === 0) {
-        addLog('🎉 ВСЕ ОШИБКИ ИСПРАВЛЕНЫ! 🎮');
-      }
-    } else {
-      addLog('❌ Попал! Ошибка не исправилась.');
+      addLog(`❌ ПОПАЛ! КОМБО ОБНУЛИЛАСЬ! 💥 Пропусков: ${newMisses}`);
     }
   };
 
   const finishMiniGame = () => {
-    const newBugs = state.itProject.miniGameBugs;
+    const bugsFixed = state.itProject.miniGameScore > 0 ? state.itProject.miniGameBugs - Math.round(state.itProject.miniGameScore / 15) : 0;
 
     setGameState({
       itProject: {
         ...state.itProject,
         inMiniGame: false,
-        bugs: newBugs,
+        bugs: Math.max(0, state.itProject.bugs - (state.itProject.miniGameScore > 0 ? 1 : 0)),
       },
     });
-    addLog(`🏁 Закончил мини-игру! Исправил ${state.itProject.miniGameScore} ошибок.`);
+
+    const stats = `
+🏁 ИТОГИ МИНИ-ИГРЫ:
+  • Очки: ${state.itProject.miniGameScore}
+  • Макс комбо: ${state.itProject.miniGameMaxCombo}
+  • Пропусков: ${state.itProject.miniGameMisses}
+  • Ошибок исправлено: ${state.itProject.miniGameScore > 0 ? 1 : 0}
+    `.trim();
+
+    addLog(stats);
   };
 
   const calculateSalePrice = (): number => {
-    // ПОЛНЫЙ РАНДОМ: база $500 - $100,000
     let basePrice = Math.random() * 99500 + 500;
 
-    // БОЛЬШОЙ РАНДОМ ПРОВАЛА: 15% шанс что проект провалится полностью
     if (Math.random() < 0.15) {
-      return 0; // Полный провал!
+      return 0;
     }
 
-    // РАНДОМ ПЛОХОГО ЗАПУСКА: 20% шанс низкой цены ($500-$2000)
     if (Math.random() < 0.2) {
       return Math.round(Math.random() * 1500 + 500);
     }
 
-    // Влияние дней: +20% за хорошую разработку
     const daysMultiplier = 1 + (Math.min(state.itProject.daysInDevelopment, 30) / 30) * 0.2;
-
-    // Влияние ошибок: -40% за много ошибок
     const bugsQuality = Math.max(0, state.itProject.bestBugsCount - state.itProject.bugs);
     const qualityMultiplier = 0.6 + (bugsQuality / state.itProject.bestBugsCount) * 0.4;
-
-    // Влияние инвестиций: каждые $500 инвестиций = +$200
     const investmentBonus = Math.round((state.itProject.investedAmount / 500) * 200);
-
-    // РАНДОМ УДАЧИ: ±30% рандомная везение
     const luck = 0.7 + Math.random() * 0.6;
 
     const finalPrice = Math.round((basePrice * daysMultiplier * qualityMultiplier * luck) + investmentBonus);
@@ -232,7 +267,7 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
       return;
     }
 
-    const hasAcquisition = Math.random() > 0.35; // 65% шанс выкупа
+    const hasAcquisition = Math.random() > 0.35;
     let sellPrice = 0;
     let message = '';
 
@@ -240,7 +275,7 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
       sellPrice = calculateSalePrice();
 
       if (sellPrice === 0) {
-        message = `💥 ПРОВАЛ! Проект был куплен инвесторами, но вышел на рынок в убыток! Вы потеряли вложения!`;
+        message = `💥 ПРОВАЛ! Проект был куплен инвесторами, но вышел на рынок в убыток!`;
       } else {
         const companySize =
           sellPrice > 80000 ? '🏆 МЕГА' : sellPrice > 50000 ? '🏆 КРУПНАЯ' : sellPrice > 20000 ? '🏢 СРЕДНЯЯ' : '💼 НЕБОЛЬШАЯ';
@@ -249,7 +284,7 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
         message = `🎉 ВЫКУП! ${companySize} компания выкупила вашу разработку за $${sellPrice}! ${profitText}`;
       }
     } else {
-      sellPrice = Math.random() * 3000 + 500; // $500-$3500 без выкупа
+      sellPrice = Math.random() * 3000 + 500;
       message = `🚀 Запустили ${state.itProject.type === 'app' ? 'приложение' : 'сайт'}! Заработали $${Math.round(sellPrice)}!`;
     }
 
@@ -265,6 +300,10 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
         inMiniGame: false,
         miniGameBugs: 0,
         miniGameScore: 0,
+        miniGameCombo: 0,
+        miniGameComboTarget: 2,
+        miniGameMisses: 0,
+        miniGameMaxCombo: 0,
         isSoldOut: true,
         sellPrice: sellPrice,
         bestBugsCount: 0,
@@ -292,32 +331,91 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
 
   // МИНИ-ИГРА
   if (state.itProject.inMiniGame) {
+    const comboPercentage = (state.itProject.miniGameCombo / state.itProject.miniGameComboTarget) * 100;
+    const comboColor =
+      state.itProject.miniGameCombo === 0
+        ? 'from-gray-600 to-gray-500'
+        : state.itProject.miniGameCombo === 1
+          ? 'from-yellow-600 to-yellow-500'
+          : state.itProject.miniGameCombo === 2
+            ? 'from-orange-600 to-orange-500'
+            : 'from-red-600 to-red-500';
+
     return (
-      <div className="overflow-y-auto h-full p-4 space-y-3">
-        <div className="bg-gradient-to-r from-purple-900 to-purple-800 p-6 rounded-lg border border-purple-600">
-          <div className="text-2xl font-bold text-purple-300 mb-4 text-center">🎮 МИНИ-ИГРА</div>
+      <div className="overflow-y-auto h-full p-4 space-y-4">
+        <div className="bg-gradient-to-r from-purple-900 to-purple-800 p-6 rounded-lg border-2 border-purple-600">
+          <div className="text-3xl font-bold text-purple-300 mb-2 text-center">🎮 МИНИ-ИГРА</div>
+          <div className="text-xs text-gray-400 text-center">ЛОВИ ОШИБКИ ПОДРЯД БЕЗ ПРОПУСКОВ!</div>
+        </div>
 
-          <div className="space-y-4">
-            <div className="text-center">
-              <div className="text-lg font-bold text-yellow-300 mb-2">Ошибок: {state.itProject.miniGameBugs}</div>
-              <div className="text-sm text-gray-300">Очки: {state.itProject.miniGameScore}</div>
+        {/* КОМБО ПРОГРЕСС БАР */}
+        <div className="bg-gray-900 p-4 rounded-lg border border-gray-700">
+          <div className="text-center mb-3">
+            <div className="text-4xl font-bold text-yellow-400">
+              {state.itProject.miniGameCombo} / {state.itProject.miniGameComboTarget}
             </div>
+            <div className="text-xs text-gray-400">
+              {state.itProject.miniGameCombo === 0
+                ? '🟢 Начните комбо!'
+                : state.itProject.miniGameCombo === state.itProject.miniGameComboTarget
+                  ? '🎉 ЗАВЕРШИТЕ!'
+                  : `⚠️ Нужно ещё ${state.itProject.miniGameComboTarget - state.itProject.miniGameCombo}`}
+            </div>
+          </div>
 
-            <button
-              onClick={playMiniGame}
-              className="w-full p-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white rounded-lg text-lg font-bold transition"
-            >
-              🎯 ПОЙМАЙ!
-            </button>
+          <div className="h-4 bg-gray-800 rounded-full overflow-hidden border border-gray-700 mb-3">
+            <div
+              className={`bg-gradient-to-r ${comboColor} h-full transition-all duration-200`}
+              style={{ width: `${Math.min(comboPercentage, 100)}%` }}
+            />
+          </div>
 
-            <button
-              onClick={finishMiniGame}
-              className="w-full p-2 bg-gray-700 hover:bg-gray-600 text-white rounded text-xs transition"
-            >
-              ⏹️ Выход
-            </button>
+          {/* СТАТЫ */}
+          <div className="grid grid-cols-3 gap-2 text-center text-xs">
+            <div className="bg-gray-800/50 p-2 rounded border border-gray-700">
+              <div className="text-gray-400">Ошибок</div>
+              <div className="font-bold text-red-400">{state.itProject.miniGameBugs}</div>
+            </div>
+            <div className="bg-gray-800/50 p-2 rounded border border-gray-700">
+              <div className="text-gray-400">Очки</div>
+              <div className="font-bold text-green-400">{state.itProject.miniGameScore}</div>
+            </div>
+            <div className="bg-gray-800/50 p-2 rounded border border-gray-700">
+              <div className="text-gray-400">Пропусков</div>
+              <div className="font-bold text-yellow-400">{state.itProject.miniGameMisses}</div>
+            </div>
           </div>
         </div>
+
+        {/* БОЛЬШАЯ КНОПКА ИГРЫ */}
+        <button
+          onClick={playMiniGame}
+          className={`w-full p-6 rounded-lg text-white font-bold text-2xl transition-all transform hover:scale-105 active:scale-95 ${
+            state.itProject.miniGameCombo > 0
+              ? 'bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-500 hover:to-pink-500 border-2 border-red-500 animate-pulse'
+              : 'bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 border-2 border-blue-400'
+          }`}
+        >
+          {state.itProject.miniGameCombo > 0 ? '⚡ ЛОВИ!' : '🎯 ПОЙМАЙ ОШИБКУ!'}
+        </button>
+
+        {/* ПОДСКАЗКА */}
+        <div className="bg-purple-900/30 p-3 rounded-lg border border-purple-700 text-xs text-purple-200">
+          <div className="font-semibold mb-1">💡 МЕХАНИКА:</div>
+          <div className="space-y-1">
+            <div>🟢 Нажимай кнопку {state.itProject.miniGameComboTarget} раз подряд</div>
+            <div>❌ Если пройдёшь мимо - КОМБО СБРАСЫВАЕТСЯ!</div>
+            <div>🏆 Каждая ошибка требует разную комбо (2-3 раза)</div>
+            <div>✨ Бонус за длинную комбо!</div>
+          </div>
+        </div>
+
+        <button
+          onClick={finishMiniGame}
+          className="w-full p-3 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm font-bold transition"
+        >
+          ⏹️ ВЫХОД
+        </button>
       </div>
     );
   }
@@ -460,13 +558,13 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
       )}
 
       {/* Tips */}
-      <div className="bg-blue-900/30 p-3 rounded-lg border border-blue-700 text-xs text-blue-200">
-        <div className="font-semibold mb-1">💡 Стратегия ИТ:</div>
+      <div className="bg-purple-900/30 p-3 rounded-lg border border-purple-700 text-xs text-purple-200">
+        <div className="font-semibold mb-1">🎮 МИНИ-ИГРА КОМБО:</div>
         <div className="space-y-1 text-xs">
-          <div>🎲 <strong>Случайные предложения</strong> инвестировать ($100-$1500)</div>
-          <div>🎲 <strong>Рандом заработков</strong> - 15% шанс полного провала!</div>
-          <div>🎲 <strong>Много везения</strong> в бизнесе - как в жизни!</div>
-          <div>💰 Нет гарантий - даже идеальный проект может провалиться</div>
+          <div>🎯 Лови ошибки подряд без пропусков!</div>
+          <div>❌ Один пропуск = КОМБО ОБНУЛИЛАСЬ</div>
+          <div>✨ Каждая ошибка требует 2-3 ловли</div>
+          <div>🏆 Бонус очки за длинные комбо!</div>
         </div>
       </div>
     </div>

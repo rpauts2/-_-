@@ -33,7 +33,7 @@ const getInitialState = (): GameState => ({
   ],
   vasyaEventTriggered: false, hasDarkBusiness: false, hasITBusiness: false, darkBusinessType: 'none', isDarkBusinessPaused: false,
   darkBusinessInventory: 0, darkBusinessCouriers: 0,
-  itProject: { isActive: false, isFrozen: false, type: 'none', daysInDevelopment: 0, investedAmount: 0, bugs: 0, inMiniGame: false, miniGameBugs: 0, miniGameScore: 0, isSoldOut: false, sellPrice: 0, bestBugsCount: 0, currentInvestmentOffer: null, investmentOfferDismissed: false },
+  itProject: { isActive: false, isFrozen: false, type: 'none', daysInDevelopment: 0, investedAmount: 0, bugs: 0, inMiniGame: false, miniGameBugs: 0, miniGameScore: 0, miniGameCombo: 0, miniGameComboTarget: 2, miniGameMisses: 0, miniGameMaxCombo: 0, isSoldOut: false, sellPrice: 0, bestBugsCount: 0, currentInvestmentOffer: null, investmentOfferDismissed: false },
   company: null, competitors: [], portfolio: {}, activeScheme: null,
   drugPrice: 50, weaponPrice: 100, taxRisk: 0, daysWorkedOffice: 0,
   inJail: false, daysInJail: 0, loanSharkDebt: 0, daysSinceLoanSharkPayment: 0, bankLoanDebt: 0,
@@ -105,7 +105,7 @@ export const useGameStore = create<GameStore>()(
         if (newState.lastEventDay === undefined) newState.lastEventDay = 0;
         if (newState.lastConflictDay === undefined) newState.lastConflictDay = 0;
         if (newState.hasITBusiness === undefined) newState.hasITBusiness = false;
-        if (newState.itProject === undefined) newState.itProject = { isActive: false, isFrozen: false, type: 'none', daysInDevelopment: 0, investedAmount: 0, bugs: 0, inMiniGame: false, miniGameBugs: 0, miniGameScore: 0, isSoldOut: false, sellPrice: 0, bestBugsCount: 0, currentInvestmentOffer: null, investmentOfferDismissed: false };
+        if (newState.itProject === undefined) newState.itProject = { isActive: false, isFrozen: false, type: 'none', daysInDevelopment: 0, investedAmount: 0, bugs: 0, inMiniGame: false, miniGameBugs: 0, miniGameScore: 0, miniGameCombo: 0, miniGameComboTarget: 2, miniGameMisses: 0, miniGameMaxCombo: 0, isSoldOut: false, sellPrice: 0, bestBugsCount: 0, currentInvestmentOffer: null, investmentOfferDismissed: false };
         
         // Бизнес прибыль
         const profit = newState.company ? Math.round(newState.company.capital * 0.05) : 0;

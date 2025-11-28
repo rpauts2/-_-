@@ -223,10 +223,14 @@ export interface ITProject {
   daysInDevelopment: number;
   investedAmount: number;
   bugs: number;
-  // МИНИ-ИГРА
+  // МИНИ-ИГРА КОМБО
   inMiniGame: boolean;
   miniGameBugs: number;
   miniGameScore: number;
+  miniGameCombo: number;
+  miniGameComboTarget: number;
+  miniGameMisses: number;
+  miniGameMaxCombo: number;
   // ВЫКУП
   isSoldOut: boolean;
   sellPrice: number;
