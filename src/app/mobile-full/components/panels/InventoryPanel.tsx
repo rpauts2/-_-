@@ -62,7 +62,8 @@ export default function InventoryPanel({ state }: { state: GameState }) {
 
       {/* Key Items */}
       <div className="bg-gradient-to-r from-blue-900 to-blue-800 p-4 rounded-lg border border-blue-700">
-        <h3 className="font-semibold mb-3 text-blue-300">🔑 Важные предметы:</h3>
+        <h3 className="font-semibold mb-3 text-blue-300">🔑 Достижения (не покупаются в магазине):</h3>
+        <div className="text-xs text-blue-400 mb-3">Эти предметы получаются через события, действия и прогресс в игре, не в магазине!</div>
         <div className="grid grid-cols-2 gap-2">
           {importantItems.length > 0 ? (
             importantItems.map(item => (

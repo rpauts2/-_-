@@ -7,6 +7,8 @@ import { actions, jobs } from '@/lib/game-data';
 
 type CategoryType = 'resource' | 'needs' | 'social' | 'shop' | 'leisure' | 'business' | 'all';
 
+// Все социальные действия дают XP - для прокачки навыков!
+
 export default function ExpandedActionsPanel({ state, onNextDay }: { state: GameState; onNextDay: () => void }) {
   const { setGameState, addLog, addXP, nextDay } = useGameStore();
   const [category, setCategory] = useState<CategoryType>('resource');
@@ -77,6 +79,7 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
 
   const categories: { id: CategoryType; label: string; emoji: string }[] = [
     { id: 'resource', label: 'Заработок', emoji: '💰' },
+    { id: 'social', label: 'Социальные', emoji: '💬' },
     { id: 'needs', label: 'Нужды', emoji: '🛒' },
     { id: 'all', label: 'Все', emoji: '⭐' },
   ];
