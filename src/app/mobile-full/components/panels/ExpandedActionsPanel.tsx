@@ -52,7 +52,7 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
 
       if (result.newState) setGameState(result.newState);
       if (result.log) addLog(result.log + comboBonus);
-      if ('xp' in result && result.xp) addXP(result.xp.skill, result.xp.amount);
+      if ('xp' in result && result.xp) addXP((result.xp as any).skill, (result.xp as any).amount);
       setGameState({ actionsUsedToday: state.actionsUsedToday + 1, lastActions: newLastActions });
     } catch (e) {
       addLog('⚠️ Ошибка при выполнении действия');
