@@ -223,6 +223,14 @@ export interface ITProject {
   daysInDevelopment: number;
   investedAmount: number;
   bugs: number;
+  // МИНИ-ИГРА
+  inMiniGame: boolean;
+  miniGameBugs: number;
+  miniGameScore: number;
+  // ВЫКУП
+  isSoldOut: boolean;
+  sellPrice: number;
+  bestBugsCount: number;
 }
 
 export interface VasyaGift {
