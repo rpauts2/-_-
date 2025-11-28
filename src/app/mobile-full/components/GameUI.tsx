@@ -14,6 +14,7 @@ import CharactersPanel from './panels/CharactersPanel';
 import GoalsPanel from './panels/GoalsPanel';
 import MapPanel from './panels/MapPanel';
 import BusinessPanel from './panels/BusinessPanel';
+import DarkBusinessPanel from './panels/DarkBusinessPanel';
 import SchemePanel from './panels/SchemePanel';
 import MarketEventsPanel from './panels/MarketEventsPanel';
 import DebtPanel from './panels/DebtPanel';
@@ -95,7 +96,7 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
         {activeTab === 'shop' && <ShopPanel state={gameState} />}
         {activeTab === 'business' && <BusinessPanel state={gameState} />}
         {activeTab === 'itbusiness' && <BusinessPanel state={gameState} />}
-        {activeTab === 'darkbusiness' && <BusinessPanel state={gameState} />}
+        {activeTab === 'darkbusiness' && <DarkBusinessPanel state={gameState} />}
         {activeTab === 'market' && <MarketEventsPanel state={gameState} />}
         {activeTab === 'debt' && <DebtPanel state={gameState} />}
         {activeTab === 'realestate' && <RealEstatePanel state={gameState} />}
