@@ -1035,6 +1035,43 @@ export const actions: GameAction[] = [
         },
         execute: (state) => ({ newState: {}, log: '' }) // Logic is handled in GameContext
     },
+    {
+        id: 'feed_vasya_first',
+        name: '🍜 Угостить Ваську едой',
+        description: 'Первое угощение Васьки - он откроет вам свои истории и станет верным другом.',
+        category: 'social',
+        cost: 50,
+        requirementsMet: (state) => state.money >= 50 && !state.vasyaEventTriggered,
+        execute: (state: GameState) => ({
+            newState: { 
+                money: state.money - 50, 
+                vasyaEventTriggered: true,
+                vasyaRelationship: 100,
+                charisma: { ...state.charisma, xp: state.charisma.xp + 15 }
+            },
+            log: '🤝 Вы угостили Ваську горячей едой! Он очень благодарен и теперь считает вас настоящим другом. 💬 +15 XP Харизма!',
+            xp: { skill: 'charisma', amount: 15 }
+        })
+    },
+    {
+        id: 'listen_colleague_offer',
+        name: '💼 Слушать предложение Коллеги',
+        description: 'Коллега предлагает тебе вход в мир IT и чёрного бизнеса. (Требуется: иметь работу)',
+        category: 'social',
+        cost: 0,
+        requirementsMet: (state) => state.hasJob && !state.hasDarkBusiness,
+        execute: (state: GameState) => ({
+            newState: { 
+                hasDarkBusiness: true,
+                hasITBusiness: true,
+                colleagueEventTriggered: true,
+                colleagueRelationship: 100,
+                intelligence: { ...state.intelligence, xp: state.intelligence.xp + 30 }
+            },
+            log: '👔 Коллега: "Слушай, я могу открыть тебе двери в IT и чёрный бизнес..." 🌑 ТЕНЕВОЙ БИЗНЕС РАЗБЛОКИРОВАН! 🖥️ IT БИЗНЕС ОТКРЫТ! 🧠 +30 XP Интеллект!',
+            xp: { skill: 'intelligence', amount: 30 }
+        })
+    },
     // Shop Actions
     {
         id: 'buy_newspaper',
