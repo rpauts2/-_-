@@ -107,6 +107,8 @@ export const useGameStore = create<GameStore>()(
         if (newState.metColleague === undefined) newState.metColleague = false;
         if (newState.lastEventDay === undefined) newState.lastEventDay = 0;
         if (newState.lastConflictDay === undefined) newState.lastConflictDay = 0;
+        if (newState.hasITBusiness === undefined) newState.hasITBusiness = false;
+        if (newState.itProject === undefined) newState.itProject = { isActive: false, isFrozen: false, type: 'none', daysInDevelopment: 0, investedAmount: 0, bugs: 0 };
         
         // Бизнес прибыль
         const profit = newState.company ? Math.round(newState.company.capital * 0.05) : 0;
