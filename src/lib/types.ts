@@ -231,6 +231,9 @@ export interface ITProject {
   isSoldOut: boolean;
   sellPrice: number;
   bestBugsCount: number;
+  // СЛУЧАЙНЫЕ СОБЫТИЯ
+  currentInvestmentOffer: { amount: number; dayOffered: number } | null;
+  investmentOfferDismissed: boolean;
 }
 
 export interface VasyaGift {
