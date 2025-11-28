@@ -60,6 +60,7 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
   };
 
   const handleNextDay = () => {
+    console.log('[BUTTON] Кнопка нажата! Вызов nextDay()');
     nextDay();
   };
 

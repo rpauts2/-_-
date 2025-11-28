@@ -73,7 +73,10 @@ export const useGameStore = create<GameStore>()(
       gameState: getInitialState(),
       log: ['День 1: Начало игры!'],
       setGameState: (newState: any) => set((s: any) => ({ gameState: { ...s.gameState, ...newState } })),
-      addLog: (msg: any) => set((s: any) => ({ log: [...s.log, `День ${s.gameState.day}: ${msg}`] })),
+      addLog: (msg: any) => set((s: any) => {
+        const logEntry = `${msg}`;
+        return { log: [...s.log, logEntry] };
+      }),
       addXP: (skill: any, amount: any) => set((s: any) => {
         const skillData = s.gameState[skill];
         const newXp = skillData.xp + amount;
@@ -393,7 +396,6 @@ export const useGameStore = create<GameStore>()(
         
         // Обновление статов персонажа
         newState.day += 1;
-        logs.push(`📅 День ${newState.day} начинается!`);
         newState.actionsUsedToday = 0;
         newState.dailySalary = 0;
         newState.health = clamp(newState.health - 5, 0, 100);
