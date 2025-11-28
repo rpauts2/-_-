@@ -80,7 +80,8 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
   const categories: { id: CategoryType; label: string; emoji: string }[] = [
     { id: 'resource', label: 'Заработок', emoji: '💰' },
     { id: 'social', label: 'Социальные', emoji: '💬' },
-    { id: 'needs', label: 'Нужды', emoji: '🛒' },
+    { id: 'needs', label: 'Нужды', emoji: '🍔' },
+    { id: 'shop', label: 'Магазин', emoji: '🛒' },
     { id: 'all', label: 'Все', emoji: '⭐' },
   ];
 
