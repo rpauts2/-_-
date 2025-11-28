@@ -32,7 +32,7 @@ const getInitialState = (): GameState => ({
     { id: 'vasya', name: 'Бомж Васек', isRecruited: false, fedCount: 0, questActive: false, questCompleted: false, permanentBonus: false },
     { id: 'colleague', name: 'Коллега', isRecruited: false, loyalty: 0, isPartner: false, lastMetDay: -7 }
   ],
-  metColleague: false, vasyaEventTriggered: false, colleagueEventTriggered: false, hasDarkBusiness: false, darkBusinessType: 'none', isDarkBusinessPaused: false,
+  metColleague: false, vasyaEventTriggered: false, colleagueEventTriggered: false, hasDarkBusiness: false, hasITBusiness: false, darkBusinessType: 'none', isDarkBusinessPaused: false,
   darkBusinessInventory: 0, darkBusinessCouriers: 0,
   itProject: { isActive: false, isFrozen: false, type: 'none', daysInDevelopment: 0, investedAmount: 0, bugs: 0 },
   company: null, competitors: [], portfolio: {}, activeScheme: null,
