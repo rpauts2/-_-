@@ -17,7 +17,7 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
           <div className="text-sm font-semibold text-blue-300 mb-2">💻 ИТ бизнес</div>
           <div className="text-xs text-gray-300 space-y-2">
             <p>ИТ бизнес недоступен.</p>
-            <p>💼 Требуется: слушать предложение коллеги (после устройства на работу)</p>
+            <p>💼 Требуется: пройти онлайн-курс программирования ($300, Интеллект 2+)</p>
           </div>
         </div>
       </div>
@@ -54,14 +54,20 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
       return;
     }
 
+    // НОВАЯ МЕХАНИКА: инвестиции сразу исправляют ошибки!
+    // $100 = 8 ошибок исправлено
+    const bugsFixedByInvestment = Math.round((amount / 100) * 8);
+    const newBugs = Math.max(0, state.itProject.bugs - bugsFixedByInvestment);
+
     setGameState({
       money: state.money - amount,
       itProject: {
         ...state.itProject,
         investedAmount: state.itProject.investedAmount + amount,
+        bugs: newBugs,
       },
     });
-    addLog(`💰 Инвестировал $${amount} в разработку!`);
+    addLog(`💰 Инвестировал $${amount}! Нанял специалистов - они исправили ${bugsFixedByInvestment} ошибок! Осталось: ${newBugs}`);
   };
 
   const developProject = () => {
@@ -75,7 +81,10 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
       return;
     }
 
-    const bugsFixed = state.itProject.investedAmount > 5000 ? 5 : state.itProject.investedAmount > 2000 ? 3 : 1;
+    // УЛУЧШЕННАЯ МЕХАНИКА: работа дает 3-5 ошибок в зависимости от инвестиций
+    const baseFixedBugs = 3;
+    const bonusFromInvestment = Math.round(state.itProject.investedAmount / 1000); // +1 за каждые $1000
+    const bugsFixed = baseFixedBugs + bonusFromInvestment;
     const newBugs = Math.max(0, state.itProject.bugs - bugsFixed);
 
     setGameState({
@@ -86,7 +95,7 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
         bugs: newBugs,
       },
     });
-    addLog(`🔧 Работал над проектом! Исправил ${bugsFixed} ошибок. Осталось: ${newBugs}`);
+    addLog(`🔧 Работал над проектом! Исправил ${bugsFixed} ошибок${bonusFromInvestment > 0 ? ` (+${bonusFromInvestment} бонус от инвестиций)` : ''}. Осталось: ${newBugs}`);
   };
 
   const launchProject = () => {
@@ -105,7 +114,8 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
       return;
     }
 
-    const profit = Math.round(state.itProject.investedAmount * 2);
+    // ПРИБЫЛЬ: базовая $1000 + 3x инвестиций
+    const profit = 1000 + Math.round(state.itProject.investedAmount * 3);
 
     setGameState({
       money: state.money + profit,
@@ -118,7 +128,7 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
         bugs: 0,
       },
     });
-    addLog(`🎉 Запустил ${state.itProject.type === 'app' ? 'приложение' : 'сайт'}! Получил $${profit}!`);
+    addLog(`🎉 ЗАПУЩЕНО! ${state.itProject.type === 'app' ? 'Приложение' : 'Сайт'} стал хитом! 💸 Заработал $${profit}! (базовая $1000 + $${Math.round(state.itProject.investedAmount * 3)} от инвестиций)`);
   };
 
   const freezeProject = () => {
@@ -147,7 +157,7 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
           <div className="space-y-2">
             <div className="space-y-1 text-xs text-gray-300">
               <div>Дней разработки: <span className="font-bold text-yellow-300">{state.itProject.daysInDevelopment}</span></div>
-              <div>Инвестировано: <span className="font-bold text-orange-300">${state.itProject.investedAmount}</span></div>
+              <div>Инвестировано: <span className="font-bold text-orange-300">${state.itProject.investedAmount}</span> (прибыль: ${1000 + Math.round(state.itProject.investedAmount * 3)})</div>
               <div>Ошибок: <span className="font-bold text-red-300">{state.itProject.bugs}</span></div>
             </div>
 
@@ -175,13 +185,39 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
             >
               🔧 Работать над проектом ({state.actionsLeft} действий)
             </button>
-            <button
-              onClick={() => investInProject(500)}
-              disabled={state.money < 500}
-              className="w-full p-2 bg-green-700 hover:bg-green-600 disabled:bg-gray-700 text-white rounded text-xs font-semibold transition"
-            >
-              💰 Инвестировать $500
-            </button>
+
+            {/* Investment Options */}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => investInProject(100)}
+                disabled={state.money < 100}
+                className="p-2 bg-green-700 hover:bg-green-600 disabled:bg-gray-700 text-white rounded text-xs font-semibold transition"
+              >
+                💰 $100 (-8 ошибок)
+              </button>
+              <button
+                onClick={() => investInProject(250)}
+                disabled={state.money < 250}
+                className="p-2 bg-green-700 hover:bg-green-600 disabled:bg-gray-700 text-white rounded text-xs font-semibold transition"
+              >
+                💰 $250 (-20 ошибок)
+              </button>
+              <button
+                onClick={() => investInProject(500)}
+                disabled={state.money < 500}
+                className="p-2 bg-green-700 hover:bg-green-600 disabled:bg-gray-700 text-white rounded text-xs font-semibold transition"
+              >
+                💰 $500 (-40 ошибок)
+              </button>
+              <button
+                onClick={() => investInProject(1000)}
+                disabled={state.money < 1000}
+                className="p-2 bg-green-700 hover:bg-green-600 disabled:bg-gray-700 text-white rounded text-xs font-semibold transition"
+              >
+                💰 $1000 (-80 ошибок)
+              </button>
+            </div>
+
             <button
               onClick={launchProject}
               disabled={state.itProject.bugs > 10 || state.itProject.daysInDevelopment < 10}
@@ -233,19 +269,21 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
       <div className="bg-blue-900/30 p-3 rounded-lg border border-blue-700 text-xs text-blue-200">
         <div className="font-semibold mb-1">💡 Разработка ИТ:</div>
         <div className="space-y-1">
+          <div>✅ <strong>ИНВЕСТИЦИИ = ИСПРАВЛЕНИЯ!</strong> $100 = -8 ошибок</div>
           <div>1️⃣ Выберите тип проекта</div>
-          <div>2️⃣ Инвестируйте деньги для ускорения</div>
-          <div>3️⃣ Работайте над проектом (исправляйте ошибки)</div>
+          <div>2️⃣ Инвестируйте деньги - они сразу исправляют ошибки!</div>
+          <div>3️⃣ Работайте над проектом (тоже исправляет ошибки)</div>
           <div>4️⃣ Запустите когда готов (≤10 ошибок, 10+ дней)</div>
-          <div>5️⃣ Получите прибыль = 2x инвестированных денег</div>
+          <div>5️⃣ Получите прибыль = $1000 + 3x инвестиций</div>
         </div>
       </div>
 
       {/* Market Info */}
       <div className="bg-gray-800/50 p-3 rounded-lg border border-gray-700 text-xs text-gray-300">
         <div className="font-semibold mb-1">📊 Рынок ИТ:</div>
-        <div>Приложения: риск выше, но прибыль больше</div>
-        <div>Сайты: разработка быстрее, меньше ошибок</div>
+        <div>Приложения: 50 ошибок (сложнее, но прибыльнее)</div>
+        <div>Сайты: 30 ошибок (проще, быстрее)</div>
+        <div className="mt-2 text-green-400">Совет: инвестируйте в начале для быстрого старта!</div>
       </div>
     </div>
   );
