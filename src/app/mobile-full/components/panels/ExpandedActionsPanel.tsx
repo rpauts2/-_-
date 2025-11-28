@@ -50,6 +50,17 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
         if (result.newState) result.newState.legalPoints = (result.newState.legalPoints || state.legalPoints) + 1;
       }
 
+      // СЛУЧАЙНЫЕ СОБЫТИЯ (15% шанс при каждом действии)
+      if (Math.random() < 0.15) {
+        try {
+          const { randomEvents } = require('@/lib/game-data');
+          const randomEvent = randomEvents[Math.floor(Math.random() * randomEvents.length)];
+          const eventResult = Math.random() < 0.5 ? randomEvent.optionA.execute(result.newState || state) : randomEvent.optionB.execute(result.newState || state);
+          if (eventResult.newState) Object.assign(result.newState || {}, eventResult.newState);
+          if (eventResult.log) addLog(`🎲 ${randomEvent.name}: ${eventResult.log}`);
+        } catch(e) {}
+      }
+
       if (result.newState) setGameState(result.newState);
       if (result.log) addLog(result.log + comboBonus);
       if ('xp' in result && result.xp) addXP((result.xp as any).skill, (result.xp as any).amount);
