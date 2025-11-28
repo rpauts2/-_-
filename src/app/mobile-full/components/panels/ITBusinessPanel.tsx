@@ -103,7 +103,8 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
     const investmentChance = Math.random();
     let newOffer = state.itProject.currentInvestmentOffer;
 
-    if (investmentChance < 0.25 && !state.itProject.currentInvestmentOffer && !state.itProject.investmentOfferDismissed) {
+    // ВСЕГДА пытаемся показать новое предложение если нет текущего
+    if (investmentChance < 0.25 && !state.itProject.currentInvestmentOffer) {
       const possibleAmounts = [100, 250, 350, 500, 700, 1000, 1500];
       const randomAmount = possibleAmounts[Math.floor(Math.random() * possibleAmounts.length)];
       newOffer = { amount: randomAmount, dayOffered: state.day };
@@ -122,6 +123,7 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
         daysInDevelopment: state.itProject.daysInDevelopment + 1,
         bugs: newBugs,
         currentInvestmentOffer: newOffer,
+        investmentOfferDismissed: false,
       },
     });
     addLog(`🔧 Работал над проектом! Исправил ${bugsFixed} ошибок. Осталось: ${newBugs}`);
@@ -209,23 +211,27 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
   };
 
   const finishMiniGame = () => {
-    const bugsFixed = state.itProject.miniGameScore > 0 ? state.itProject.miniGameBugs - Math.round(state.itProject.miniGameScore / 15) : 0;
+    const errorsFixed = state.itProject.miniGameScore > 0 ? 1 : 0;
+    const newBugs = Math.max(0, state.itProject.bugs - errorsFixed);
 
     setGameState({
       itProject: {
         ...state.itProject,
         inMiniGame: false,
-        bugs: Math.max(0, state.itProject.bugs - (state.itProject.miniGameScore > 0 ? 1 : 0)),
+        bugs: newBugs,
+        miniGameBugs: 0,
+        miniGameCombo: 0,
+        miniGameMisses: 0,
+        investmentOfferDismissed: false,
       },
     });
 
-    const stats = `
-🏁 ИТОГИ МИНИ-ИГРЫ:
-  • Очки: ${state.itProject.miniGameScore}
-  • Макс комбо: ${state.itProject.miniGameMaxCombo}
-  • Пропусков: ${state.itProject.miniGameMisses}
-  • Ошибок исправлено: ${state.itProject.miniGameScore > 0 ? 1 : 0}
-    `.trim();
+    const stats = `🏁 ИТОГИ МИНИ-ИГРЫ:
+• Очки: ${state.itProject.miniGameScore}
+• Макс комбо: ${state.itProject.miniGameMaxCombo}
+• Пропусков: ${state.itProject.miniGameMisses}
+• Ошибок исправлено: ${errorsFixed}
+• Осталось ошибок: ${newBugs}`;
 
     addLog(stats);
   };
