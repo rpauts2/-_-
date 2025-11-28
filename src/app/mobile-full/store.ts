@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { GameState, Skill } from '@/lib/types';
+import { randomEvents } from '@/lib/game-data';
 
 // @ts-ignore - zustand types are optional
 const zustandImport = require('zustand');
@@ -165,7 +166,6 @@ export const useGameStore = create<GameStore>()(
         if (newState.day >= 5 && !newState.companions.find(c => c.id === 'vasya')?.isRecruited && !newState.vasyaEventTriggered) {
           logs.push(`День ${newState.day}: 🎲 ПРОВЕРКА СОБЫТИЯ ВАСЬКИ...`);
           try {
-            const { randomEvents } = require('@/lib/game-data');
             const meetVasyaEvent = randomEvents.find(e => e.id === 'meet_vasya');
             if (meetVasyaEvent) {
               logs.push(`День ${newState.day}: 🎲 СОБЫТИЕ ВАСЬКИ НАЙДЕНО!`);
@@ -189,7 +189,6 @@ export const useGameStore = create<GameStore>()(
         if (newState.day >= 10 && !newState.metColleague && !newState.colleagueEventTriggered) {
           logs.push(`День ${newState.day}: 🎲 ПРОВЕРКА СОБЫТИЯ КОЛЕГИ...`);
           try {
-            const { randomEvents } = require('@/lib/game-data');
             const colleagueEvent = randomEvents.find(e => e.id === 'it_investment');
             if (colleagueEvent) {
               logs.push(`День ${newState.day}: 🎲 СОБЫТИЕ КОЛЕГИ НАЙДЕНО!`);
@@ -249,7 +248,7 @@ export const useGameStore = create<GameStore>()(
         
         // ВРАГИ - ДИНАМИЧЕСКАЯ СИСТЕМА
         if (newState.day % 15 === 0 && Math.random() < 0.4) {
-          const enemyTypes = [
+          const enemyTypes: any[] = [
             { type: 'business_rival', name: 'Конкурент "Ильич"', threat: 30, wealth: 50000 },
             { type: 'gang_leader', name: 'Авторитет Миша', threat: 60, wealth: 100000 },
             { type: 'loan_shark', name: 'Ростовщик Семён', threat: 50, wealth: 80000 },
@@ -272,7 +271,7 @@ export const useGameStore = create<GameStore>()(
 
         // ВРАГИ АТАКУЮТ - ФРАКЦИЯ МОЖЕТ ЗАЩИТИТЬ
         if ((newState.enemies || []).length > 0) {
-          (newState.enemies || []).forEach(enemy => {
+          (newState.enemies || []).forEach((enemy: any) => {
             if (!enemy.isActive) return;
             
             // Проверка защиты фракции
@@ -349,7 +348,7 @@ export const useGameStore = create<GameStore>()(
         if (newState.cinematicEvents.includes('enemy_defeated') && !newState.achievements[2]?.unlocked) achievesToUnlock.push(2);
         if ((newState.banditsReputation > 90 || newState.policeReputation > 90) && !newState.achievements[3]?.unlocked) achievesToUnlock.push(3);
         if (newState.dexterity.level >= 5 && newState.charisma.level >= 5 && newState.intelligence.level >= 5 && !newState.achievements[4]?.unlocked) achievesToUnlock.push(4);
-        if (vasyaCompanion?.isRecruited && colleagueCompanion?.isRecruited && !newState.achievements[5]?.unlocked) achievesToUnlock.push(5);
+        if (newState.companions.find(c => c.id === 'vasya')?.isRecruited && newState.companions.find(c => c.id === 'colleague')?.isRecruited && !newState.achievements[5]?.unlocked) achievesToUnlock.push(5);
         if (newState.endingReached === 'legend' && !newState.achievements[6]?.unlocked) achievesToUnlock.push(6);
         if (newState.endingReached === 'hermit' && !newState.achievements[7]?.unlocked) achievesToUnlock.push(7);
 
