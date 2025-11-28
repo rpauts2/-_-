@@ -39,19 +39,13 @@ export interface FactionAlliance {
 }
 
 export interface Companion {
-    id: 'vasya' | 'colleague';
+    id: 'vasya';
     name: string;
     isRecruited: boolean;
-    // Vasya-specific
     fedCount?: number;
     questActive?: boolean;
     questCompleted?: boolean;
     permanentBonus?: boolean;
-    // Colleague-specific
-    loyalty?: number;
-    stress?: number; 
-    isPartner?: boolean;
-    lastMetDay?: number;
 }
 
 export interface Enemy {
@@ -357,7 +351,6 @@ export interface GameState {
 
   metColleague: boolean;
   vasyaEventTriggered: boolean;
-  colleagueEventTriggered: boolean;
   
   hasDarkBusiness: boolean;
   darkBusinessType: DarkBusinessType;
@@ -403,7 +396,6 @@ export interface GameState {
   // СЮЖЕТНАЯ СИСТЕМА
   storyAct: 'act1' | 'act2' | 'act3' | 'act4';
   vasyaRelationship: number;
-  colleagueRelationship: number;
   endingReached: 'none' | 'criminal' | 'legitimate' | 'rich' | 'homeless' | 'hermit' | 'sage' | 'forgotten' | 'legend';
   
   // КОМБО-СИСТЕМА & ПУТИ

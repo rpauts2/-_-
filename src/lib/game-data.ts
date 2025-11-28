@@ -445,10 +445,9 @@ export const conflictEvents: ConflictEvent[] = [
                 requirements: () => true,
                 reqsText: '',
                 execute: (state) => {
-                    const newCompanions = state.companions.map(c => c.id === 'colleague' ? {...c, loyalty: (c.loyalty || 0) - 20} : c);
                     return {
-                        newState: { companions: newCompanions },
-                        log: 'Вы решили, что риск слишком велик, и отказались. Ваш коллега разочарован. (-20 лояльности)',
+                        newState: {},
+                        log: 'Вы решили, что риск слишком велик, и отказались от предложения.',
                     };
                 }
             },
@@ -599,33 +598,28 @@ export const randomEvents: RandomEvent[] = [
             execute: (state: GameState) => ({ newState: { health: clamp(state.health - 15, 0, 100) }, log: 'Вы решили перетерпеть. Голод наносит урон вашему здоровью.' }),
         },
     },
-     {
-        id: 'it_investment',
-        name: 'Неожиданное Предложение',
-        description: 'Во время работы в офисе к вам подходит коллега. "Вижу в тебе потенциал. Я хочу запустить один IT-проект, но мне нужен партнер. Если вложишь $500 в аренду офиса, я поделюсь с тобой долей в будущем стартапе." Это ваш шанс заняться IT.',
+    {
+        id: 'street_trader',
+        name: '🌑 Встреча с Уличным Торговцем',
+        description: 'На темной улице к вам подходит подозрительный тип. "Эй, друже! Я знаю парня, который ищет надежного партнера. Есть предложение - торговля по-крупному. Процентов 50-50. Интересно?" Это вход в теневой бизнес.',
         optionA: {
-            text: 'Согласиться и инвестировать $500.',
-            execute: (state: GameState) => {
-                if (state.money >= 500) {
-                    const newCompanions = state.companions.map(c => c.id === 'colleague' ? {...c, loyalty: (c.loyalty || 0) + 30} : c);
-                    return {
-                        newState: { money: state.money - 500, hasRentedOffice: true, companions: newCompanions, motivation: clamp(state.motivation + 20, 0, 100) },
-                        log: 'Вы вложили $500. У вас появился доступ к офису и IT-проектам! Ваш коллега впечатлен вашей решимостью.'
-                    };
-                }
-                return { newState: {}, log: 'У вас не хватило денег на инвестицию.' };
-            }
+            text: 'Согласиться на встречу.',
+            execute: (state: GameState) => ({
+                newState: { 
+                    hasDarkBusiness: true, 
+                    motivation: clamp(state.motivation - 5, 0, 100),
+                    factionRelations: { ...state.factionRelations, bandits: state.factionRelations.bandits + 10 }
+                },
+                log: '🌑 Вы встретились с опасным миром теневого бизнеса! Теперь вы можете торговать наркотиками и оружием. Ваши отношения с бандами улучшились. ⚠️ ТЕНЕВОЙ БИЗНЕС РАЗБЛОКИРОВАН!'
+            }),
         },
         optionB: {
-            text: 'Отказаться.',
-            execute: (state) => {
-                const newCompanions = state.companions.map(c => c.id === 'colleague' ? {...c, loyalty: (c.loyalty || 0) - 10} : c);
-                return {
-                    newState: { companions: newCompanions },
-                    log: 'Вы отказались от предложения. Коллега разочарован.'
-                };
-            }
-        }
+            text: 'Отказаться и уйти.',
+            execute: (state: GameState) => ({
+                newState: { motivation: clamp(state.motivation + 5, 0, 100) },
+                log: 'Вы отказались от предложения и убежали. Лучше не связываться с опасными людьми.'
+            }),
+        },
     }
 ];
 
@@ -1009,33 +1003,6 @@ export const actions: GameAction[] = [
         })
     },
     {
-        id: 'invite_colleague_bar',
-        name: 'Пригласить Коллегу в бар',
-        description: 'Укрепить отношения с вашим бизнес-контактом. Повышает его лояльность.',
-        category: 'social',
-        cost: 25,
-        requirementsMet: (state) => {
-            const colleague = state.companions.find(c => c.id === 'colleague');
-            return !!colleague?.isRecruited && state.money >= 25 && (state.day - (colleague.lastMetDay || -7)) >= 2;
-        },
-        execute: (state) => ({
-            newState: { money: state.money - 25 },
-            log: 'Вы отлично провели время с коллегой в баре. Ваши деловые отношения стали крепче.'
-        })
-    },
-     {
-        id: 'discuss_deal_with_colleague',
-        name: 'Обсудить "Дело" с Коллегой',
-        description: 'Предложить коллеге рискованную, но очень прибыльную операцию. (Требуется лояльность 80+)',
-        category: 'social',
-        cost: 0,
-        requirementsMet: (state) => {
-            const colleague = state.companions.find(c => c.id === 'colleague');
-            return !!colleague?.isRecruited && (colleague.loyalty || 0) >= 80;
-        },
-        execute: (state) => ({ newState: {}, log: '' }) // Logic is handled in GameContext
-    },
-    {
         id: 'feed_vasya_first',
         name: '🍜 Угостить Ваську едой',
         description: 'Первое угощение Васьки ($50) - он откроет вам свои истории и станет верным другом.',
@@ -1054,22 +1021,20 @@ export const actions: GameAction[] = [
         })
     },
     {
-        id: 'listen_colleague_offer',
-        name: '💼 Слушать предложение Коллеги',
-        description: 'Коллега предлагает тебе вход в мир IT и чёрного бизнеса. (Требуется: иметь работу)',
+        id: 'programming_course',
+        name: '💻 Пройти онлайн-курс программирования',
+        description: 'Пройти интенсивный онлайн-курс по программированию ($300) и разблокировать IT бизнес. Требует интеллект уровня 2+.',
         category: 'social',
-        cost: 0,
-        requirementsMet: (state) => state.hasJob && !state.hasDarkBusiness,
+        cost: 300,
+        requirementsMet: (state) => state.money >= 300 && state.intelligence.level >= 2 && !state.hasITBusiness,
         execute: (state: GameState) => ({
             newState: { 
-                hasDarkBusiness: true,
                 hasITBusiness: true,
-                colleagueEventTriggered: true,
-                colleagueRelationship: 100,
-                intelligence: { ...state.intelligence, xp: state.intelligence.xp + 30 }
+                money: state.money - 300,
+                intelligence: { ...state.intelligence, xp: state.intelligence.xp + 40 }
             },
-            log: '👔 Коллега: "Слушай, я могу открыть тебе двери в IT и чёрный бизнес..." 🌑 ТЕНЕВОЙ БИЗНЕС РАЗБЛОКИРОВАН! 🖥️ IT БИЗНЕС ОТКРЫТ! 🧠 +30 XP Интеллект!',
-            xp: { skill: 'intelligence', amount: 30 }
+            log: '💻 Вы прошли онлайн-курс программирования! Теперь вы понимаете основы разработки и можете создавать свои IT проекты. 🖥️ IT БИЗНЕС ОТКРЫТ! 🧠 +40 XP Интеллект!',
+            xp: { skill: 'intelligence', amount: 40 }
         })
     },
     // НОВЫЕ СОЦИАЛЬНЫЕ ДЕЙСТВИЯ ДЛЯ ПРОКАЧКИ

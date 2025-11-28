@@ -29,10 +29,9 @@ const getInitialState = (): GameState => ({
   jobApplication: { jobId: '', dayApplied: 0 } as any, interviewCooldownUntil: 0, name: 'Игрок', origin: 'worker',
   activeConflict: null as any, factionRelations: { bandits: 0, police: 0 },
   companions: [
-    { id: 'vasya', name: 'Бомж Васек', isRecruited: false, fedCount: 0, questActive: false, questCompleted: false, permanentBonus: false },
-    { id: 'colleague', name: 'Коллега', isRecruited: false, loyalty: 0, isPartner: false, lastMetDay: -7 }
+    { id: 'vasya', name: 'Бомж Васек', isRecruited: false, fedCount: 0, questActive: false, questCompleted: false, permanentBonus: false }
   ],
-  metColleague: false, vasyaEventTriggered: false, colleagueEventTriggered: false, hasDarkBusiness: false, hasITBusiness: false, darkBusinessType: 'none', isDarkBusinessPaused: false,
+  vasyaEventTriggered: false, hasDarkBusiness: false, hasITBusiness: false, darkBusinessType: 'none', isDarkBusinessPaused: false,
   darkBusinessInventory: 0, darkBusinessCouriers: 0,
   itProject: { isActive: false, isFrozen: false, type: 'none', daysInDevelopment: 0, investedAmount: 0, bugs: 0 },
   company: null, competitors: [], portfolio: {}, activeScheme: null,
@@ -40,7 +39,7 @@ const getInitialState = (): GameState => ({
   inJail: false, daysInJail: 0, loanSharkDebt: 0, daysSinceLoanSharkPayment: 0, bankLoanDebt: 0,
   lastEventDay: 0, lastConflictDay: 0,
   activeGift: null, temporaryIncomeBoost: null, daysWithoutFood: 0, deathByStarvationIn: -1, lastStoryEventDay: 0,
-  storyAct: 'act1', vasyaRelationship: 0, colleagueRelationship: 0, endingReached: 'none',
+  storyAct: 'act1', vasyaRelationship: 0, endingReached: 'none',
   lastActions: [], criminalPoints: 0, legalPoints: 0,
   enemies: [], totalWealthLost: 0,
   currentAlly: 'none', banditsReputation: 0, policeReputation: 0, factionMissions: 0,
@@ -103,8 +102,6 @@ export const useGameStore = create<GameStore>()(
         
         // ИНИЦИАЛИЗАЦИЯ НЕДОСТАЮЩИХ ФЛАГОВ (для старых сохранений)
         if (newState.vasyaEventTriggered === undefined) newState.vasyaEventTriggered = false;
-        if (newState.colleagueEventTriggered === undefined) newState.colleagueEventTriggered = false;
-        if (newState.metColleague === undefined) newState.metColleague = false;
         if (newState.lastEventDay === undefined) newState.lastEventDay = 0;
         if (newState.lastConflictDay === undefined) newState.lastConflictDay = 0;
         if (newState.hasITBusiness === undefined) newState.hasITBusiness = false;
@@ -252,7 +249,7 @@ export const useGameStore = create<GameStore>()(
         }
         
         // ОТНОШЕНИЯ
-        if (newState.hasRentedApartment || newState.hasApartment) newState.colleagueRelationship = Math.min(100, newState.colleagueRelationship + 5);
+        // Apartment bonus removed
         if (newState.company) newState.vasyaRelationship = Math.min(100, newState.vasyaRelationship + 3);
         
         // ВРАГИ - ДИНАМИЧЕСКАЯ СИСТЕМА
@@ -375,7 +372,7 @@ export const useGameStore = create<GameStore>()(
           } else if (newState.health >= 95 && newState.hygiene >= 90 && newState.motivation >= 80 && !newState.hasJob && !newState.hasRentedApartment && !newState.hasApartment && newState.money < 500) {
             newState.endingReached = 'hermit';
             logs.push(`🧘 КОНЕЦ: Отшельник. Ты нашел мир в простоте.`);
-          } else if (newState.dexterity.level >= 8 && newState.charisma.level >= 8 && newState.intelligence.level >= 8 && newState.vasyaRelationship >= 80 && newState.colleagueRelationship >= 80) {
+          } else if (newState.dexterity.level >= 8 && newState.charisma.level >= 8 && newState.intelligence.level >= 8 && newState.vasyaRelationship >= 80) {
             newState.endingReached = 'sage';
             logs.push(`🧠 КОНЕЦ: Мудрец. Ты стал советником многих!`);
           } else if (newState.day >= 200 && newState.money < 100 && newState.hostelDays >= 50) {
