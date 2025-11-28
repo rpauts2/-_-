@@ -167,15 +167,15 @@ export default function ShopPanel({ state }: { state: GameState }) {
 
       {/* Complex Shop */}
       {activeTab === 'complex' && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {complexCategories.map(category => {
             const categoryItems = shopActions.filter(a => a.subCategory === category.id);
             if (categoryItems.length === 0) return null;
 
             return (
-              <div key={category.id} className="bg-gray-800/40 p-3 rounded-lg border border-gray-700">
+              <div key={category.id} className="bg-purple-900/30 p-3 rounded-lg border border-purple-800">
                 <h3 className="font-semibold text-sm text-purple-300 mb-3">{category.name}</h3>
-                <div className="space-y-2 max-h-64 overflow-y-auto">
+                <div className="grid grid-cols-2 gap-2">
                   {categoryItems.map(action => {
                     const dynamicPrice = getDynamicPrice(action.cost);
                     const canBuy = action.requirementsMet(state) && state.money >= dynamicPrice;
@@ -188,22 +188,21 @@ export default function ShopPanel({ state }: { state: GameState }) {
                         key={action.id}
                         onClick={() => canBuy && buyShopAction(action)}
                         disabled={!canBuy}
-                        className={`w-full p-2 rounded-lg border transition text-left text-xs ${
+                        className={`p-3 rounded-lg border transition relative ${
                           justBought
                             ? 'bg-green-600 border-green-500'
                             : canBuy
                             ? 'bg-gray-700 hover:bg-gray-600 border-gray-600 cursor-pointer'
-                            : 'bg-gray-800 border-gray-700 opacity-40 cursor-not-allowed'
+                            : 'bg-gray-800 border-gray-700 opacity-50 cursor-not-allowed'
                         }`}
                       >
-                        <div className="flex justify-between items-start mb-1">
-                          <div className="font-semibold">{action.name} {isEquipped ? '✅' : ''}</div>
-                          <div className="text-yellow-300 font-bold">
-                            ${dynamicPrice}
-                            {hasDiscount && <span className="text-green-300 text-xs ml-1">-{Math.round((action.cost - dynamicPrice) / action.cost * 100)}%</span>}
-                          </div>
+                        {hasDiscount && <div className="absolute top-1 right-1 text-xs bg-green-600 px-1 rounded">-{Math.round((action.cost - dynamicPrice) / action.cost * 100)}%</div>}
+                        <div className="text-lg mb-1">{action.name.split(' ')[0]}</div>
+                        <div className="text-xs font-semibold mb-1 line-clamp-2">{action.name}</div>
+                        <div className="text-xs text-gray-400 mb-2 line-clamp-1">{action.description}</div>
+                        <div className="text-xs text-yellow-300 font-bold">
+                          ${dynamicPrice} {isEquipped && '✅'}
                         </div>
-                        <div className="text-gray-400 line-clamp-1">{action.description}</div>
                       </button>
                     );
                   })}
