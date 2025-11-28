@@ -61,7 +61,6 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
 
   const handleNextDay = () => {
     nextDay();
-    addLog('📅 Новый день!');
   };
 
   const categories: { id: CategoryType; label: string; emoji: string }[] = [
