@@ -372,6 +372,9 @@ export interface GameState {
   isDarkBusinessPaused: boolean;
   darkBusinessInventory: number;
   darkBusinessCouriers: number;
+  darkBusinessLastPoliceBust: number;
+  darkBusinessCompetitorRisk: number;
+  darkBusinessLastSaleRisk: number;
   
   itProject: ITProject;
   
