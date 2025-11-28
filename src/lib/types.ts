@@ -310,6 +310,7 @@ export interface GameState {
   newspaperDays: number;
   hostelDays: number;
   hasJob: boolean;
+  lastSalaryDay: number;
   hasPhone: boolean;
   hasPassport: boolean;
   hasKnife: boolean;

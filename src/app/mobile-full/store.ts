@@ -20,7 +20,7 @@ const getInitialState = (): GameState => ({
   inventory: [], isGameOver: false, gameoverMessage: '',
   dexterity: getInitialSkill(), charisma: getInitialSkill(), intelligence: getInitialSkill(),
   weather: 'Солнечно', policeAttention: 0, permanentPoliceAttention: 0,
-  newspaperDays: 0, hostelDays: 0, hasJob: false, hasPhone: false, hasPassport: false,
+  newspaperDays: 0, hostelDays: 0, hasJob: false, lastSalaryDay: 0, hasPhone: false, hasPassport: false,
   hasKnife: false, hasGun: false, hasAK47: false, hasCar: false, hasHelicopter: false,
   hasRentedApartment: false, hasApartment: false, hasRentedOffice: false, hasOffice: false,
   hasDiploma: false, hasPersonalChef: false, hasGymMembership: false, hasFullInsurance: false,
