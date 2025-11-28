@@ -1072,6 +1072,118 @@ export const actions: GameAction[] = [
             xp: { skill: 'intelligence', amount: 30 }
         })
     },
+    // НОВЫЕ СОЦИАЛЬНЫЕ ДЕЙСТВИЯ ДЛЯ ПРОКАЧКИ
+    {
+        id: 'practice_dexterity',
+        name: '🎯 Тренировка ловкости',
+        description: 'Потренировать ловкость рук - жонглирование, ловля, точность.',
+        category: 'social',
+        cost: 0,
+        requirementsMet: (state) => state.health > 40,
+        execute: (state: GameState) => ({
+            newState: { 
+                dexterity: { ...state.dexterity, xp: state.dexterity.xp + 20 },
+                health: clamp(state.health - 5, 0, 100)
+            },
+            log: '🎯 Ты потренировал ловкость рук! Ловить и бросать стало проще. 🤲 +20 XP Ловкость!',
+            xp: { skill: 'dexterity', amount: 20 }
+        })
+    },
+    {
+        id: 'street_charm',
+        name: '😊 Уличное обаяние',
+        description: 'Практиковать харизму на улице - флирт, шутки, убеждение прохожих.',
+        category: 'social',
+        cost: 0,
+        requirementsMet: () => true,
+        execute: (state: GameState) => ({
+            newState: { 
+                charisma: { ...state.charisma, xp: state.charisma.xp + 20 },
+                money: state.money + 10
+            },
+            log: '😊 Ты очаровал прохожих! Заработал денег и улучшил харизму. 💬 +20 XP Харизма, +$10!',
+            xp: { skill: 'charisma', amount: 20 }
+        })
+    },
+    {
+        id: 'study_street_smarts',
+        name: '🧠 Уличная смекалка',
+        description: 'Изучить жизненные уроки у опытных людей на улице.',
+        category: 'social',
+        cost: 0,
+        requirementsMet: (state) => state.motivation > 30,
+        execute: (state: GameState) => ({
+            newState: { 
+                intelligence: { ...state.intelligence, xp: state.intelligence.xp + 15 },
+                motivation: clamp(state.motivation + 5, 0, 100)
+            },
+            log: '🧠 Ты узнал ценные жизненные уроки! Интеллект растет. 🧠 +15 XP Интеллект!',
+            xp: { skill: 'intelligence', amount: 15 }
+        })
+    },
+    {
+        id: 'juggling_money',
+        name: '🤹 Жонглирование (ловкость)',
+        description: 'Тренировать ловкость через жонглирование предметами.',
+        category: 'social',
+        cost: 0,
+        requirementsMet: (state) => state.health > 35,
+        execute: (state: GameState) => ({
+            newState: { 
+                dexterity: { ...state.dexterity, xp: state.dexterity.xp + 25 }
+            },
+            log: '🤹 Ты мастерски жонглировал! Ловкость значительно выросла! 🤲 +25 XP Ловкость!',
+            xp: { skill: 'dexterity', amount: 25 }
+        })
+    },
+    {
+        id: 'persuasion_practice',
+        name: '💬 Практика убеждения',
+        description: 'Убеждать людей в разные вещи - тренировка красноречия и харизмы.',
+        category: 'social',
+        cost: 0,
+        requirementsMet: (state) => state.charisma.level >= 2,
+        execute: (state: GameState) => ({
+            newState: { 
+                charisma: { ...state.charisma, xp: state.charisma.xp + 30 },
+                motivation: clamp(state.motivation + 10, 0, 100)
+            },
+            log: '💬 Ты успешно убедил кого-то! Харизма растет! 😊 +30 XP Харизма!',
+            xp: { skill: 'charisma', amount: 30 }
+        })
+    },
+    {
+        id: 'puzzle_solving',
+        name: '🧩 Решение головоломок',
+        description: 'Решать умные головоломки - развивает логику и интеллект.',
+        category: 'social',
+        cost: 0,
+        requirementsMet: (state) => state.motivation > 40,
+        execute: (state: GameState) => ({
+            newState: { 
+                intelligence: { ...state.intelligence, xp: state.intelligence.xp + 25 },
+                motivation: clamp(state.motivation - 10, 0, 100)
+            },
+            log: '🧩 Ты решил сложную головоломку! Интеллект развивается. 🧠 +25 XP Интеллект!',
+            xp: { skill: 'intelligence', amount: 25 }
+        })
+    },
+    {
+        id: 'stealth_training',
+        name: '🥷 Скрытность (ловкость)',
+        description: 'Тренировка скрытности и тихого передвижения.',
+        category: 'social',
+        cost: 0,
+        requirementsMet: (state) => state.dexterity.level >= 1 && state.motivation > 25,
+        execute: (state: GameState) => ({
+            newState: { 
+                dexterity: { ...state.dexterity, xp: state.dexterity.xp + 18 },
+                health: clamp(state.health + 5, 0, 100)
+            },
+            log: '🥷 Ты потренировался в скрытности! Движения стали тише и плавнее. 🤲 +18 XP Ловкость!',
+            xp: { skill: 'dexterity', amount: 18 }
+        })
+    },
     // Shop Actions
     {
         id: 'buy_newspaper',
