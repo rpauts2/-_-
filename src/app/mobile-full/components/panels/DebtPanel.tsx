@@ -30,13 +30,20 @@ export default function DebtPanel({ state }: { state: GameState }) {
     }
   };
 
-  const payDebt = (type: 'bank' | 'shark') => {
+  const payDebt = (type: 'bank' | 'shark', payAll = false) => {
     if (type === 'bank') {
       if (state.bankLoanDebt <= 0) {
         addLog('❌ Нет банковского долга!');
         return;
       }
-      const payment = Math.min(state.bankLoanDebt * 0.15, state.money);
+      let payment: number;
+      if (payAll) {
+        // Погасить весь долг
+        payment = Math.min(state.bankLoanDebt, state.money);
+      } else {
+        // Погасить минимум (15% от долга)
+        payment = Math.min(Math.max(state.bankLoanDebt * 0.15, 100), state.money);
+      }
       if (payment <= 0) {
         addLog('❌ Недостаточно денег!');
         return;
@@ -45,13 +52,21 @@ export default function DebtPanel({ state }: { state: GameState }) {
         money: state.money - payment,
         bankLoanDebt: Math.max(0, state.bankLoanDebt - payment),
       });
-      addLog(`✅ Вернул $${Math.round(payment)} банку`);
+      const isPaidFull = state.bankLoanDebt - payment <= 0;
+      addLog(`✅ Вернул $${Math.round(payment)} банку${isPaidFull ? ' - долг полностью погашен!' : ''}`);
     } else {
       if (state.loanSharkDebt <= 0) {
         addLog('❌ Нет долга у ростовщика!');
         return;
       }
-      const payment = Math.min(state.loanSharkDebt * 0.2, state.money);
+      let payment: number;
+      if (payAll) {
+        // Погасить весь долг
+        payment = Math.min(state.loanSharkDebt, state.money);
+      } else {
+        // Погасить минимум (20% от долга)
+        payment = Math.min(Math.max(state.loanSharkDebt * 0.2, 100), state.money);
+      }
       if (payment <= 0) {
         addLog('❌ Недостаточно денег!');
         return;
@@ -61,7 +76,8 @@ export default function DebtPanel({ state }: { state: GameState }) {
         loanSharkDebt: Math.max(0, state.loanSharkDebt - payment),
         daysSinceLoanSharkPayment: 0,
       });
-      addLog(`✅ Вернул $${Math.round(payment)} ростовщику`);
+      const isPaidFull = state.loanSharkDebt - payment <= 0;
+      addLog(`✅ Вернул $${Math.round(payment)} ростовщику${isPaidFull ? ' - долг полностью погашен!' : ''}`);
     }
   };
 
@@ -81,12 +97,20 @@ export default function DebtPanel({ state }: { state: GameState }) {
           <div className="space-y-2 text-xs text-gray-300">
             <div>Долг: <span className="font-bold text-red-300">${bankDebt}</span></div>
             <div>Ежемесячный процент: <span className="font-bold text-orange-300">${bankInterest}</span></div>
-            <button
-              onClick={() => payDebt('bank')}
-              className="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-2 rounded text-sm font-semibold transition"
-            >
-              💵 Погасить (макс $${Math.round(bankDebt * 0.15)})
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => payDebt('bank', false)}
+                className="bg-yellow-600 hover:bg-yellow-700 text-white py-2 rounded text-xs font-semibold transition"
+              >
+                💵 Минимум
+              </button>
+              <button
+                onClick={() => payDebt('bank', true)}
+                className="bg-green-600 hover:bg-green-700 text-white py-2 rounded text-xs font-semibold transition"
+              >
+                ✅ Весь долг
+              </button>
+            </div>
           </div>
         ) : (
           <div className="space-y-2">
@@ -116,12 +140,20 @@ export default function DebtPanel({ state }: { state: GameState }) {
             <div>Долг: <span className="font-bold text-red-300">${sharkDebt}</span></div>
             <div>Еженедельный процент: <span className="font-bold text-orange-300">${sharkInterest}</span></div>
             <div>Дней без платежа: <span className="font-bold text-yellow-300">{state.daysSinceLoanSharkPayment}</span></div>
-            <button
-              onClick={() => payDebt('shark')}
-              className="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-2 rounded text-sm font-semibold transition"
-            >
-              💵 Погасить (макс $${Math.round(sharkDebt * 0.2)})
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => payDebt('shark', false)}
+                className="bg-yellow-600 hover:bg-yellow-700 text-white py-2 rounded text-xs font-semibold transition"
+              >
+                💵 Минимум
+              </button>
+              <button
+                onClick={() => payDebt('shark', true)}
+                className="bg-green-600 hover:bg-green-700 text-white py-2 rounded text-xs font-semibold transition"
+              >
+                ✅ Весь долг
+              </button>
+            </div>
           </div>
         ) : (
           <div className="space-y-2">
