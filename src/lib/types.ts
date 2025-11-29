@@ -415,6 +415,7 @@ export interface GameState {
   storyAct: 'act1' | 'act2' | 'act3' | 'act4';
   vasyaRelationship: number;
   endingReached: 'none' | 'criminal' | 'legitimate' | 'rich' | 'homeless' | 'hermit' | 'sage' | 'forgotten' | 'legend';
+  victoryAnnounced: boolean;  // При day >= 365
   
   // КОМБО-СИСТЕМА & ПУТИ
   lastActions: string[];

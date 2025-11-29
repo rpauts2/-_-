@@ -39,7 +39,7 @@ const getInitialState = (): GameState => ({
   inJail: false, daysInJail: 0, loanSharkDebt: 0, daysSinceLoanSharkPayment: 0, bankLoanDebt: 0,
   lastEventDay: 0, lastConflictDay: 0,
   activeGift: null, temporaryIncomeBoost: null, daysWithoutFood: 0, deathByStarvationIn: -1, lastStoryEventDay: 0,
-  storyAct: 'act1', vasyaRelationship: 0, endingReached: 'none',
+  storyAct: 'act1', vasyaRelationship: 0, endingReached: 'none', victoryAnnounced: false,
   lastActions: [], criminalPoints: 0, legalPoints: 0,
   enemies: [], totalWealthLost: 0,
   currentAlly: 'none', banditsReputation: 0, policeReputation: 0, factionMissions: 0,

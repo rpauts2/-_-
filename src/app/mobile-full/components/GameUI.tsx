@@ -52,10 +52,46 @@ const TABS = [
 
 export default function GameUI({ onQuit }: { onQuit: () => void }) {
   const [activeTab, setActiveTab] = useState('stats');
-  const { gameState, nextDay } = useGameStore();
+  const { gameState, setGameState, nextDay } = useGameStore();
+  const [showVictoryModal, setShowVictoryModal] = useState(false);
+
+  // Победа при day >= 365
+  if (gameState.day >= 365 && !gameState.victoryAnnounced && !showVictoryModal) {
+    setShowVictoryModal(true);
+  }
+
+  const handleVictoryClose = () => {
+    setGameState({ victoryAnnounced: true });
+    setShowVictoryModal(false);
+  };
 
   return (
     <div className="h-screen flex flex-col bg-gradient-to-br from-gray-950 via-gray-900 to-gray-800 transition-all duration-300">
+      {/* Победная модал */}
+      {showVictoryModal && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 backdrop-blur-sm">
+          <div className="bg-gradient-to-b from-yellow-600 to-orange-700 p-8 rounded-2xl max-w-md text-center border-4 border-yellow-400 shadow-2xl">
+            <div className="text-6xl mb-4">🏆</div>
+            <h2 className="text-4xl font-black text-white mb-4">ПОБЕДА!</h2>
+            <p className="text-lg text-yellow-100 mb-6">
+              Прошел целый год жизни на улице! Ты доказал, что можешь выжить и преуспеть.
+            </p>
+            <p className="text-md text-yellow-50 mb-6">
+              Деньги: <span className="font-bold text-3xl text-white">${Math.round(gameState.money)}</span>
+            </p>
+            <p className="text-sm text-yellow-100 mb-6">
+              ✅ Но приключение продолжается! Ты можешь играть дальше, строить империю или выбрать свой путь.
+            </p>
+            <button
+              onClick={handleVictoryClose}
+              className="px-8 py-3 bg-gradient-to-r from-white to-yellow-100 text-orange-700 font-bold rounded-lg hover:shadow-lg transform hover:scale-105 transition"
+            >
+              🚀 Продолжить игру
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="bg-gradient-to-r from-gray-950 via-purple-900 to-blue-900 p-4 border-b-2 border-purple-700/50 shadow-2xl relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-blue-500/10 opacity-0 hover:opacity-100 transition-opacity" />
@@ -63,7 +99,7 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
           <div className="flex justify-between items-start mb-3">
             <div>
               <h1 className="text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-yellow-400 to-orange-400">
-                🎮 День {gameState.day}
+                🎮 День {gameState.day} {gameState.day >= 365 && '✅ ГОД+'}
               </h1>
               <div className="text-sm text-yellow-300 font-bold mt-1 flex items-center gap-1">
                 💰 ${Math.round(gameState.money)}
