@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useGameStore } from '../store';
 import StatsPanel from './panels/StatsPanel';
 import ExpandedActionsPanel from './panels/ExpandedActionsPanel';
@@ -24,6 +24,10 @@ import StoryPanel from './panels/StoryPanel';
 import EnemiesPanel from './panels/EnemiesPanel';
 import FactionsPanel from './panels/FactionsPanel';
 import AchievementsPanel from './panels/AchievementsPanel';
+import RandomEventModalMobile from './RandomEventModalMobile';
+import ConflictModalMobile from './ConflictModalMobile';
+import { randomEvents, conflictEvents } from '@/lib/game-data';
+import type { RandomEvent, ConflictEvent } from '@/lib/types';
 
 const TABS = [
   { id: 'story', label: '📖 Сюжет', icon: '📖' },
@@ -54,11 +58,54 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
   const [activeTab, setActiveTab] = useState('stats');
   const { gameState, setGameState, nextDay } = useGameStore();
   const [showVictoryModal, setShowVictoryModal] = useState(false);
+  const [currentEvent, setCurrentEvent] = useState<RandomEvent | null>(null);
+  const [currentConflict, setCurrentConflict] = useState<ConflictEvent | null>(null);
+  const [lastRandomTrigger, setLastRandomTrigger] = useState(0);
 
   // Победа при day >= 365
   if (gameState.day >= 365 && !gameState.victoryAnnounced && !showVictoryModal) {
     setShowVictoryModal(true);
   }
+
+  // Случайный триггер событий и конфликтов
+  useEffect(() => {
+    if (gameState.day !== lastRandomTrigger) {
+      setLastRandomTrigger(gameState.day);
+      const rand = Math.random();
+      
+      // 40% шанс случайного события
+      if (rand < 0.4 && randomEvents.length > 0) {
+        const randomEvent = randomEvents[Math.floor(Math.random() * randomEvents.length)];
+        setCurrentEvent(randomEvent);
+      }
+      // 30% шанс конфликта
+      else if (rand < 0.7 && conflictEvents.length > 0) {
+        const randomConflict = conflictEvents[Math.floor(Math.random() * conflictEvents.length)];
+        setCurrentConflict(randomConflict);
+      }
+    }
+  }, [gameState.day, lastRandomTrigger]);
+
+  const handleEventChoice = (optionId: 'A' | 'B') => {
+    if (!currentEvent) return;
+    
+    const option = optionId === 'A' ? currentEvent.optionA : currentEvent.optionB;
+    const result = option.execute(gameState);
+    
+    setGameState(result.newState);
+    setCurrentEvent(null);
+  };
+
+  const handleConflictChoice = (choiceId: string) => {
+    if (!currentConflict) return;
+    
+    const choice = currentConflict.choices.find(c => c.id === choiceId);
+    if (!choice) return;
+    
+    const result = choice.execute(gameState);
+    setGameState(result.newState);
+    setCurrentConflict(null);
+  };
 
   const handleVictoryClose = () => {
     setGameState({ victoryAnnounced: true });
@@ -67,6 +114,20 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
 
   return (
     <div className="h-screen flex flex-col bg-gradient-to-br from-gray-950 via-gray-900 to-gray-800 transition-all duration-300">
+      {/* Случайное событие */}
+      <RandomEventModalMobile 
+        event={currentEvent}
+        onChoiceA={() => handleEventChoice('A')}
+        onChoiceB={() => handleEventChoice('B')}
+      />
+
+      {/* Конфликт */}
+      <ConflictModalMobile 
+        conflict={currentConflict}
+        onChoice={handleConflictChoice}
+        gameState={gameState}
+      />
+
       {/* Победная модал */}
       {showVictoryModal && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 backdrop-blur-sm">
