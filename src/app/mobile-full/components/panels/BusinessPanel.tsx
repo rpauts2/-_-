@@ -46,10 +46,31 @@ export default function BusinessPanel({ state }: { state: GameState }) {
     }
 
     const competitors: Competitor[] = [
-      { id: 'comp1', name: '🏪 ' + sector.name.split(' ')[0] + ' PRO', capital: cost * 0.8, price: 100, marketShare: 30 },
-      { id: 'comp2', name: '⭐ Супер ' + sector.name.split(' ')[0], capital: cost * 0.6, price: 95, marketShare: 20 },
-      { id: 'comp3', name: '💼 Бизнес ' + sector.name.split(' ')[0], capital: cost * 0.7, price: 110, marketShare: 25 },
-    ];
+      { 
+        id: 'comp1', 
+        name: '🏪 ' + sector.name.split(' ')[0] + ' PRO', 
+        capital: cost * 0.8, 
+        price: 100, 
+        marketShare: 30,
+        type: 'aggressive' // Агрессивный конкурент - растет быстро
+      },
+      { 
+        id: 'comp2', 
+        name: '⭐ Супер ' + sector.name.split(' ')[0], 
+        capital: cost * 0.6, 
+        price: 95, 
+        marketShare: 20,
+        type: 'moderate' // Умеренный - обычный рост
+      },
+      { 
+        id: 'comp3', 
+        name: '💼 Бизнес ' + sector.name.split(' ')[0], 
+        capital: cost * 0.7, 
+        price: 110, 
+        marketShare: 25,
+        type: 'defensive' // Защитный - держит цены высоко
+      },
+    ] as any;
 
     const company = {
       id: sectorId,
@@ -594,21 +615,39 @@ export default function BusinessPanel({ state }: { state: GameState }) {
           </div>
           
           {/* Quick Competitors View */}
-          {state.company.competitors && state.company.competitors.length > 0 && (
+          {state.company.competitors && state.company.competitors.length > 0 ? (
             <div className="bg-red-900/50 p-2 rounded border border-red-700 space-y-1 mt-2">
-              <div className="text-red-300 font-semibold text-xs">⚔️ КОНКУРЕНТЫ НА РЫНКЕ:</div>
-              {state.company.competitors.map((comp: any) => (
-                <div key={comp.id} className="text-xs text-gray-300 flex justify-between items-center">
-                  <span>{comp.name} — ${Math.round(comp.capital)}</span>
-                  <span className="text-yellow-300">{comp.marketShare}% доля</span>
-                </div>
-              ))}
+              <div className="text-red-300 font-semibold text-xs">⚔️ КОНКУРЕНТЫ НА РЫНКЕ ({state.company.competitors.length}):</div>
+              {state.company.competitors.map((comp: any) => {
+                const typeEmoji = comp.type === 'aggressive' ? '🔴' : comp.type === 'defensive' ? '🟢' : '🟡';
+                const typeLabel = comp.type === 'aggressive' ? 'Агрессив' : comp.type === 'defensive' ? 'Защитный' : 'Умеренный';
+                return (
+                  <div key={comp.id} className="text-xs text-gray-300 space-y-0.5 bg-gray-900 p-1 rounded">
+                    <div className="flex justify-between items-center">
+                      <span className="font-semibold">{comp.name}</span>
+                      <span className="text-green-300">💰 ${Math.round(comp.capital)}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-yellow-300">📊 {comp.marketShare}% доля</span>
+                      <span className="text-blue-300">💵 ${comp.price}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-400">{typeEmoji} {typeLabel}</span>
+                      <span className="text-purple-300">📈 ${Math.round(comp.capital * 0.05)}/день</span>
+                    </div>
+                  </div>
+                );
+              })}
               <button
                 onClick={() => setActiveTab('competitors')}
                 className="w-full mt-1 bg-red-600 hover:bg-red-700 text-white py-1 rounded text-xs font-semibold transition"
               >
-                📊 Перейти на полный анализ
+                ⚔️ Полная вкладка конкурентов →
               </button>
+            </div>
+          ) : (
+            <div className="bg-gray-800 p-2 rounded border border-gray-700 text-xs text-gray-400">
+              ℹ️ Конкурентов еще нет на рынке
             </div>
           )}
           

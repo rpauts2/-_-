@@ -112,13 +112,37 @@ export const useGameStore = create<GameStore>()(
         if (newState.company) {
           let dividends = 0;
           
-          // Конкуренты действуют каждый день
+          // КОНКУРЕНТЫ С РАЗНЫМИ СТРАТЕГИЯМИ
           if (newState.company.competitors && newState.company.competitors.length > 0) {
             newState.company.competitors = newState.company.competitors.map((comp: any) => {
-              const compProfit = Math.round(comp.capital * 0.05);
-              const newCapital = comp.capital + compProfit;
-              const newPrice = comp.price + (Math.random() > 0.5 ? 1 : -1);
-              const newShare = Math.max(10, Math.min(40, comp.marketShare + (Math.random() < 0.5 ? 1 : -1)));
+              const compType = comp.type || 'moderate';
+              
+              // РАЗНАЯ ЛОГИКА РОСТА ДЛЯ РАЗНЫХ ТИПОВ
+              let profitMultiplier = 1;
+              let priceChange = 0;
+              let shareChange = 0;
+              
+              if (compType === 'aggressive') {
+                // 🔴 АГРЕССИВНЫЙ: быстро растет, снижает цены, захватывает долю
+                profitMultiplier = 1.1; // +10% доход
+                priceChange = Math.random() > 0.7 ? -2 : (Math.random() > 0.5 ? 1 : -1);
+                shareChange = Math.random() < 0.7 ? 2 : -1;
+              } else if (compType === 'moderate') {
+                // 🟡 УМЕРЕННЫЙ: стабильный рост
+                profitMultiplier = 1.0; // 0% бонус
+                priceChange = Math.random() > 0.5 ? 1 : -1;
+                shareChange = Math.random() < 0.5 ? 1 : -1;
+              } else if (compType === 'defensive') {
+                // 🟢 ЗАЩИТНЫЙ: держит цены высоко, теряет долю
+                profitMultiplier = 0.95; // -5% штраф за высокие цены
+                priceChange = Math.random() < 0.3 ? 2 : 1; // высокие цены
+                shareChange = Math.random() > 0.7 ? -2 : -1;
+              }
+              
+              const compProfit = Math.round(comp.capital * 0.05 * profitMultiplier);
+              const newCapital = Math.max(comp.capital + compProfit, 10000);
+              const newPrice = Math.max(50, Math.min(200, comp.price + priceChange));
+              const newShare = Math.max(10, Math.min(45, comp.marketShare + shareChange));
               
               // ДИВИДЕНДЫ за владение акциями
               if ((comp.playerOwnershipPercent || 0) > 0) {
@@ -126,7 +150,13 @@ export const useGameStore = create<GameStore>()(
                 dividends += playerDividend;
               }
               
-              return { ...comp, capital: newCapital, price: Math.max(50, newPrice), marketShare: newShare };
+              return { 
+                ...comp, 
+                capital: newCapital, 
+                price: newPrice, 
+                marketShare: newShare,
+                type: compType
+              };
             });
             
             if (dividends > 0) {
