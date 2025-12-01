@@ -129,90 +129,74 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
     addLog(`🔧 Работал над проектом! Исправил ${bugsFixed} ошибок. Осталось: ${newBugs}`);
   };
 
+  const bugQuizzes = [
+    { bug: 'null pointer exception', correct: 0, options: ['Проверить на null перед использованием', 'Увеличить буфер памяти', 'Перезагрузить сервер', 'Изменить переменную'] },
+    { bug: 'infinite loop', correct: 1, options: ['Добавить delay', 'Добавить условие выхода', 'Увеличить мощность ПК', 'Удалить цикл'] },
+    { bug: 'memory leak', correct: 2, options: ['Добавить комментарий', 'Переместить на другой сервер', 'Освободить неиспользуемую память', 'Увеличить ОЗУ'] },
+    { bug: 'race condition', correct: 0, options: ['Добавить mutex/lock', 'Увеличить timeout', 'Переписать на другом языке', 'Удалить многопоток'] },
+    { bug: 'out of bounds', correct: 2, options: ['Переименовать переменную', 'Увеличить массив', 'Проверить индекс перед доступом', 'Использовать другой язык'] },
+  ];
+
   const startMiniGame = () => {
     if (state.itProject.bugs === 0) {
       addLog('❌ Нет ошибок для исправления!');
       return;
     }
 
+    const quiz = bugQuizzes[Math.floor(Math.random() * bugQuizzes.length)];
     setGameState({
       itProject: {
         ...state.itProject,
         inMiniGame: true,
         miniGameBugs: state.itProject.bugs,
         miniGameScore: 0,
-        miniGameCombo: 0,
-        miniGameComboTarget: 2 + Math.floor(Math.random() * 2), // 2-3 ловли
+        miniGameCombo: Math.floor(Math.random() * bugQuizzes.length), // текущий квиз индекс
         miniGameMisses: 0,
-        miniGameMaxCombo: 0,
       },
     });
-    addLog('🎮 МИНИ-ИГРА: Лови ошибки подряд без пропусков! 🎯');
+    addLog(`🎮 CODE QUIZ: Найди правильное решение для ошибки "${quiz.bug}"!`);
   };
 
-  const playMiniGame = () => {
-    if (!state.itProject.inMiniGame) {
-      startMiniGame();
-      return;
-    }
+  const playMiniGame = (selectedOption: number) => {
+    if (!state.itProject.inMiniGame) return;
 
-    const successChance = Math.random();
-    const isSuccess = successChance > 0.25; // 75% шанс
+    const quiz = bugQuizzes[Math.floor(Math.random() * bugQuizzes.length)];
+    const isCorrect = selectedOption === quiz.correct;
 
-    if (isSuccess) {
-      const newCombo = state.itProject.miniGameCombo + 1;
-      const newMaxCombo = Math.max(state.itProject.miniGameMaxCombo, newCombo);
+    if (isCorrect) {
+      const newBugs = Math.max(0, state.itProject.miniGameBugs - 1);
+      const points = 50 + Math.random() * 50;
 
-      if (newCombo >= state.itProject.miniGameComboTarget) {
-        // ЗАВЕРШИЛ КОМБО - ошибка исправлена!
-        const newBugs = Math.max(0, state.itProject.miniGameBugs - 1);
-        const newScore = state.itProject.miniGameScore + (10 + newCombo * 5); // Бонус за длинную комбо
-        const newTarget = 2 + Math.floor(Math.random() * 2);
+      setGameState({
+        itProject: {
+          ...state.itProject,
+          miniGameBugs: newBugs,
+          miniGameScore: state.itProject.miniGameScore + points,
+          miniGameCombo: Math.floor(Math.random() * bugQuizzes.length),
+        },
+      });
 
-        setGameState({
-          itProject: {
-            ...state.itProject,
-            miniGameBugs: newBugs,
-            miniGameScore: newScore,
-            miniGameCombo: 0,
-            miniGameComboTarget: newTarget,
-            miniGameMaxCombo: newMaxCombo,
-          },
-        });
-        addLog(`🎉 КОМБО ЗАВЕРШЕНА! Ошибка исправлена! Очки: +${10 + newCombo * 5} | Осталось ошибок: ${newBugs}`);
+      addLog(`✅ ПРАВИЛЬНО! +${Math.round(points)} очков! Осталось ошибок: ${newBugs}`);
 
-        if (newBugs === 0) {
-          addLog('🏆 ВСЕ ОШИБКИ ИСПРАВЛЕНЫ! ИДЕАЛЬНЫЙ ЗАПУСК!');
-        }
-      } else {
-        // Продолжаем комбо
-        setGameState({
-          itProject: {
-            ...state.itProject,
-            miniGameCombo: newCombo,
-            miniGameMaxCombo: newMaxCombo,
-          },
-        });
-        addLog(`✅ ПОЙМАЛ! КОМБО: ${newCombo}/${state.itProject.miniGameComboTarget} (нужно ещё ${state.itProject.miniGameComboTarget - newCombo})`);
+      if (newBugs === 0) {
+        addLog('🏆 ВСЕ ОШИБКИ ИСПРАВЛЕНЫ! ИДЕАЛЬНЫЙ ЗАПУСК!');
       }
     } else {
-      // ОШИБКА - комбо обнулилась!
       const newMisses = state.itProject.miniGameMisses + 1;
 
       setGameState({
         itProject: {
           ...state.itProject,
-          miniGameCombo: 0,
           miniGameMisses: newMisses,
         },
       });
-      addLog(`❌ ПОПАЛ! КОМБО ОБНУЛИЛАСЬ! 💥 Пропусков: ${newMisses}`);
+      addLog(`❌ НЕПРАВИЛЬНО! Правильный ответ: ${quiz.options[quiz.correct]} | Ошибок осталось: ${state.itProject.miniGameBugs}`);
     }
   };
 
   const finishMiniGame = () => {
-    const errorsFixed = state.itProject.miniGameScore > 0 ? 1 : 0;
-    const newBugs = Math.max(0, state.itProject.bugs - errorsFixed);
+    const bugsFixed = Math.max(0, state.itProject.bugs - state.itProject.miniGameBugs);
+    const newBugs = state.itProject.miniGameBugs;
 
     setGameState({
       itProject: {
@@ -220,18 +204,16 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
         inMiniGame: false,
         bugs: newBugs,
         miniGameBugs: 0,
-        miniGameCombo: 0,
+        miniGameScore: 0,
         miniGameMisses: 0,
         investmentOfferDismissed: false,
       },
     });
 
-    const stats = `🏁 ИТОГИ МИНИ-ИГРЫ:
-• Очки: ${state.itProject.miniGameScore}
-• Макс комбо: ${state.itProject.miniGameMaxCombo}
-• Пропусков: ${state.itProject.miniGameMisses}
-• Ошибок исправлено: ${errorsFixed}
-• Осталось ошибок: ${newBugs}`;
+    const stats = `🏁 ИТОГИ CODE QUIZ:
+• Ошибок исправлено: ${bugsFixed}
+• Ошибок осталось: ${newBugs}
+• Очки: ${Math.round(state.itProject.miniGameScore)}`;
 
     addLog(stats);
   };
@@ -335,92 +317,69 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
     ((10 - Math.min(state.itProject.bugs, 10)) / 10) * 50
   );
 
-  // МИНИ-ИГРА
+  // МИНИ-ИГРА CODE QUIZ
   if (state.itProject.inMiniGame) {
-    const comboPercentage = (state.itProject.miniGameCombo / state.itProject.miniGameComboTarget) * 100;
-    const comboColor =
-      state.itProject.miniGameCombo === 0
-        ? 'from-gray-600 to-gray-500'
-        : state.itProject.miniGameCombo === 1
-          ? 'from-yellow-600 to-yellow-500'
-          : state.itProject.miniGameCombo === 2
-            ? 'from-orange-600 to-orange-500'
-            : 'from-red-600 to-red-500';
+    const currentQuiz = bugQuizzes[state.itProject.miniGameCombo];
+    const accuracy = state.itProject.miniGameMisses === 0 ? '100%' : Math.round((1 - state.itProject.miniGameMisses / (state.itProject.miniGameMisses + (state.itProject.bugs - state.itProject.miniGameBugs))) * 100) + '%';
 
     return (
       <div className="overflow-y-auto h-full p-4 space-y-4">
-        <div className="bg-gradient-to-r from-purple-900 to-purple-800 p-6 rounded-lg border-2 border-purple-600">
-          <div className="text-3xl font-bold text-purple-300 mb-2 text-center">🎮 МИНИ-ИГРА</div>
-          <div className="text-xs text-gray-400 text-center">ЛОВИ ОШИБКИ ПОДРЯД БЕЗ ПРОПУСКОВ!</div>
+        <div className="bg-gradient-to-r from-cyan-900 to-blue-900 p-6 rounded-lg border-2 border-cyan-600">
+          <div className="text-3xl font-bold text-cyan-300 mb-2 text-center">💻 CODE QUIZ</div>
+          <div className="text-xs text-gray-400 text-center">ВЫБЕРИ ПРАВИЛЬНОЕ РЕШЕНИЕ!</div>
         </div>
 
-        {/* КОМБО ПРОГРЕСС БАР */}
-        <div className="bg-gray-900 p-4 rounded-lg border border-gray-700">
-          <div className="text-center mb-3">
-            <div className="text-4xl font-bold text-yellow-400">
-              {state.itProject.miniGameCombo} / {state.itProject.miniGameComboTarget}
-            </div>
-            <div className="text-xs text-gray-400">
-              {state.itProject.miniGameCombo === 0
-                ? '🟢 Начните комбо!'
-                : state.itProject.miniGameCombo === state.itProject.miniGameComboTarget
-                  ? '🎉 ЗАВЕРШИТЕ!'
-                  : `⚠️ Нужно ещё ${state.itProject.miniGameComboTarget - state.itProject.miniGameCombo}`}
-            </div>
+        {/* СТАТИСТИКА */}
+        <div className="grid grid-cols-3 gap-2 text-center text-xs">
+          <div className="bg-red-900/30 p-2 rounded border border-red-700">
+            <div className="text-gray-400">Ошибок</div>
+            <div className="font-bold text-red-400">{state.itProject.miniGameBugs}</div>
           </div>
-
-          <div className="h-4 bg-gray-800 rounded-full overflow-hidden border border-gray-700 mb-3">
-            <div
-              className={`bg-gradient-to-r ${comboColor} h-full transition-all duration-200`}
-              style={{ width: `${Math.min(comboPercentage, 100)}%` }}
-            />
+          <div className="bg-green-900/30 p-2 rounded border border-green-700">
+            <div className="text-gray-400">Правильно</div>
+            <div className="font-bold text-green-400">{accuracy}</div>
           </div>
-
-          {/* СТАТЫ */}
-          <div className="grid grid-cols-3 gap-2 text-center text-xs">
-            <div className="bg-gray-800/50 p-2 rounded border border-gray-700">
-              <div className="text-gray-400">Ошибок</div>
-              <div className="font-bold text-red-400">{state.itProject.miniGameBugs}</div>
-            </div>
-            <div className="bg-gray-800/50 p-2 rounded border border-gray-700">
-              <div className="text-gray-400">Очки</div>
-              <div className="font-bold text-green-400">{state.itProject.miniGameScore}</div>
-            </div>
-            <div className="bg-gray-800/50 p-2 rounded border border-gray-700">
-              <div className="text-gray-400">Пропусков</div>
-              <div className="font-bold text-yellow-400">{state.itProject.miniGameMisses}</div>
-            </div>
+          <div className="bg-yellow-900/30 p-2 rounded border border-yellow-700">
+            <div className="text-gray-400">Очки</div>
+            <div className="font-bold text-yellow-400">{Math.round(state.itProject.miniGameScore)}</div>
           </div>
         </div>
 
-        {/* БОЛЬШАЯ КНОПКА ИГРЫ */}
-        <button
-          onClick={playMiniGame}
-          className={`w-full p-6 rounded-lg text-white font-bold text-2xl transition-all transform hover:scale-105 active:scale-95 ${
-            state.itProject.miniGameCombo > 0
-              ? 'bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-500 hover:to-pink-500 border-2 border-red-500 animate-pulse'
-              : 'bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 border-2 border-blue-400'
-          }`}
-        >
-          {state.itProject.miniGameCombo > 0 ? '⚡ ЛОВИ!' : '🎯 ПОЙМАЙ ОШИБКУ!'}
-        </button>
-
-        {/* ПОДСКАЗКА */}
-        <div className="bg-purple-900/30 p-3 rounded-lg border border-purple-700 text-xs text-purple-200">
-          <div className="font-semibold mb-1">💡 МЕХАНИКА:</div>
-          <div className="space-y-1">
-            <div>🟢 Нажимай кнопку {state.itProject.miniGameComboTarget} раз подряд</div>
-            <div>❌ Если пройдёшь мимо - КОМБО СБРАСЫВАЕТСЯ!</div>
-            <div>🏆 Каждая ошибка требует разную комбо (2-3 раза)</div>
-            <div>✨ Бонус за длинную комбо!</div>
+        {/* ТЕКУЩАЯ ОШИБКА */}
+        <div className="bg-gray-900 p-6 rounded-lg border-2 border-cyan-600">
+          <div className="text-center mb-4">
+            <div className="text-2xl font-bold text-cyan-300">🐛 {currentQuiz.bug}</div>
+            <div className="text-xs text-gray-400 mt-2">Какое решение правильное?</div>
           </div>
+        </div>
+
+        {/* ВАРИАНТЫ ОТВЕТОВ */}
+        <div className="space-y-2">
+          {currentQuiz.options.map((option, idx) => (
+            <button
+              key={idx}
+              onClick={() => playMiniGame(idx)}
+              className="w-full p-4 bg-gray-800 hover:bg-gray-700 border-2 border-gray-700 hover:border-cyan-500 rounded-lg text-white text-sm transition-all transform hover:scale-105"
+            >
+              <div className="flex items-start gap-3">
+                <div className="text-2xl">{['A', 'B', 'C', 'D'][idx]}</div>
+                <div className="text-left">{option}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* СОВЕТ */}
+        <div className="bg-cyan-900/30 p-3 rounded-lg border border-cyan-700 text-xs text-cyan-200">
+          <div className="font-semibold mb-1">💡 ПОДСКАЗКА:</div>
+          <div>Выбери решение которое лучше всего исправит ошибку "{currentQuiz.bug}"</div>
         </div>
 
         <button
           onClick={finishMiniGame}
           className="w-full p-3 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm font-bold transition"
         >
-          ⏹️ ВЫХОД
+          ⏹️ ВЫХОД ИЗ CODE QUIZ
         </button>
       </div>
     );
