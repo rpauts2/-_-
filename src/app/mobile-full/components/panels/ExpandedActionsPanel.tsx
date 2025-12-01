@@ -20,9 +20,9 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
     { id: 'business', label: 'Бизнес', emoji: '🏢' },
   ];
 
-  const filteredActions = expandedCategory === null ? actions : actions.filter(a => 
-    a.category === expandedCategory
-  );
+  const filteredActions = expandedCategory === null 
+    ? actions.filter(a => a.category !== 'shop') 
+    : actions.filter(a => a.category === expandedCategory && a.category !== 'shop');
 
   const executeAction = (action: GameAction) => {
     if (state.actionsUsedToday >= 5) {
