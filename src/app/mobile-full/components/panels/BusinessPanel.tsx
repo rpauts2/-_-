@@ -43,10 +43,13 @@ export default function BusinessPanel({ state }: { state: GameState }) {
   };
 
   const investInCompany = () => {
-    if (!state.company) return;
+    if (!state.company) {
+      addLog(`❌ Нет компании для инвестирования!`);
+      return;
+    }
     const amount = 10000;
     if (state.money < amount) {
-      addLog(`❌ Недостаточно денег для инвестирования! Нужно $${amount}`);
+      addLog(`❌ Недостаточно денег! Нужно $${amount}, у тебя $${Math.round(state.money)}`);
       return;
     }
 
@@ -59,7 +62,7 @@ export default function BusinessPanel({ state }: { state: GameState }) {
       company: newCompany,
       money: state.money - amount,
     });
-    addLog(`💰 Инвестировал $${amount} в компанию!`);
+    addLog(`💰 Инвестировал $${amount} в компанию! Капитал: $${Math.round(newCompany.capital)}`);
   };
 
   const closeCompany = () => {
@@ -101,10 +104,13 @@ export default function BusinessPanel({ state }: { state: GameState }) {
               💵 Получить прибыль
             </button>
             <button
-              onClick={investInCompany}
-              className="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded text-sm font-semibold transition"
+              onClick={() => {
+                investInCompany();
+              }}
+              disabled={state.money < 10000}
+              className="w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-700 text-white py-2 rounded text-sm font-semibold transition"
             >
-              💸 Инвестировать $10k
+              💸 Инвестировать {state.money >= 10000 ? '$10k' : `($${Math.round(state.money)} < $10k)`}
             </button>
             <button
               onClick={closeCompany}
