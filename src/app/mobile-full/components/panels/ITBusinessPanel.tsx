@@ -129,12 +129,10 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
     addLog(`🔧 Работал над проектом! Исправил ${bugsFixed} ошибок. Осталось: ${newBugs}`);
   };
 
-  const bugQuizzes = [
-    { bug: 'null pointer exception', correct: 0, options: ['Проверить на null перед использованием', 'Увеличить буфер памяти', 'Перезагрузить сервер', 'Изменить переменную'] },
-    { bug: 'infinite loop', correct: 1, options: ['Добавить delay', 'Добавить условие выхода', 'Увеличить мощность ПК', 'Удалить цикл'] },
-    { bug: 'memory leak', correct: 2, options: ['Добавить комментарий', 'Переместить на другой сервер', 'Освободить неиспользуемую память', 'Увеличить ОЗУ'] },
-    { bug: 'race condition', correct: 0, options: ['Добавить mutex/lock', 'Увеличить timeout', 'Переписать на другом языке', 'Удалить многопоток'] },
-    { bug: 'out of bounds', correct: 2, options: ['Переименовать переменную', 'Увеличить массив', 'Проверить индекс перед доступом', 'Использовать другой язык'] },
+  const testOptions = [
+    { name: '🧪 Тест 1', emoji: '⚙️' },
+    { name: '🧪 Тест 2', emoji: '🔧' },
+    { name: '🧪 Тест 3', emoji: '✨' },
   ];
 
   const startMiniGame = () => {
@@ -143,25 +141,24 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
       return;
     }
 
-    const quiz = bugQuizzes[Math.floor(Math.random() * bugQuizzes.length)];
     setGameState({
       itProject: {
         ...state.itProject,
         inMiniGame: true,
         miniGameBugs: state.itProject.bugs,
         miniGameScore: 0,
-        miniGameCombo: Math.floor(Math.random() * bugQuizzes.length), // текущий квиз индекс
+        miniGameCombo: Math.floor(Math.random() * 3), // правильный тест (0-2)
         miniGameMisses: 0,
       },
     });
-    addLog(`🎮 CODE QUIZ: Найди правильное решение для ошибки "${quiz.bug}"!`);
+    addLog('🎮 ТЕСТИРОВАНИЕ: Нажми на тест чтобы проверить приложение! Один из них работает! 🎲');
   };
 
-  const playMiniGame = (selectedOption: number) => {
+  const playMiniGame = (selectedTest: number) => {
     if (!state.itProject.inMiniGame) return;
 
-    const quiz = bugQuizzes[Math.floor(Math.random() * bugQuizzes.length)];
-    const isCorrect = selectedOption === quiz.correct;
+    const correctTest = state.itProject.miniGameCombo;
+    const isCorrect = selectedTest === correctTest;
 
     if (isCorrect) {
       const newBugs = Math.max(0, state.itProject.miniGameBugs - 1);
@@ -172,14 +169,14 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
           ...state.itProject,
           miniGameBugs: newBugs,
           miniGameScore: state.itProject.miniGameScore + points,
-          miniGameCombo: Math.floor(Math.random() * bugQuizzes.length),
+          miniGameCombo: Math.floor(Math.random() * 3),
         },
       });
 
-      addLog(`✅ ПРАВИЛЬНО! +${Math.round(points)} очков! Осталось ошибок: ${newBugs}`);
+      addLog(`✅ УСПЕХ! Тест прошёл! +${Math.round(points)} очков! Осталось ошибок: ${newBugs}`);
 
       if (newBugs === 0) {
-        addLog('🏆 ВСЕ ОШИБКИ ИСПРАВЛЕНЫ! ИДЕАЛЬНЫЙ ЗАПУСК!');
+        addLog('🏆 ВСЕ ОШИБКИ НАЙДЕНЫ! ГОТОВО К ЗАПУСКУ! 🚀');
       }
     } else {
       const newMisses = state.itProject.miniGameMisses + 1;
@@ -190,7 +187,7 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
           miniGameMisses: newMisses,
         },
       });
-      addLog(`❌ НЕПРАВИЛЬНО! Правильный ответ: ${quiz.options[quiz.correct]} | Ошибок осталось: ${state.itProject.miniGameBugs}`);
+      addLog(`❌ ОШИБКА! Тест не прошёл, ошибка осталась! | Пропусков: ${newMisses}`);
     }
   };
 
@@ -210,10 +207,10 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
       },
     });
 
-    const stats = `🏁 ИТОГИ CODE QUIZ:
-• Ошибок исправлено: ${bugsFixed}
+    const stats = `🏁 ИТОГИ ТЕСТИРОВАНИЯ:
+• Ошибок найдено: ${bugsFixed}
 • Ошибок осталось: ${newBugs}
-• Очки: ${Math.round(state.itProject.miniGameScore)}`;
+• Успешные тесты: ${Math.round(state.itProject.miniGameScore / 75)}`;
 
     addLog(stats);
   };
@@ -317,16 +314,15 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
     ((10 - Math.min(state.itProject.bugs, 10)) / 10) * 50
   );
 
-  // МИНИ-ИГРА CODE QUIZ
+  // МИНИ-ИГРА ТЕСТИРОВАНИЕ
   if (state.itProject.inMiniGame) {
-    const currentQuiz = bugQuizzes[state.itProject.miniGameCombo];
-    const accuracy = state.itProject.miniGameMisses === 0 ? '100%' : Math.round((1 - state.itProject.miniGameMisses / (state.itProject.miniGameMisses + (state.itProject.bugs - state.itProject.miniGameBugs))) * 100) + '%';
+    const successRate = state.itProject.miniGameMisses === 0 ? '100%' : Math.round((1 - state.itProject.miniGameMisses / (state.itProject.miniGameMisses + Math.max(1, state.itProject.bugs - state.itProject.miniGameBugs))) * 100) + '%';
 
     return (
       <div className="overflow-y-auto h-full p-4 space-y-4">
-        <div className="bg-gradient-to-r from-cyan-900 to-blue-900 p-6 rounded-lg border-2 border-cyan-600">
-          <div className="text-3xl font-bold text-cyan-300 mb-2 text-center">💻 CODE QUIZ</div>
-          <div className="text-xs text-gray-400 text-center">ВЫБЕРИ ПРАВИЛЬНОЕ РЕШЕНИЕ!</div>
+        <div className="bg-gradient-to-r from-green-900 to-emerald-900 p-6 rounded-lg border-2 border-green-600">
+          <div className="text-3xl font-bold text-green-300 mb-2 text-center">🧪 ТЕСТИРОВАНИЕ</div>
+          <div className="text-xs text-gray-400 text-center">НАЖМИ НА РАБОТАЮЩИЙ ТЕСТ!</div>
         </div>
 
         {/* СТАТИСТИКА */}
@@ -335,9 +331,9 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
             <div className="text-gray-400">Ошибок</div>
             <div className="font-bold text-red-400">{state.itProject.miniGameBugs}</div>
           </div>
-          <div className="bg-green-900/30 p-2 rounded border border-green-700">
-            <div className="text-gray-400">Правильно</div>
-            <div className="font-bold text-green-400">{accuracy}</div>
+          <div className="bg-blue-900/30 p-2 rounded border border-blue-700">
+            <div className="text-gray-400">Успех</div>
+            <div className="font-bold text-blue-400">{successRate}</div>
           </div>
           <div className="bg-yellow-900/30 p-2 rounded border border-yellow-700">
             <div className="text-gray-400">Очки</div>
@@ -345,41 +341,37 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
           </div>
         </div>
 
-        {/* ТЕКУЩАЯ ОШИБКА */}
-        <div className="bg-gray-900 p-6 rounded-lg border-2 border-cyan-600">
-          <div className="text-center mb-4">
-            <div className="text-2xl font-bold text-cyan-300">🐛 {currentQuiz.bug}</div>
-            <div className="text-xs text-gray-400 mt-2">Какое решение правильное?</div>
-          </div>
+        {/* ЗАДАЧА */}
+        <div className="bg-gray-900 p-6 rounded-lg border-2 border-green-600 text-center">
+          <div className="text-xl font-bold text-green-300 mb-2">🎲 УГАДАЙ ТЕСТ</div>
+          <div className="text-sm text-gray-400">Только один из тестов пройдёт успешно!</div>
         </div>
 
-        {/* ВАРИАНТЫ ОТВЕТОВ */}
-        <div className="space-y-2">
-          {currentQuiz.options.map((option, idx) => (
+        {/* КНОПКИ ТЕСТОВ */}
+        <div className="space-y-3">
+          {testOptions.map((test, idx) => (
             <button
               key={idx}
               onClick={() => playMiniGame(idx)}
-              className="w-full p-4 bg-gray-800 hover:bg-gray-700 border-2 border-gray-700 hover:border-cyan-500 rounded-lg text-white text-sm transition-all transform hover:scale-105"
+              className="w-full p-6 bg-gradient-to-r from-gray-800 to-gray-700 hover:from-green-700 hover:to-emerald-700 border-2 border-gray-700 hover:border-green-500 rounded-lg text-white text-2xl transition-all transform hover:scale-105 active:scale-95 font-bold"
             >
-              <div className="flex items-start gap-3">
-                <div className="text-2xl">{['A', 'B', 'C', 'D'][idx]}</div>
-                <div className="text-left">{option}</div>
-              </div>
+              <div className="text-5xl mb-2">{test.emoji}</div>
+              <div>{test.name}</div>
             </button>
           ))}
         </div>
 
-        {/* СОВЕТ */}
-        <div className="bg-cyan-900/30 p-3 rounded-lg border border-cyan-700 text-xs text-cyan-200">
-          <div className="font-semibold mb-1">💡 ПОДСКАЗКА:</div>
-          <div>Выбери решение которое лучше всего исправит ошибку "{currentQuiz.bug}"</div>
+        {/* ПОДСКАЗКА */}
+        <div className="bg-green-900/30 p-3 rounded-lg border border-green-700 text-xs text-green-200">
+          <div className="font-semibold mb-1">💡 СОВЕТ:</div>
+          <div>Попробуй угадать! Если ошибёшься - попробуй снова 🎲</div>
         </div>
 
         <button
           onClick={finishMiniGame}
           className="w-full p-3 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm font-bold transition"
         >
-          ⏹️ ВЫХОД ИЗ CODE QUIZ
+          ⏹️ ВЫХОД ИЗ ТЕСТИРОВАНИЯ
         </button>
       </div>
     );
