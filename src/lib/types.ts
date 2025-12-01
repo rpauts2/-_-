@@ -217,6 +217,9 @@ export interface Company {
     ipoMarketPrice?: number;
     franchises?: number;
     franchiseIncome?: number;
+    reputation?: number;
+    hostileOfferActive?: boolean;
+    hostileOfferAmount?: number;
 }
 
 export interface BusinessSector {

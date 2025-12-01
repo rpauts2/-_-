@@ -23,7 +23,7 @@ const sectors = Object.values(businessSectors).map(s => ({
 export default function BusinessPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
   const [investAmount, setInvestAmount] = useState('10000');
-  const [activeTab, setActiveTab] = useState<'overview' | 'competitors' | 'prices' | 'employees' | 'loans' | 'analytics' | 'marketing' | 'branches' | 'research' | 'ipo' | 'insurance' | 'franchise'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'competitors' | 'prices' | 'employees' | 'loans' | 'analytics' | 'marketing' | 'branches' | 'research' | 'ipo' | 'insurance' | 'franchise' | 'reputation'>('overview');
   const [priceValue, setPriceValue] = useState(state.company?.price || 100);
   const [hireCount, setHireCount] = useState('1');
   const [loanAmount, setLoanAmount] = useState('10000');
@@ -33,6 +33,7 @@ export default function BusinessPanel({ state }: { state: GameState }) {
   const [rdSpend, setRdSpend] = useState('50000');
   const [insuranceMonthly, setInsuranceMonthly] = useState('20000');
   const [franchiseCount, setFranchiseCount] = useState('1');
+  const [charityAmount, setCharityAmount] = useState('50000');
 
   const createCompany = (sectorId: string) => {
     const sector = sectors.find(s => s.id === sectorId);
@@ -417,6 +418,58 @@ export default function BusinessPanel({ state }: { state: GameState }) {
     addLog(`🤝 Открыл ${count} франшиз! Пассивный доход: +$${Math.round(count * (state.company.capital || 0) * 0.02)}/день`);
   };
 
+  const donateToCharity = () => {
+    if (!state.company) return;
+    const amount = parseInt(charityAmount, 10);
+    if (isNaN(amount) || amount <= 0 || amount < 10000) return;
+    if (state.money < amount) {
+      addLog(`❌ Недостаточно денег!`);
+      return;
+    }
+
+    const repGain = Math.floor(amount / 10000);
+    const newCompany = {
+      ...state.company,
+      reputation: (state.company.reputation || 0) + repGain
+    };
+
+    setGameState({
+      company: newCompany,
+      money: state.money - amount
+    });
+
+    addLog(`🎁 Пожертвовал $${amount}! Репутация +${repGain}. Теперь защищён от враждебных захватов!`);
+  };
+
+  const rejectHostileTakeover = () => {
+    if (!state.company) return;
+    const rep = state.company.reputation || 0;
+    
+    if (rep < 50) {
+      addLog(`❌ Репутация слишком низкая! Конкурент захватил твою компанию!`);
+      // Конкурент захватил компанию
+      setGameState({
+        company: undefined,
+        money: state.money
+      });
+      addLog(`💥 БАНКРОТСТВО! Конкурент выкупил твою компанию за $${state.company.hostileOfferAmount || 0}`);
+      return;
+    }
+
+    const newCompany = {
+      ...state.company,
+      hostileOfferActive: false,
+      hostileOfferAmount: undefined,
+      reputation: rep - 5
+    };
+
+    setGameState({
+      company: newCompany
+    });
+
+    addLog(`🛡️ Отклонил враждебное предложение! Репутация -5 (держал фронт).`);
+  };
+
   return (
     <div className="overflow-y-auto h-full p-4 space-y-3">
       {/* Tabs */}
@@ -493,6 +546,12 @@ export default function BusinessPanel({ state }: { state: GameState }) {
             className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'franchise' ? 'bg-amber-600 text-white' : 'bg-gray-700 text-gray-300'}`}
           >
             🤝 Франшиза
+          </button>
+          <button
+            onClick={() => setActiveTab('reputation')}
+            className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'reputation' ? 'bg-orange-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+          >
+            🎁 Репутация
           </button>
         </div>
       )}
@@ -908,6 +967,63 @@ export default function BusinessPanel({ state }: { state: GameState }) {
                 • Если рынок упадёт на -25%, ты теряешь -20%
                 • Страховка держится месяц (30 дней)
                 • Хорошо для стабильности
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Reputation Tab */}
+      {state.company && activeTab === 'reputation' && (
+        <div className="space-y-2">
+          <div className="bg-orange-900/30 p-3 rounded border border-orange-700 text-xs">
+            <div className="font-semibold mb-3">🎁 Репутация и благотворительность:</div>
+            <div className="bg-gray-800 p-2 rounded mb-3 space-y-1">
+              <div className="text-yellow-300">⭐ Репутация: {state.company.reputation || 0}</div>
+              <div className="text-green-300">🛡️ Защита от захватов: {(state.company.reputation || 0) >= 50 ? '✅ ВЫСОКАЯ' : '⚠️ НИЗКАЯ'}</div>
+            </div>
+            
+            {state.company.hostileOfferActive && (
+              <div className="bg-red-900/50 p-2 rounded mb-3 border border-red-700 space-y-2">
+                <div className="text-red-300 font-semibold">⚠️ ВРАЖДЕБНОЕ ПРЕДЛОЖЕНИЕ!</div>
+                <div className="text-yellow-300">Конкурент пытается купить твою компанию за $${state.company.hostileOfferAmount}</div>
+                <div className="text-gray-300">Репутация ≥50 = защита, иначе банкротство!</div>
+                <button
+                  onClick={rejectHostileTakeover}
+                  className={`w-full py-2 rounded text-xs font-semibold transition ${(state.company.reputation || 0) >= 50 ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'} text-white`}
+                >
+                  {(state.company.reputation || 0) >= 50 ? '🛡️ Отклонить!' : '💥 Потеряю компанию!'}
+                </button>
+              </div>
+            )}
+            
+            <div className="space-y-2">
+              <div className="text-gray-300">Пожертвуй на благотворительность</div>
+              <input
+                type="number"
+                value={charityAmount}
+                onChange={(e) => setCharityAmount(e.target.value)}
+                min="10000"
+                step="10000"
+                className="w-full px-2 py-1 bg-gray-700 border border-gray-600 rounded text-white text-xs"
+                placeholder="Сумма"
+              />
+              <button
+                onClick={donateToCharity}
+                disabled={state.money < parseInt(charityAmount, 10)}
+                className="w-full bg-orange-600 hover:bg-orange-700 disabled:bg-gray-700 text-white py-2 rounded text-xs font-semibold transition"
+              >
+                🎁 Пожертвовать (${parseInt(charityAmount, 10)})
+              </button>
+            </div>
+
+            <div className="mt-3 p-2 bg-blue-900/30 rounded border border-blue-700 text-xs">
+              <div className="font-semibold mb-1">💡 Эффект репутации:</div>
+              <div className="text-gray-300">
+                • Каждые $10k пожертвования = +1 репутация
+                • Репутация ≥50 = защита от враждебных захватов
+                • Без защиты = конкурент выкупит компанию!
+                • Используй с умом!
               </div>
             </div>
           </div>

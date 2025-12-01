@@ -198,6 +198,14 @@ export const useGameStore = create<GameStore>()(
             }
           }
           
+          // ВРАЖДЕБНОЕ ПОГЛОЩЕНИЕ (раз в 10-15 дней, если репутация < 30)
+          if (!newState.company.hostileOfferActive && Math.random() < 0.15 && (newState.company.reputation || 0) < 30) {
+            const offerAmount = Math.round(newState.company.capital * 0.4);
+            newState.company.hostileOfferActive = true;
+            newState.company.hostileOfferAmount = offerAmount;
+            logs.push(`День ${newState.day}: ⚠️ ВРАЖДЕБНОЕ ПРЕДЛОЖЕНИЕ! Конкурент хочет купить компанию за $${offerAmount}`);
+          }
+
           // РЫНОЧНЫЕ СОБЫТИЯ (раз в 2-5 дней)
           if (newState.day - (newState.lastMarketEventDay || 0) >= (Math.random() > 0.5 ? 2 : 4) && Math.random() < 0.6) {
             const event = marketEvents[Math.floor(Math.random() * marketEvents.length)];
