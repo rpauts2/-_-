@@ -72,14 +72,20 @@ export const useGameStore = create<GameStore>()(
     (set: any, get: any) => ({
       gameState: getInitialState(),
       log: ['День 1: Начало игры!'],
-      setGameState: (newState: any) => set((s: any) => ({ 
-        gameState: { 
-          ...s.gameState, 
-          ...newState,
-          // Сохраняем компанию и конкурентов если они уже есть
-          company: newState.company ? { ...s.gameState.company, ...newState.company } : s.gameState.company
-        } 
-      })),
+      setGameState: (newState: any) => set((s: any) => {
+        // Если company явно передана, используй её (даже если null)
+        let company = s.gameState.company;
+        if (newState.hasOwnProperty('company')) {
+          company = newState.company ? { ...s.gameState.company, ...newState.company } : null;
+        }
+        return {
+          gameState: { 
+            ...s.gameState, 
+            ...newState,
+            company
+          } 
+        };
+      }),
       addLog: (msg: any) => set((s: any) => {
         const logEntry = `${msg}`;
         return { log: [...s.log, logEntry] };
