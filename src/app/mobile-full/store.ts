@@ -163,6 +163,14 @@ export const useGameStore = create<GameStore>()(
             logs.push(`День ${newState.day}: 💸 Выплатил зарплату сотрудникам: -$${employeeSalary}`);
           }
           
+          // Процент по кредиту (10% в месяц = 0.33% в день)
+          if ((newState.company.bankLoanDebt || 0) > 0) {
+            const dailyInterest = Math.round((newState.company.bankLoanDebt || 0) * 0.0033);
+            newState.company.bankLoanDebt = (newState.company.bankLoanDebt || 0) + dailyInterest;
+            newState.money = Math.max(0, newState.money - dailyInterest);
+            logs.push(`День ${newState.day}: 🏦 Банк начислил проценты: -$${dailyInterest}`);
+          }
+          
           newState.accumulatedProfit = newState.accumulatedProfit + profit;
           logs.push(`День ${newState.day}: 💰 Бизнес принес $${profit} (доля: ${playerMarketShare}%, сотрудников: ${newState.company.employees || 1})`);
         } else {

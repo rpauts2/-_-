@@ -23,9 +23,10 @@ const sectors = Object.values(businessSectors).map(s => ({
 export default function BusinessPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
   const [investAmount, setInvestAmount] = useState('10000');
-  const [activeTab, setActiveTab] = useState<'overview' | 'competitors' | 'prices' | 'employees'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'competitors' | 'prices' | 'employees' | 'loans'>('overview');
   const [priceValue, setPriceValue] = useState(state.company?.price || 100);
   const [hireCount, setHireCount] = useState('1');
+  const [loanAmount, setLoanAmount] = useState('10000');
 
   const createCompany = (sectorId: string) => {
     const sector = sectors.find(s => s.id === sectorId);
@@ -197,6 +198,54 @@ export default function BusinessPanel({ state }: { state: GameState }) {
     addLog(`👥 Нанял ${count} сотрудников за $${totalCost}! Зарплата: $${100 * count}/день`);
   };
 
+  const takeBankLoan = () => {
+    if (!state.company) return;
+    const amount = parseInt(loanAmount, 10);
+    if (isNaN(amount) || amount <= 0) return;
+    
+    const maxLoan = state.company.capital * 2; // макс кредит = 2x капитал
+    if (amount > maxLoan) {
+      addLog(`❌ Максимум кредита: $${Math.round(maxLoan)}`);
+      return;
+    }
+
+    const newCompany = {
+      ...state.company,
+      bankLoan: (state.company.bankLoan || 0) + amount,
+      bankLoanDebt: (state.company.bankLoanDebt || 0) + amount
+    };
+
+    setGameState({
+      company: newCompany,
+      money: state.money + amount
+    });
+
+    addLog(`🏦 Взял кредит: $${amount}! Процент: 10% в месяц (0.33% в день)`);
+  };
+
+  const repayBankLoan = () => {
+    if (!state.company || !state.company.bankLoanDebt || state.company.bankLoanDebt <= 0) return;
+    
+    const debt = state.company.bankLoanDebt;
+    if (state.money < debt) {
+      addLog(`❌ Недостаточно денег для погашения! Нужно $${Math.round(debt)}`);
+      return;
+    }
+
+    const newCompany = {
+      ...state.company,
+      bankLoan: 0,
+      bankLoanDebt: 0
+    };
+
+    setGameState({
+      company: newCompany,
+      money: state.money - debt
+    });
+
+    addLog(`✅ Погасил кредит: $${Math.round(debt)}! Свободен от долга!`);
+  };
+
   return (
     <div className="overflow-y-auto h-full p-4 space-y-3">
       {/* Tabs */}
@@ -225,6 +274,12 @@ export default function BusinessPanel({ state }: { state: GameState }) {
             className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'employees' ? 'bg-purple-600 text-white' : 'bg-gray-700 text-gray-300'}`}
           >
             👥 Сотрудники
+          </button>
+          <button
+            onClick={() => setActiveTab('loans')}
+            className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'loans' ? 'bg-orange-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+          >
+            🏦 Финансы
           </button>
         </div>
       )}
@@ -327,6 +382,68 @@ export default function BusinessPanel({ state }: { state: GameState }) {
                     </div>
                   ))}
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Loans Tab */}
+      {state.company && activeTab === 'loans' && (
+        <div className="space-y-2">
+          <div className="bg-orange-900/30 p-3 rounded border border-orange-700 text-xs">
+            <div className="font-semibold mb-3">🏦 Банковские кредиты:</div>
+            
+            <div className="bg-gray-800 p-2 rounded mb-3 space-y-1">
+              {(state.company.bankLoanDebt || 0) > 0 ? (
+                <>
+                  <div className="text-red-300">💳 Долг банку: ${Math.round(state.company.bankLoanDebt)}</div>
+                  <div className="text-yellow-300">📈 Дневной процент (0.33%): ${Math.round((state.company.bankLoanDebt || 0) * 0.0033)}</div>
+                  <div className="text-blue-300">📅 Месячный процент (10%): ${Math.round((state.company.bankLoanDebt || 0) * 0.1)}</div>
+                </>
+              ) : (
+                <div className="text-green-300">✅ Нет долгов! Можешь взять кредит для расширения.</div>
+              )}
+            </div>
+
+            {(state.company.bankLoanDebt || 0) === 0 ? (
+              <div className="space-y-2">
+                <div className="text-gray-300">
+                  Кредит для расширения (макс: ${Math.round((state.company.capital || 0) * 2)})
+                </div>
+                <input
+                  type="number"
+                  value={loanAmount}
+                  onChange={(e) => setLoanAmount(e.target.value)}
+                  min="1000"
+                  max={Math.round((state.company.capital || 0) * 2)}
+                  className="w-full px-2 py-1 bg-gray-700 border border-gray-600 rounded text-white text-xs"
+                  placeholder="Сумма кредита"
+                />
+                <button
+                  onClick={takeBankLoan}
+                  disabled={state.money < 100}
+                  className="w-full bg-orange-600 hover:bg-orange-700 disabled:bg-gray-700 text-white py-2 rounded text-xs font-semibold transition"
+                >
+                  🏦 Взять кредит ${parseInt(loanAmount, 10)}
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={repayBankLoan}
+                disabled={state.money < (state.company.bankLoanDebt || 0)}
+                className="w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-700 text-white py-2 rounded text-xs font-semibold transition"
+              >
+                ✅ Погасить долг (${Math.round(state.company.bankLoanDebt)})
+              </button>
+            )}
+
+            <div className="mt-3 p-2 bg-blue-900/30 rounded border border-blue-700 text-xs">
+              <div className="font-semibold mb-1">📋 Условия:</div>
+              <div className="text-gray-300">
+                • Процент: 10% в месяц (0.33% в день)
+                • Макс кредит: 2× от капитала компании
+                • Можешь взять только 1 кредит одновременно
               </div>
             </div>
           </div>

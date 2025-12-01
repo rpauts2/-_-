@@ -205,6 +205,8 @@ export interface Company {
     }>;
     employees?: number;
     employeeSalaryPerDay?: number;
+    bankLoan?: number;
+    bankLoanDebt?: number;
 }
 
 export interface BusinessSector {
