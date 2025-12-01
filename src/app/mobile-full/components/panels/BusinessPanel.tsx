@@ -153,6 +153,21 @@ export default function BusinessPanel({ state }: { state: GameState }) {
     addLog(`📈 Купил ${percent}% акций ${competitor.name} за $${Math.round(totalCost)}! Твоя доля: ${(competitor.playerOwnershipPercent || 0) + percent}%`);
   };
 
+  const acquireCompetitor = (compId: string) => {
+    if (!state.company || !state.company.competitors) return;
+    
+    const competitor = state.company.competitors.find((c: any) => c.id === compId);
+    if (!competitor || (competitor.playerOwnershipPercent || 0) < 51) return;
+
+    const remainingCompetitors = state.company.competitors.filter((c: any) => c.id !== compId);
+    setGameState({
+      company: { ...state.company, competitors: remainingCompetitors },
+      money: state.money + competitor.capital
+    });
+
+    addLog(`🏆 ПОГЛОТИЛ компанию ${competitor.name}! Получил $${Math.round(competitor.capital)} активов!`);
+  };
+
   return (
     <div className="overflow-y-auto h-full p-4 space-y-3">
       {/* Tabs */}
@@ -304,26 +319,38 @@ export default function BusinessPanel({ state }: { state: GameState }) {
                   </div>
                   
                   {(comp.playerOwnershipPercent || 0) > 0 && (
-                    <div className="bg-green-900/50 p-1.5 rounded border border-green-700 text-green-300">
+                    <div className={`${(comp.playerOwnershipPercent || 0) >= 51 ? 'bg-yellow-900/50 border-yellow-700 text-yellow-300' : 'bg-green-900/50 border-green-700 text-green-300'} p-1.5 rounded border`}>
                       ✅ Твои акции: {comp.playerOwnershipPercent}% | Дивиденды: ${Math.round((comp.capital * 0.05) * (comp.playerOwnershipPercent / 100))}/день
+                      {(comp.playerOwnershipPercent || 0) >= 51 && ' 🏆 МОЖЕШЬ ЗАХВАТИТЬ!'}
                     </div>
                   )}
                   
                   <div className="flex gap-1">
-                    <button
-                      onClick={() => buyCompetitorStocks(comp.id, 10)}
-                      disabled={state.money < costFor10}
-                      className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 text-white py-1 rounded text-xs font-semibold transition"
-                    >
-                      📈 +10% (${costFor10})
-                    </button>
-                    <button
-                      onClick={() => buyCompetitorStocks(comp.id, 5)}
-                      disabled={state.money < costFor5}
-                      className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 text-white py-1 rounded text-xs font-semibold transition"
-                    >
-                      +5% (${costFor5})
-                    </button>
+                    {(comp.playerOwnershipPercent || 0) >= 51 ? (
+                      <button
+                        onClick={() => acquireCompetitor(comp.id)}
+                        className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white py-1 rounded text-xs font-semibold transition"
+                      >
+                        🏆 ЗАХВАТИТЬ (${Math.round(comp.capital)})
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          onClick={() => buyCompetitorStocks(comp.id, 10)}
+                          disabled={state.money < costFor10}
+                          className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 text-white py-1 rounded text-xs font-semibold transition"
+                        >
+                          📈 +10% (${costFor10})
+                        </button>
+                        <button
+                          onClick={() => buyCompetitorStocks(comp.id, 5)}
+                          disabled={state.money < costFor5}
+                          className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 text-white py-1 rounded text-xs font-semibold transition"
+                        >
+                          +5% (${costFor5})
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
               );
