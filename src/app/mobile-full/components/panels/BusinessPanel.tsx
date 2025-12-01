@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import type { GameState } from '@/lib/types';
 import { useGameStore } from '../../store';
 import { businessSectors } from '@/lib/game-data';
@@ -12,6 +13,7 @@ const sectors = Object.values(businessSectors).map(s => ({
 
 export default function BusinessPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
+  const [investAmount, setInvestAmount] = useState('10000');
 
   const createCompany = (sectorId: string) => {
     const sector = sectors.find(s => s.id === sectorId);
@@ -47,7 +49,11 @@ export default function BusinessPanel({ state }: { state: GameState }) {
       addLog(`❌ Нет компании для инвестирования!`);
       return;
     }
-    const amount = 10000;
+    const amount = parseInt(investAmount, 10);
+    if (isNaN(amount) || amount <= 0) {
+      addLog(`❌ Некорректная сумма!`);
+      return;
+    }
     if (state.money < amount) {
       addLog(`❌ Недостаточно денег! Нужно $${amount}, у тебя $${Math.round(state.money)}`);
       return;
@@ -103,15 +109,27 @@ export default function BusinessPanel({ state }: { state: GameState }) {
             >
               💵 Получить прибыль
             </button>
-            <button
-              onClick={() => {
-                investInCompany();
-              }}
-              disabled={state.money < 10000}
-              className="w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-700 text-white py-2 rounded text-sm font-semibold transition"
-            >
-              💸 Инвестировать {state.money >= 10000 ? '$10k' : `($${Math.round(state.money)} < $10k)`}
-            </button>
+            <div className="space-y-2">
+              <div className="text-xs text-gray-300">
+                💰 У тебя: ${Math.round(state.money)}
+              </div>
+              <input
+                type="number"
+                value={investAmount}
+                onChange={(e) => setInvestAmount(e.target.value)}
+                min="1"
+                max={Math.round(state.money)}
+                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white text-sm placeholder-gray-400"
+                placeholder="Сумма инвестирования"
+              />
+              <button
+                onClick={investInCompany}
+                disabled={state.money < parseInt(investAmount, 10) || isNaN(parseInt(investAmount, 10))}
+                className="w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-700 text-white py-2 rounded text-sm font-semibold transition"
+              >
+                💸 Инвестировать
+              </button>
+            </div>
             <button
               onClick={closeCompany}
               className="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded text-sm font-semibold transition"
