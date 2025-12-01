@@ -564,7 +564,27 @@ export default function BusinessPanel({ state }: { state: GameState }) {
             <div>Капитал: <span className="font-bold text-yellow-300">${Math.round(state.company.capital)}</span></div>
             <div>Дневная прибыль: <span className="font-bold text-green-300">${Math.round(state.company.capital * 0.05)}</span></div>
             <div>Накоплено: <span className="font-bold text-orange-300">${Math.round(state.accumulatedProfit)}</span></div>
+            <div>Репутация: <span className="font-bold text-purple-300">⭐ {state.company.reputation || 0}</span> {(state.company.reputation || 0) >= 50 ? '✅ ЗАЩИТА ОТ ЗАХВАТОВ' : '⚠️ УЯЗВИМО'}</div>
+            {state.company.franchises ? <div>Франшизы: <span className="font-bold text-amber-300">🤝 {state.company.franchises}</span> (+${Math.round(state.company.franchiseIncome || 0)}/день)</div> : null}
           </div>
+          
+          {state.company.hostileOfferActive && (
+            <div className="bg-red-900/80 p-2 rounded border-2 border-red-500 space-y-2">
+              <div className="text-red-300 font-semibold text-xs">⚠️ ВРАЖДЕБНОЕ ПРЕДЛОЖЕНИЕ!</div>
+              <div className="text-yellow-300 text-xs">Конкурент предлагает: ${state.company.hostileOfferAmount}</div>
+              {(state.company.reputation || 0) >= 50 ? (
+                <div className="text-green-300 text-xs">✅ Защита: у тебя есть репутация!</div>
+              ) : (
+                <div className="text-red-300 text-xs font-semibold">❌ СРОЧНО: повысь репутацию или потеряешь компанию!</div>
+              )}
+              <button
+                onClick={() => setActiveTab('reputation')}
+                className="w-full bg-orange-600 hover:bg-orange-700 text-white py-1 rounded text-xs font-semibold transition"
+              >
+                🎁 Перейти в репутацию
+              </button>
+            </div>
+          )}
           <div className="space-y-2">
             <button
               onClick={collectProfit}
