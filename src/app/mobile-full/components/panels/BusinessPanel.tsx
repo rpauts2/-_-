@@ -568,6 +568,25 @@ export default function BusinessPanel({ state }: { state: GameState }) {
             {state.company.franchises ? <div>Франшизы: <span className="font-bold text-amber-300">🤝 {state.company.franchises}</span> (+${Math.round(state.company.franchiseIncome || 0)}/день)</div> : null}
           </div>
           
+          {/* Quick Competitors View */}
+          {state.company.competitors && state.company.competitors.length > 0 && (
+            <div className="bg-red-900/50 p-2 rounded border border-red-700 space-y-1 mt-2">
+              <div className="text-red-300 font-semibold text-xs">⚔️ КОНКУРЕНТЫ НА РЫНКЕ:</div>
+              {state.company.competitors.map((comp: any) => (
+                <div key={comp.id} className="text-xs text-gray-300 flex justify-between items-center">
+                  <span>{comp.name} — ${Math.round(comp.capital)}</span>
+                  <span className="text-yellow-300">{comp.marketShare}% доля</span>
+                </div>
+              ))}
+              <button
+                onClick={() => setActiveTab('competitors')}
+                className="w-full mt-1 bg-red-600 hover:bg-red-700 text-white py-1 rounded text-xs font-semibold transition"
+              >
+                📊 Перейти на полный анализ
+              </button>
+            </div>
+          )}
+          
           {state.company.hostileOfferActive && (
             <div className="bg-red-900/80 p-2 rounded border-2 border-red-500 space-y-2">
               <div className="text-red-300 font-semibold text-xs">⚠️ ВРАЖДЕБНОЕ ПРЕДЛОЖЕНИЕ!</div>
