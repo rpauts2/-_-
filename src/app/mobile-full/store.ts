@@ -78,11 +78,17 @@ export const useGameStore = create<GameStore>()(
         if (newState.hasOwnProperty('company')) {
           company = newState.company ? { ...s.gameState.company, ...newState.company } : null;
         }
+        // Если itProject явно передана, используй её (даже если partial update)
+        let itProject = s.gameState.itProject;
+        if (newState.hasOwnProperty('itProject')) {
+          itProject = newState.itProject ? { ...s.gameState.itProject, ...newState.itProject } : s.gameState.itProject;
+        }
         return {
           gameState: { 
             ...s.gameState, 
             ...newState,
-            company
+            company,
+            itProject
           } 
         };
       }),
@@ -557,6 +563,25 @@ export const useGameStore = create<GameStore>()(
             newState.endingReached = 'balanced';
             logs.push(`🎉 КОНЕЦ: Сбалансированная жизнь`);
           }
+        }
+        
+        // ИТ ПРОЕКТЫ - АВТОМАТИЧЕСКОЕ РАЗВИТИЕ КАЖДЫЙ ДЕНЬ
+        if (newState.itProject && newState.itProject.isActive && !newState.itProject.inMiniGame && !newState.itProject.isFrozen) {
+          // +1 день разработки
+          newState.itProject.daysInDevelopment += 1;
+          
+          // Автоматическое исправление 3 ошибок в день
+          const autoFixedBugs = 3;
+          const investmentBonus = Math.round((newState.itProject.investedAmount || 0) / 1000);
+          const totalFixed = autoFixedBugs + investmentBonus;
+          newState.itProject.bugs = Math.max(0, newState.itProject.bugs - totalFixed);
+          
+          // Сбросить флаг investmentOfferDismissed чтобы можно было показать новое предложение
+          if (newState.itProject.investmentOfferDismissed) {
+            newState.itProject.investmentOfferDismissed = false;
+          }
+          
+          logs.push(`День ${newState.day}: 💻 ИТ Проект: +1 день разработки, -${totalFixed} ошибок (осталось: ${newState.itProject.bugs})`);
         }
         
         // Обновление статов персонажа
