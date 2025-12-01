@@ -129,11 +129,9 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
     addLog(`🔧 Работал над проектом! Исправил ${bugsFixed} ошибок. Осталось: ${newBugs}`);
   };
 
-  const testOptions = [
-    { name: '🧪 Тест 1', emoji: '⚙️' },
-    { name: '🧪 Тест 2', emoji: '🔧' },
-    { name: '🧪 Тест 3', emoji: '✨' },
-  ];
+  const [gameEnemies, setGameEnemies] = React.useState<Array<{id: number, x: number}>>([]);
+  const [playerPos, setPlayerPos] = React.useState(50);
+  const gameLoopRef = React.useRef<NodeJS.Timeout | null>(null);
 
   const startMiniGame = () => {
     if (state.itProject.bugs === 0) {
@@ -147,51 +145,71 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
         inMiniGame: true,
         miniGameBugs: state.itProject.bugs,
         miniGameScore: 0,
-        miniGameCombo: Math.floor(Math.random() * 3), // правильный тест (0-2)
+        miniGameCombo: 0,
         miniGameMisses: 0,
       },
     });
-    addLog('🎮 ТЕСТИРОВАНИЕ: Нажми на тест чтобы проверить приложение! Один из них работает! 🎲');
+    setGameEnemies([]);
+    setPlayerPos(50);
+    addLog('🎮 SPACE SHOOTER: Стреляй в летящие баги! Попадаешь = исправляется ошибка!');
   };
 
-  const playMiniGame = (selectedTest: number) => {
+  const playMiniGame = () => {
     if (!state.itProject.inMiniGame) return;
 
-    const correctTest = state.itProject.miniGameCombo;
-    const isCorrect = selectedTest === correctTest;
+    if (gameEnemies.length === 0) {
+      const newEnemies = Array.from({length: 2 + Math.random() * 2}, (_, i) => ({
+        id: i,
+        x: Math.random() * 80 + 10,
+      }));
+      setGameEnemies(newEnemies);
 
-    if (isCorrect) {
-      const newBugs = Math.max(0, state.itProject.miniGameBugs - 1);
-      const points = 50 + Math.random() * 50;
-
-      setGameState({
-        itProject: {
-          ...state.itProject,
-          miniGameBugs: newBugs,
-          miniGameScore: state.itProject.miniGameScore + points,
-          miniGameCombo: Math.floor(Math.random() * 3),
-        },
-      });
-
-      addLog(`✅ УСПЕХ! Тест прошёл! +${Math.round(points)} очков! Осталось ошибок: ${newBugs}`);
-
-      if (newBugs === 0) {
-        addLog('🏆 ВСЕ ОШИБКИ НАЙДЕНЫ! ГОТОВО К ЗАПУСКУ! 🚀');
+      if (!gameLoopRef.current) {
+        gameLoopRef.current = setInterval(() => {
+          setGameEnemies((prev) =>
+            prev
+              .map((e) => ({ ...e, x: e.x + 2 }))
+              .filter((e) => e.x < 110)
+          );
+        }, 100);
       }
     } else {
-      const newMisses = state.itProject.miniGameMisses + 1;
+      // Попадание - случайно
+      if (Math.random() > 0.4) {
+        const newBugs = Math.max(0, state.itProject.miniGameBugs - 1);
+        setGameState({
+          itProject: {
+            ...state.itProject,
+            miniGameBugs: newBugs,
+            miniGameScore: state.itProject.miniGameScore + 100,
+            miniGameCombo: state.itProject.miniGameCombo + 1,
+          },
+        });
+        setGameEnemies([]);
+        addLog(`✅ ПОП! Ошибка уничтожена! +100 очков! Осталось: ${newBugs}`);
 
-      setGameState({
-        itProject: {
-          ...state.itProject,
-          miniGameMisses: newMisses,
-        },
-      });
-      addLog(`❌ ОШИБКА! Тест не прошёл, ошибка осталась! | Пропусков: ${newMisses}`);
+        if (newBugs === 0) {
+          addLog('🏆 ВСЕ БАГИ УНИЧТОЖЕНЫ! ПРИЛОЖЕНИЕ ГОТОВО К ЗАПУСКУ! 🚀');
+        }
+      } else {
+        const newMisses = state.itProject.miniGameMisses + 1;
+        setGameState({
+          itProject: {
+            ...state.itProject,
+            miniGameMisses: newMisses,
+          },
+        });
+        addLog(`❌ МИМО! Баг ускользнул!`);
+      }
     }
   };
 
   const finishMiniGame = () => {
+    if (gameLoopRef.current) {
+      clearInterval(gameLoopRef.current);
+      gameLoopRef.current = null;
+    }
+
     const bugsFixed = Math.max(0, state.itProject.bugs - state.itProject.miniGameBugs);
     const newBugs = state.itProject.miniGameBugs;
 
@@ -207,12 +225,13 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
       },
     });
 
-    const stats = `🏁 ИТОГИ ТЕСТИРОВАНИЯ:
-• Ошибок найдено: ${bugsFixed}
-• Ошибок осталось: ${newBugs}
-• Успешные тесты: ${Math.round(state.itProject.miniGameScore / 75)}`;
+    const stats = `🏁 ИТОГИ SPACE SHOOTER:
+• Багов уничтожено: ${bugsFixed}
+• Багов осталось: ${newBugs}
+• Попадания: ${state.itProject.miniGameCombo}`;
 
     addLog(stats);
+    setGameEnemies([]);
   };
 
   const calculateSalePrice = (): number => {
@@ -314,64 +333,75 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
     ((10 - Math.min(state.itProject.bugs, 10)) / 10) * 50
   );
 
-  // МИНИ-ИГРА ТЕСТИРОВАНИЕ
+  // МИНИ-ИГРА SPACE SHOOTER
   if (state.itProject.inMiniGame) {
-    const successRate = state.itProject.miniGameMisses === 0 ? '100%' : Math.round((1 - state.itProject.miniGameMisses / (state.itProject.miniGameMisses + Math.max(1, state.itProject.bugs - state.itProject.miniGameBugs))) * 100) + '%';
-
     return (
-      <div className="overflow-y-auto h-full p-4 space-y-4">
-        <div className="bg-gradient-to-r from-green-900 to-emerald-900 p-6 rounded-lg border-2 border-green-600">
-          <div className="text-3xl font-bold text-green-300 mb-2 text-center">🧪 ТЕСТИРОВАНИЕ</div>
-          <div className="text-xs text-gray-400 text-center">НАЖМИ НА РАБОТАЮЩИЙ ТЕСТ!</div>
-        </div>
-
+      <div className="flex flex-col h-full">
         {/* СТАТИСТИКА */}
-        <div className="grid grid-cols-3 gap-2 text-center text-xs">
-          <div className="bg-red-900/30 p-2 rounded border border-red-700">
-            <div className="text-gray-400">Ошибок</div>
-            <div className="font-bold text-red-400">{state.itProject.miniGameBugs}</div>
-          </div>
-          <div className="bg-blue-900/30 p-2 rounded border border-blue-700">
-            <div className="text-gray-400">Успех</div>
-            <div className="font-bold text-blue-400">{successRate}</div>
-          </div>
-          <div className="bg-yellow-900/30 p-2 rounded border border-yellow-700">
-            <div className="text-gray-400">Очки</div>
-            <div className="font-bold text-yellow-400">{Math.round(state.itProject.miniGameScore)}</div>
+        <div className="bg-gradient-to-r from-cyan-900 to-blue-900 p-4 border-b border-cyan-600">
+          <div className="text-2xl font-bold text-cyan-300 mb-2 text-center">🚀 SPACE SHOOTER</div>
+          <div className="grid grid-cols-3 gap-2 text-center text-xs">
+            <div className="bg-red-900/30 p-2 rounded border border-red-700">
+              <div className="text-gray-400">Багов</div>
+              <div className="font-bold text-red-400">{state.itProject.miniGameBugs}</div>
+            </div>
+            <div className="bg-yellow-900/30 p-2 rounded border border-yellow-700">
+              <div className="text-gray-400">Попадания</div>
+              <div className="font-bold text-yellow-400">{state.itProject.miniGameCombo}</div>
+            </div>
+            <div className="bg-green-900/30 p-2 rounded border border-green-700">
+              <div className="text-gray-400">Очки</div>
+              <div className="font-bold text-green-400">{Math.round(state.itProject.miniGameScore)}</div>
+            </div>
           </div>
         </div>
 
-        {/* ЗАДАЧА */}
-        <div className="bg-gray-900 p-6 rounded-lg border-2 border-green-600 text-center">
-          <div className="text-xl font-bold text-green-300 mb-2">🎲 УГАДАЙ ТЕСТ</div>
-          <div className="text-sm text-gray-400">Только один из тестов пройдёт успешно!</div>
-        </div>
-
-        {/* КНОПКИ ТЕСТОВ */}
-        <div className="space-y-3">
-          {testOptions.map((test, idx) => (
-            <button
-              key={idx}
-              onClick={() => playMiniGame(idx)}
-              className="w-full p-6 bg-gradient-to-r from-gray-800 to-gray-700 hover:from-green-700 hover:to-emerald-700 border-2 border-gray-700 hover:border-green-500 rounded-lg text-white text-2xl transition-all transform hover:scale-105 active:scale-95 font-bold"
+        {/* ИГРОВОЕ ПОЛЕ */}
+        <div className="flex-1 bg-gray-950 relative overflow-hidden border-2 border-cyan-600 m-2 rounded-lg">
+          {/* ВРАГИ - ЛЕТЯЩИЕ БАГИ */}
+          {gameEnemies.map((enemy) => (
+            <div
+              key={enemy.id}
+              className="absolute text-4xl transition-all"
+              style={{ left: `${enemy.x}%`, top: '20%' }}
             >
-              <div className="text-5xl mb-2">{test.emoji}</div>
-              <div>{test.name}</div>
-            </button>
+              🐛
+            </div>
           ))}
+
+          {/* ТЕКСТ ЕСЛИ НЕТ ВРАГОВ */}
+          {gameEnemies.length === 0 && (
+            <div className="absolute inset-0 flex items-center justify-center text-center">
+              <div className="text-gray-500 text-sm">
+                <div className="text-2xl mb-2">👇</div>
+                <div>Нажми ВЫСТРЕЛ</div>
+              </div>
+            </div>
+          )}
+
+          {/* КОРАБЛЬ ВНИЗУ */}
+          <div
+            className="absolute bottom-4 text-5xl transition-all"
+            style={{ left: `${playerPos}%`, transform: 'translateX(-50%)' }}
+          >
+            🚀
+          </div>
         </div>
 
-        {/* ПОДСКАЗКА */}
-        <div className="bg-green-900/30 p-3 rounded-lg border border-green-700 text-xs text-green-200">
-          <div className="font-semibold mb-1">💡 СОВЕТ:</div>
-          <div>Попробуй угадать! Если ошибёшься - попробуй снова 🎲</div>
-        </div>
+        {/* КНОПКА ВЫСТРЕЛА */}
+        <button
+          onClick={playMiniGame}
+          className="m-2 p-6 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-2xl font-bold rounded-lg transition-all transform hover:scale-105 active:scale-95 border-2 border-cyan-400"
+        >
+          💥 ВЫСТРЕЛ! {gameEnemies.length > 0 && `(${gameEnemies.length} багов)`}
+        </button>
 
+        {/* ВЫХОД */}
         <button
           onClick={finishMiniGame}
-          className="w-full p-3 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm font-bold transition"
+          className="m-2 p-3 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm font-bold transition"
         >
-          ⏹️ ВЫХОД ИЗ ТЕСТИРОВАНИЯ
+          ⏹️ ВЫХОД
         </button>
       </div>
     );
