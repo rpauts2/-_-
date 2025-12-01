@@ -223,14 +223,15 @@ export default function BusinessPanel({ state }: { state: GameState }) {
               </div>
 
               <div className="mt-4 p-2 bg-blue-900/30 rounded border border-blue-700 text-xs space-y-1">
-                <div className="font-semibold">📈 Влияние цены:</div>
+                <div className="font-semibold">📈 Динамическая доля рынка:</div>
                 <div className="text-gray-300">
-                  {priceValue < 75 && '✅ НИЗКАЯ ЦЕНА: +20% доля рынка, -20% доход'}
-                  {priceValue >= 75 && priceValue <= 125 && '⚖️ ОПТИМАЛЬНАЯ: Баланс доли рынка и дохода'}
-                  {priceValue > 125 && '⚠️ ВЫСОКАЯ ЦЕНА: +30% доход, -15% доля рынка'}
+                  {priceValue < 90 && '✅ НИЗКАЯ ЦЕНА: 35% доля рынка (много покупателей!)'}
+                  {priceValue >= 90 && priceValue <= 110 && '⚖️ ОПТИМАЛЬНАЯ: 25% доля рынка (баланс!)'}
+                  {priceValue > 110 && '⚠️ ВЫСОКАЯ ЦЕНА: 15% доля рынка (мало покупателей)'}
                 </div>
                 <div className="text-yellow-300 mt-2">
-                  Прибыль в день: ${Math.round((state.company.capital || 0) * 0.05 * (priceValue / 100))}
+                  Расчет прибыли:
+                  <div className="text-xs text-gray-400">капитал × 0.05 × цена × доля_рынка</div>
                 </div>
               </div>
 

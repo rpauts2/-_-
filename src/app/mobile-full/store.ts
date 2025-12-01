@@ -109,23 +109,39 @@ export const useGameStore = create<GameStore>()(
         
         // Бизнес прибыль + логика конкурентов
         if (newState.company) {
-          const priceMultiplier = (newState.company.price || 100) / 100;
-          const profit = Math.round(newState.company.capital * 0.05 * priceMultiplier);
-          newState.accumulatedProfit = newState.accumulatedProfit + profit;
-          logs.push(`День ${newState.day}: 💰 Бизнес принес $${profit}`);
-
           // Конкуренты действуют каждый день
           if (newState.company.competitors && newState.company.competitors.length > 0) {
             newState.company.competitors = newState.company.competitors.map((comp: any) => {
               const compProfit = Math.round(comp.capital * 0.05);
               const newCapital = comp.capital + compProfit;
-              // Конкурент может поднять цену
               const newPrice = comp.price + (Math.random() > 0.5 ? 1 : -1);
-              // Доля рынка зависит от цены (чем дешевле, тем больше доля)
               const newShare = Math.max(10, Math.min(40, comp.marketShare + (Math.random() < 0.5 ? 1 : -1)));
               return { ...comp, capital: newCapital, price: Math.max(50, newPrice), marketShare: newShare };
             });
           }
+
+          // РАСЧЕТ ДОЛИ РЫНКА ИГРОКА (динамическая!)
+          const playerPrice = newState.company.price || 100;
+          const avgCompetitorPrice = newState.company.competitors && newState.company.competitors.length > 0
+            ? Math.round(newState.company.competitors.reduce((sum: number, c: any) => sum + c.price, 0) / newState.company.competitors.length)
+            : 100;
+          
+          // Если цена низкая = большая доля, если высокая = маленькая доля
+          const priceDifference = avgCompetitorPrice - playerPrice;
+          let playerMarketShare = 25; // базовая доля
+          if (priceDifference > 10) playerMarketShare = 35; // ↓ низкая цена = +35% доля
+          else if (priceDifference > 5) playerMarketShare = 30;
+          else if (priceDifference < -10) playerMarketShare = 15; // ↑ высокая цена = -15% доля
+          else if (priceDifference < -5) playerMarketShare = 20;
+          
+          newState.company.marketShare = playerMarketShare;
+
+          // ПРИБЫЛЬ = капитал × 0.05 × цена_мультипликатор × доля_рынка
+          const priceMultiplier = playerPrice / 100;
+          const marketShareMultiplier = playerMarketShare / 25; // 25 = базовая доля
+          const profit = Math.round(newState.company.capital * 0.05 * priceMultiplier * marketShareMultiplier);
+          newState.accumulatedProfit = newState.accumulatedProfit + profit;
+          logs.push(`День ${newState.day}: 💰 Бизнес принес $${profit} (доля: ${playerMarketShare}%, цена: $${playerPrice})`);
         } else {
           const profit = 0;
           newState.accumulatedProfit = newState.accumulatedProfit + profit;
