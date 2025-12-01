@@ -4,7 +4,7 @@ import { useGameStore } from '../../store';
 import { useEffect, useRef } from 'react';
 
 export default function LogPanel() {
-  const { log } = useGameStore((state) => ({ log: state.log }));
+  const log = useGameStore((state) => state.log);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
