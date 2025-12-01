@@ -2,7 +2,7 @@
 
 import type { GameState } from '@/lib/types';
 import { useGameStore } from '../../store';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 
 export default function ITBusinessPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
@@ -129,9 +129,9 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
     addLog(`🔧 Работал над проектом! Исправил ${bugsFixed} ошибок. Осталось: ${newBugs}`);
   };
 
-  const [gameEnemies, setGameEnemies] = React.useState<Array<{id: number, x: number}>>([]);
-  const [playerPos, setPlayerPos] = React.useState(50);
-  const gameLoopRef = React.useRef<NodeJS.Timeout | null>(null);
+  const [gameEnemies, setGameEnemies] = useState<Array<{id: number, x: number}>>([]);
+  const [playerPos, setPlayerPos] = useState(50);
+  const gameLoopRef = useRef<NodeJS.Timeout | null>(null);
 
   const startMiniGame = () => {
     if (state.itProject.bugs === 0) {
