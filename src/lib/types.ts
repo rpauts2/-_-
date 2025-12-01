@@ -201,6 +201,7 @@ export interface Company {
         capital: number;
         price: number;
         marketShare: number;
+        playerOwnershipPercent?: number;
     }>;
 }
 

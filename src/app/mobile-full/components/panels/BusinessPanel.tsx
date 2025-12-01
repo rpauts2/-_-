@@ -11,6 +11,7 @@ interface Competitor {
   capital: number;
   price: number;
   marketShare: number;
+  playerOwnershipPercent?: number;
 }
 
 const sectors = Object.values(businessSectors).map(s => ({ 
@@ -119,6 +120,37 @@ export default function BusinessPanel({ state }: { state: GameState }) {
     // Логирование воздействия цены на долю рынка
     const priceEffect = newPrice < 80 ? 'выросла' : newPrice > 120 ? 'упала' : 'осталась';
     addLog(`💵 Установил цену товара: $${newPrice} (доля рынка ${priceEffect})`);
+  };
+
+  const buyCompetitorStocks = (compId: string, percent: number) => {
+    if (!state.company || !state.company.competitors) return;
+    
+    const competitor = state.company.competitors.find((c: any) => c.id === compId);
+    if (!competitor) return;
+
+    // Стоимость акций = 10% капитала конкурента за 10% акций
+    const costPerPercent = competitor.capital * 0.1;
+    const totalCost = costPerPercent * percent;
+
+    if (state.money < totalCost) {
+      addLog(`❌ Недостаточно денег! Нужно $${Math.round(totalCost)}, а у тебя $${Math.round(state.money)}`);
+      return;
+    }
+
+    const updatedCompetitors = state.company.competitors.map((c: any) => {
+      if (c.id === compId) {
+        const currentOwnership = c.playerOwnershipPercent || 0;
+        return { ...c, playerOwnershipPercent: currentOwnership + percent };
+      }
+      return c;
+    });
+
+    setGameState({
+      company: { ...state.company, competitors: updatedCompetitors },
+      money: state.money - totalCost
+    });
+
+    addLog(`📈 Купил ${percent}% акций ${competitor.name} за $${Math.round(totalCost)}! Твоя доля: ${(competitor.playerOwnershipPercent || 0) + percent}%`);
   };
 
   return (
@@ -254,30 +286,57 @@ export default function BusinessPanel({ state }: { state: GameState }) {
       {/* Competitors Tab */}
       {state.company && activeTab === 'competitors' && (
         <div className="space-y-2">
-          <div className="bg-red-900/30 p-3 rounded border border-red-700 text-xs">
-            <div className="font-semibold mb-2">⚔️ Конкуренты на рынке:</div>
-            {(state.company.competitors || []).map((comp: any) => (
-              <div key={comp.id} className="mb-2 p-2 bg-gray-800 rounded text-xs">
-                <div className="flex justify-between">
-                  <span className="font-semibold">{comp.name}</span>
-                  <span className="text-yellow-300">${Math.round(comp.capital)}</span>
+          <div className="bg-red-900/30 p-3 rounded border border-red-700">
+            <div className="font-semibold mb-3">⚔️ Конкуренты на рынке & Покупка акций:</div>
+            {(state.company.competitors || []).map((comp: any) => {
+              const costFor10 = Math.round(comp.capital * 0.1);
+              const costFor5 = Math.round(comp.capital * 0.05);
+              return (
+                <div key={comp.id} className="mb-3 p-2 bg-gray-800 rounded text-xs space-y-2">
+                  <div className="flex justify-between">
+                    <span className="font-semibold text-yellow-300">{comp.name}</span>
+                    <span className="text-white">💰 ${Math.round(comp.capital)}</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1 text-gray-300">
+                    <div>💵 ${comp.price}</div>
+                    <div>📊 {comp.marketShare}%</div>
+                    <div>📈 ${Math.round(comp.capital * 0.05)}/день</div>
+                  </div>
+                  
+                  {(comp.playerOwnershipPercent || 0) > 0 && (
+                    <div className="bg-green-900/50 p-1.5 rounded border border-green-700 text-green-300">
+                      ✅ Твои акции: {comp.playerOwnershipPercent}% | Дивиденды: ${Math.round((comp.capital * 0.05) * (comp.playerOwnershipPercent / 100))}/день
+                    </div>
+                  )}
+                  
+                  <div className="flex gap-1">
+                    <button
+                      onClick={() => buyCompetitorStocks(comp.id, 10)}
+                      disabled={state.money < costFor10}
+                      className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 text-white py-1 rounded text-xs font-semibold transition"
+                    >
+                      📈 +10% (${costFor10})
+                    </button>
+                    <button
+                      onClick={() => buyCompetitorStocks(comp.id, 5)}
+                      disabled={state.money < costFor5}
+                      className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 text-white py-1 rounded text-xs font-semibold transition"
+                    >
+                      +5% (${costFor5})
+                    </button>
+                  </div>
                 </div>
-                <div className="text-gray-400 text-xs mt-1">
-                  Цена: ${comp.price} | Доля рынка: {comp.marketShare}%
-                </div>
-                <div className="w-full bg-gray-700 rounded-full h-1 mt-1">
-                  <div
-                    className="bg-red-500 h-1 rounded-full"
-                    style={{ width: `${Math.min(comp.marketShare, 100)}%` }}
-                  />
-                </div>
+              );
+            })}
+            
+            <div className="mt-4 p-2 bg-blue-900/30 rounded border border-blue-700 text-xs">
+              <div className="font-semibold">🏢 Твоя компания:</div>
+              <div className="grid grid-cols-2 gap-2 mt-1 text-gray-300">
+                <div>💰 Капитал: ${Math.round(state.company.capital)}</div>
+                <div>💵 Цена: ${state.company.price || 100}</div>
+                <div>📊 Доля рынка: {state.company.marketShare || 25}%</div>
+                <div>📈 Доход: ${Math.round((state.company.capital * 0.05) * ((state.company.marketShare || 25) / 25))}/день</div>
               </div>
-            ))}
-            <div className="mt-3 p-2 bg-blue-900/30 rounded border border-blue-700 text-xs">
-              <div>🏢 Твоя компания:</div>
-              <div className="text-yellow-300">Капитал: ${Math.round(state.company.capital)}</div>
-              <div className="text-blue-300">Цена товара: ${state.company.price || 100}</div>
-              <div className="text-green-300">Доля рынка: {state.company.marketShare || 25}%</div>
             </div>
           </div>
         </div>

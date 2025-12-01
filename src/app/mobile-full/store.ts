@@ -107,8 +107,10 @@ export const useGameStore = create<GameStore>()(
         if (newState.hasITBusiness === undefined) newState.hasITBusiness = false;
         if (newState.itProject === undefined) newState.itProject = { isActive: false, isFrozen: false, type: 'none', daysInDevelopment: 0, investedAmount: 0, bugs: 0, inMiniGame: false, miniGameBugs: 0, miniGameScore: 0, miniGameCombo: 0, miniGameComboTarget: 2, miniGameMisses: 0, miniGameMaxCombo: 0, isSoldOut: false, sellPrice: 0, bestBugsCount: 0, currentInvestmentOffer: null, investmentOfferDismissed: false };
         
-        // Бизнес прибыль + логика конкурентов
+        // Бизнес прибыль + логика конкурентов + ДИВИДЕНДЫ
         if (newState.company) {
+          let dividends = 0;
+          
           // Конкуренты действуют каждый день
           if (newState.company.competitors && newState.company.competitors.length > 0) {
             newState.company.competitors = newState.company.competitors.map((comp: any) => {
@@ -116,8 +118,20 @@ export const useGameStore = create<GameStore>()(
               const newCapital = comp.capital + compProfit;
               const newPrice = comp.price + (Math.random() > 0.5 ? 1 : -1);
               const newShare = Math.max(10, Math.min(40, comp.marketShare + (Math.random() < 0.5 ? 1 : -1)));
+              
+              // ДИВИДЕНДЫ за владение акциями
+              if ((comp.playerOwnershipPercent || 0) > 0) {
+                const playerDividend = Math.round(compProfit * (comp.playerOwnershipPercent / 100));
+                dividends += playerDividend;
+              }
+              
               return { ...comp, capital: newCapital, price: Math.max(50, newPrice), marketShare: newShare };
             });
+            
+            if (dividends > 0) {
+              logs.push(`День ${newState.day}: 💸 Дивиденды от акций: +$${dividends}`);
+              newState.money = newState.money + dividends;
+            }
           }
 
           // РАСЧЕТ ДОЛИ РЫНКА ИГРОКА (динамическая!)
@@ -129,16 +143,16 @@ export const useGameStore = create<GameStore>()(
           // Если цена низкая = большая доля, если высокая = маленькая доля
           const priceDifference = avgCompetitorPrice - playerPrice;
           let playerMarketShare = 25; // базовая доля
-          if (priceDifference > 10) playerMarketShare = 35; // ↓ низкая цена = +35% доля
+          if (priceDifference > 10) playerMarketShare = 35;
           else if (priceDifference > 5) playerMarketShare = 30;
-          else if (priceDifference < -10) playerMarketShare = 15; // ↑ высокая цена = -15% доля
+          else if (priceDifference < -10) playerMarketShare = 15;
           else if (priceDifference < -5) playerMarketShare = 20;
           
           newState.company.marketShare = playerMarketShare;
 
           // ПРИБЫЛЬ = капитал × 0.05 × цена_мультипликатор × доля_рынка
           const priceMultiplier = playerPrice / 100;
-          const marketShareMultiplier = playerMarketShare / 25; // 25 = базовая доля
+          const marketShareMultiplier = playerMarketShare / 25;
           const profit = Math.round(newState.company.capital * 0.05 * priceMultiplier * marketShareMultiplier);
           newState.accumulatedProfit = newState.accumulatedProfit + profit;
           logs.push(`День ${newState.day}: 💰 Бизнес принес $${profit} (доля: ${playerMarketShare}%, цена: $${playerPrice})`);
