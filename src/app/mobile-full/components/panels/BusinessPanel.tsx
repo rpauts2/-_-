@@ -128,6 +128,7 @@ export default function BusinessPanel({ state }: { state: GameState }) {
       company: null,
       money: state.money + proceeds,
     });
+    setActiveTab('overview'); // ← СБРОС ВКЛАДКИ!
     addLog(`📉 Закрыл компанию. Получил $${Math.round(proceeds)}`);
   };
 
