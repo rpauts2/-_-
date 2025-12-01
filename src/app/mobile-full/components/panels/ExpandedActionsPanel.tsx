@@ -105,7 +105,7 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
       </div>
 
       {/* Actions Grid */}
-      <div className="grid grid-cols-3 gap-1 mb-3 flex-1 overflow-y-auto">
+      <div className="grid grid-cols-2 gap-1 mb-3 flex-1 overflow-y-auto">
         {filteredActions.map(action => {
           const canExecute = action.requirementsMet(state, action);
           return (
@@ -118,10 +118,10 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
                   ? 'bg-gray-700 text-gray-500 opacity-40 cursor-not-allowed'
                   : 'bg-gray-800 hover:bg-gray-700 text-white border border-gray-700 hover:border-gray-600'
               }`}
-              title={!canExecute ? action.requirementsMet.toString() : ''}
+              title={action.description}
             >
               <div className="font-bold text-sm mb-0.5">{action.name.split(' ').slice(0, 2).join(' ')}</div>
-              <div className="text-xs text-gray-300 line-clamp-1">{action.description.substring(0, 30)}</div>
+              <div className="text-xs text-gray-300 line-clamp-2">{action.description}</div>
               {action.cost > 0 && <div className="text-xs mt-0.5 text-yellow-300">-${action.cost}</div>}
             </button>
           );
