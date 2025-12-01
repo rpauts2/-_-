@@ -412,6 +412,7 @@ export interface GameState {
   
   lastEventDay: number;
   lastConflictDay: number;
+  lastMarketEventDay?: number;
   
   activeGift: VasyaGift | null;
   temporaryIncomeBoost: {
