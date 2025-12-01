@@ -11,12 +11,10 @@ import InventoryPanel from './panels/InventoryPanel';
 import ShopPanel from './panels/ShopPanel';
 import CharactersPanel from './panels/CharactersPanel';
 import GoalsPanel from './panels/GoalsPanel';
-import MapPanel from './panels/MapPanel';
 import BusinessPanel from './panels/BusinessPanel';
 import DarkBusinessPanel from './panels/DarkBusinessPanel';
 import ITBusinessPanel from './panels/ITBusinessPanel';
 import SchemePanel from './panels/SchemePanel';
-import MarketEventsPanel from './panels/MarketEventsPanel';
 import DebtPanel from './panels/DebtPanel';
 import RealEstatePanel from './panels/RealEstatePanel';
 import StoryPanel from './panels/StoryPanel';
@@ -39,7 +37,6 @@ const TABS = [
   { id: 'business', label: '🏢 Бизнес', icon: '🏢' },
   { id: 'itbusiness', label: '💻 ИТ', icon: '💻' },
   { id: 'darkbusiness', label: '🌑 Теневой бизнес', icon: '🌑' },
-  { id: 'market', label: '🌍 Рынок', icon: '🌍' },
   { id: 'debt', label: '💳 Долги', icon: '💳' },
   { id: 'realestate', label: '🏠 Недвижимость', icon: '🏠' },
   { id: 'schemes', label: '🕵️ Аферы', icon: '🕵️' },
@@ -48,7 +45,6 @@ const TABS = [
   { id: 'factions', label: '🔴 Фракции', icon: '🔴' },
   { id: 'achievements', label: '🏆 Достижения', icon: '🏆' },
   { id: 'goals', label: '🎯 Цели', icon: '🎯' },
-  { id: 'map', label: '🗺️ Карта', icon: '🗺️' },
   { id: 'log', label: '📜 История жизни', icon: '📜' },
 ];
 
@@ -192,7 +188,6 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
         {activeTab === 'business' && <BusinessPanel state={gameState} />}
         {activeTab === 'itbusiness' && <ITBusinessPanel state={gameState} />}
         {activeTab === 'darkbusiness' && <DarkBusinessPanel state={gameState} />}
-        {activeTab === 'market' && <MarketEventsPanel state={gameState} />}
         {activeTab === 'debt' && <DebtPanel state={gameState} />}
         {activeTab === 'realestate' && <RealEstatePanel state={gameState} />}
         {activeTab === 'schemes' && <SchemePanel state={gameState} />}
@@ -201,7 +196,6 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
         {activeTab === 'factions' && <FactionsPanel state={gameState} />}
         {activeTab === 'achievements' && <AchievementsPanel state={gameState} />}
         {activeTab === 'goals' && <GoalsPanel state={gameState} />}
-        {activeTab === 'map' && <MapPanel state={gameState} />}
         {activeTab === 'log' && <LogPanel />}
       </div>
 
