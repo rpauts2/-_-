@@ -23,7 +23,7 @@ const sectors = Object.values(businessSectors).map(s => ({
 export default function BusinessPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
   const [investAmount, setInvestAmount] = useState('10000');
-  const [activeTab, setActiveTab] = useState<'overview' | 'competitors' | 'prices' | 'employees' | 'loans' | 'analytics' | 'marketing' | 'branches' | 'research' | 'ipo' | 'insurance'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'competitors' | 'prices' | 'employees' | 'loans' | 'analytics' | 'marketing' | 'branches' | 'research' | 'ipo' | 'insurance' | 'franchise'>('overview');
   const [priceValue, setPriceValue] = useState(state.company?.price || 100);
   const [hireCount, setHireCount] = useState('1');
   const [loanAmount, setLoanAmount] = useState('10000');
@@ -32,6 +32,7 @@ export default function BusinessPanel({ state }: { state: GameState }) {
   const [branchCount, setBranchCount] = useState('1');
   const [rdSpend, setRdSpend] = useState('50000');
   const [insuranceMonthly, setInsuranceMonthly] = useState('20000');
+  const [franchiseCount, setFranchiseCount] = useState('1');
 
   const createCompany = (sectorId: string) => {
     const sector = sectors.find(s => s.id === sectorId);
@@ -389,6 +390,33 @@ export default function BusinessPanel({ state }: { state: GameState }) {
     addLog(`🛡️ Страховка активирована на месяц! -20% урон от рыночных событий.`);
   };
 
+  const openFranchise = () => {
+    if (!state.company) return;
+    const count = parseInt(franchiseCount, 10);
+    if (isNaN(count) || count <= 0) return;
+    
+    const costPerFranchise = 100000;
+    const totalCost = costPerFranchise * count;
+    
+    if (state.money < totalCost) {
+      addLog(`❌ Недостаточно денег! Нужно $${totalCost}`);
+      return;
+    }
+
+    const newCompany = {
+      ...state.company,
+      franchises: (state.company.franchises || 0) + count,
+      franchiseIncome: (state.company.franchiseIncome || 0) + (count * (state.company.capital || 0) * 0.02)
+    };
+
+    setGameState({
+      company: newCompany,
+      money: state.money - totalCost
+    });
+
+    addLog(`🤝 Открыл ${count} франшиз! Пассивный доход: +$${Math.round(count * (state.company.capital || 0) * 0.02)}/день`);
+  };
+
   return (
     <div className="overflow-y-auto h-full p-4 space-y-3">
       {/* Tabs */}
@@ -459,6 +487,12 @@ export default function BusinessPanel({ state }: { state: GameState }) {
             className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'insurance' ? 'bg-red-600 text-white' : 'bg-gray-700 text-gray-300'}`}
           >
             🛡️ Страховка
+          </button>
+          <button
+            onClick={() => setActiveTab('franchise')}
+            className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'franchise' ? 'bg-amber-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+          >
+            🤝 Франшиза
           </button>
         </div>
       )}
@@ -874,6 +908,49 @@ export default function BusinessPanel({ state }: { state: GameState }) {
                 • Если рынок упадёт на -25%, ты теряешь -20%
                 • Страховка держится месяц (30 дней)
                 • Хорошо для стабильности
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Franchise Tab */}
+      {state.company && activeTab === 'franchise' && (
+        <div className="space-y-2">
+          <div className="bg-amber-900/30 p-3 rounded border border-amber-700 text-xs">
+            <div className="font-semibold mb-3">🤝 Система франшиз:</div>
+            <div className="bg-gray-800 p-2 rounded mb-3 space-y-1">
+              <div className="text-yellow-300">🏪 Активные франшизы: {state.company.franchises || 0}</div>
+              <div className="text-green-300">💰 Пассивный доход/день: ${Math.round(state.company.franchiseIncome || 0)}</div>
+              <div className="text-blue-300">💵 Стоимость: $100,000 за франшизу</div>
+            </div>
+            
+            <div className="space-y-2">
+              <div className="text-gray-300">Лицензируй свой бизнес</div>
+              <input
+                type="number"
+                value={franchiseCount}
+                onChange={(e) => setFranchiseCount(e.target.value)}
+                min="1"
+                className="w-full px-2 py-1 bg-gray-700 border border-gray-600 rounded text-white text-xs"
+                placeholder="Количество"
+              />
+              <button
+                onClick={openFranchise}
+                disabled={state.money < (parseInt(franchiseCount, 10) || 0) * 100000}
+                className="w-full bg-amber-600 hover:bg-amber-700 disabled:bg-gray-700 text-white py-2 rounded text-xs font-semibold transition"
+              >
+                🤝 Открыть ({(parseInt(franchiseCount, 10) || 0) * 100000} $)
+              </button>
+            </div>
+
+            <div className="mt-3 p-2 bg-blue-900/30 rounded border border-blue-700 text-xs">
+              <div className="font-semibold mb-1">💡 Эффект франшиз:</div>
+              <div className="text-gray-300">
+                • Каждая франшиза даёт 2% от капитала в день
+                • Пассивный доход (не требует действий)
+                • Франшизы работают автоматически
+                • Отличный способ масштабироваться!
               </div>
             </div>
           </div>

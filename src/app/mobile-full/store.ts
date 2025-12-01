@@ -175,8 +175,15 @@ export const useGameStore = create<GameStore>()(
             logs.push(`День ${newState.day}: 🏦 Банк начислил проценты: -$${dailyInterest}`);
           }
           
+          // ПАССИВНЫЙ ДОХОД ОТ ФРАНШИЗ
+          const franchiseIncome = (newState.company.franchiseIncome || 0);
+          newState.money = newState.money + franchiseIncome;
+          if (franchiseIncome > 0) {
+            logs.push(`День ${newState.day}: 🤝 Франшизы принесли: +$${Math.round(franchiseIncome)}`);
+          }
+          
           newState.accumulatedProfit = newState.accumulatedProfit + profit;
-          logs.push(`День ${newState.day}: 💰 Бизнес принес $${profit} (доля: ${playerMarketShare}%, филиалы: ${newState.company.branches || 1}, реклама: ${(newState.company.marketingDaysLeft || 0) > 0 ? '✅' : '❌'})`);
+          logs.push(`День ${newState.day}: 💰 Бизнес принес $${profit} (доля: ${playerMarketShare}%, филиалы: ${newState.company.branches || 1}, франшизы: ${newState.company.franchises || 0})`);
           
           // Уменьшаем дни маркетинга
           if ((newState.company.marketingDaysLeft || 0) > 0) {

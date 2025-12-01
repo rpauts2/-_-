@@ -215,6 +215,8 @@ export interface Company {
     insuranceActive?: boolean;
     ipoShares?: number;
     ipoMarketPrice?: number;
+    franchises?: number;
+    franchiseIncome?: number;
 }
 
 export interface BusinessSector {
