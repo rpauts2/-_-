@@ -194,6 +194,14 @@ export interface Company {
     };
     isBankrupt: boolean;
     isIPO: boolean;
+    price?: number;
+    competitors?: Array<{
+        id: string;
+        name: string;
+        capital: number;
+        price: number;
+        marketShare: number;
+    }>;
 }
 
 export interface BusinessSector {

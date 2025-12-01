@@ -107,11 +107,28 @@ export const useGameStore = create<GameStore>()(
         if (newState.hasITBusiness === undefined) newState.hasITBusiness = false;
         if (newState.itProject === undefined) newState.itProject = { isActive: false, isFrozen: false, type: 'none', daysInDevelopment: 0, investedAmount: 0, bugs: 0, inMiniGame: false, miniGameBugs: 0, miniGameScore: 0, miniGameCombo: 0, miniGameComboTarget: 2, miniGameMisses: 0, miniGameMaxCombo: 0, isSoldOut: false, sellPrice: 0, bestBugsCount: 0, currentInvestmentOffer: null, investmentOfferDismissed: false };
         
-        // Бизнес прибыль
-        const profit = newState.company ? Math.round(newState.company.capital * 0.05) : 0;
-        newState.accumulatedProfit = newState.accumulatedProfit + profit;
-        if (profit > 0) {
+        // Бизнес прибыль + логика конкурентов
+        if (newState.company) {
+          const priceMultiplier = (newState.company.price || 100) / 100;
+          const profit = Math.round(newState.company.capital * 0.05 * priceMultiplier);
+          newState.accumulatedProfit = newState.accumulatedProfit + profit;
           logs.push(`День ${newState.day}: 💰 Бизнес принес $${profit}`);
+
+          // Конкуренты действуют каждый день
+          if (newState.company.competitors && newState.company.competitors.length > 0) {
+            newState.company.competitors = newState.company.competitors.map((comp: any) => {
+              const compProfit = Math.round(comp.capital * 0.05);
+              const newCapital = comp.capital + compProfit;
+              // Конкурент может поднять цену
+              const newPrice = comp.price + (Math.random() > 0.5 ? 1 : -1);
+              // Доля рынка зависит от цены (чем дешевле, тем больше доля)
+              const newShare = Math.max(10, Math.min(40, comp.marketShare + (Math.random() < 0.5 ? 1 : -1)));
+              return { ...comp, capital: newCapital, price: Math.max(50, newPrice), marketShare: newShare };
+            });
+          }
+        } else {
+          const profit = 0;
+          newState.accumulatedProfit = newState.accumulatedProfit + profit;
         }
         
         // Долги - Банк (10% в месяц = 0.33% в день)

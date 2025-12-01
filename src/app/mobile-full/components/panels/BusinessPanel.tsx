@@ -5,6 +5,14 @@ import type { GameState } from '@/lib/types';
 import { useGameStore } from '../../store';
 import { businessSectors } from '@/lib/game-data';
 
+interface Competitor {
+  id: string;
+  name: string;
+  capital: number;
+  price: number;
+  marketShare: number;
+}
+
 const sectors = Object.values(businessSectors).map(s => ({ 
   id: s.id, 
   name: s.name.split(' ')[0] === 'Розничная' ? '🛍️ Розница' : s.name.split(' ')[0] === 'Высокие' ? '💻 IT' : s.name.split(' ')[0] === 'Энергетика' ? '⚡ Энергетика' : s.name.split(' ')[0] === 'Коммунальные' ? '🚰 ЖКХ' : '🏭 ' + s.name,
@@ -14,6 +22,7 @@ const sectors = Object.values(businessSectors).map(s => ({
 export default function BusinessPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
   const [investAmount, setInvestAmount] = useState('10000');
+  const [activeTab, setActiveTab] = useState<'overview' | 'competitors'>('overview');
 
   const createCompany = (sectorId: string) => {
     const sector = sectors.find(s => s.id === sectorId);
@@ -25,6 +34,12 @@ export default function BusinessPanel({ state }: { state: GameState }) {
       return;
     }
 
+    const competitors: Competitor[] = [
+      { id: 'comp1', name: '🏪 ' + sector.name.split(' ')[0] + ' PRO', capital: cost * 0.8, price: 100, marketShare: 30 },
+      { id: 'comp2', name: '⭐ Супер ' + sector.name.split(' ')[0], capital: cost * 0.6, price: 95, marketShare: 20 },
+      { id: 'comp3', name: '💼 Бизнес ' + sector.name.split(' ')[0], capital: cost * 0.7, price: 110, marketShare: 25 },
+    ];
+
     const company = {
       id: sectorId,
       name: sector.name,
@@ -33,6 +48,9 @@ export default function BusinessPanel({ state }: { state: GameState }) {
       profit: 0,
       employees: 1,
       isIPO: false,
+      price: 100,
+      marketShare: 25,
+      competitors: competitors,
       revenueHistory: [Math.random() * 5000 + 1000],
       netProfitHistory: [Math.random() * 1000 + 200],
     } as any;
@@ -92,8 +110,26 @@ export default function BusinessPanel({ state }: { state: GameState }) {
 
   return (
     <div className="overflow-y-auto h-full p-4 space-y-3">
-      {/* Company Info */}
+      {/* Tabs */}
       {state.company && (
+        <div className="flex gap-2 mb-3">
+          <button
+            onClick={() => setActiveTab('overview')}
+            className={`px-3 py-1 rounded text-xs font-semibold transition ${activeTab === 'overview' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+          >
+            📊 Компания
+          </button>
+          <button
+            onClick={() => setActiveTab('competitors')}
+            className={`px-3 py-1 rounded text-xs font-semibold transition ${activeTab === 'competitors' ? 'bg-red-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+          >
+            ⚔️ Конкуренты
+          </button>
+        </div>
+      )}
+
+      {/* Company Info */}
+      {state.company && activeTab === 'overview' && (
         <div className="bg-gradient-to-r from-blue-900 to-blue-800 p-4 rounded-lg border border-blue-700 space-y-3">
           <div className="text-sm font-semibold mb-2">💼 {state.company.name}</div>
           <div className="space-y-1 text-xs text-gray-300">
@@ -123,8 +159,8 @@ export default function BusinessPanel({ state }: { state: GameState }) {
                 placeholder="Сумма инвестирования"
               />
               <button
-                onClick={investInCompany}
-                disabled={state.money < parseInt(investAmount, 10) || isNaN(parseInt(investAmount, 10))}
+                onClick={() => investInCompany()}
+                disabled={state.money < (parseInt(investAmount, 10) || 0)}
                 className="w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-700 text-white py-2 rounded text-sm font-semibold transition"
               >
                 💸 Инвестировать
@@ -141,7 +177,39 @@ export default function BusinessPanel({ state }: { state: GameState }) {
       )}
 
       {/* Create Company */}
-      {!state.company && (
+      {/* Competitors Tab */}
+      {state.company && activeTab === 'competitors' && (
+        <div className="space-y-2">
+          <div className="bg-red-900/30 p-3 rounded border border-red-700 text-xs">
+            <div className="font-semibold mb-2">⚔️ Конкуренты на рынке:</div>
+            {(state.company.competitors || []).map((comp: any) => (
+              <div key={comp.id} className="mb-2 p-2 bg-gray-800 rounded text-xs">
+                <div className="flex justify-between">
+                  <span className="font-semibold">{comp.name}</span>
+                  <span className="text-yellow-300">${Math.round(comp.capital)}</span>
+                </div>
+                <div className="text-gray-400 text-xs mt-1">
+                  Цена: ${comp.price} | Доля рынка: {comp.marketShare}%
+                </div>
+                <div className="w-full bg-gray-700 rounded-full h-1 mt-1">
+                  <div
+                    className="bg-red-500 h-1 rounded-full"
+                    style={{ width: `${Math.min(comp.marketShare, 100)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+            <div className="mt-3 p-2 bg-blue-900/30 rounded border border-blue-700 text-xs">
+              <div>🏢 Твоя компания:</div>
+              <div className="text-yellow-300">Капитал: ${Math.round(state.company.capital)}</div>
+              <div className="text-blue-300">Цена товара: ${state.company.price || 100}</div>
+              <div className="text-green-300">Доля рынка: {state.company.marketShare || 25}%</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!state.company && activeTab !== 'competitors' && (
         <div>
           <div className="text-sm font-semibold mb-2">🏢 Создать компанию:</div>
           <div className="space-y-2">
