@@ -66,7 +66,7 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
         <div className="p-2 space-y-2">
           {categories.map(cat => {
             const isExpanded = expandedCategory === cat.id;
-            const catActions = actions.filter(a => a.category === cat.id && a.category !== 'shop');
+            const catActions = actions.filter(a => a.category === cat.id);
             if (catActions.length === 0) return null;
 
             return (

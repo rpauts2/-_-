@@ -21,6 +21,7 @@ import StoryPanel from './panels/StoryPanel';
 import EnemiesPanel from './panels/EnemiesPanel';
 import FactionsPanel from './panels/FactionsPanel';
 import AchievementsPanel from './panels/AchievementsPanel';
+import OffersPanel from './panels/OffersPanel';
 import RandomEventModalMobile from './RandomEventModalMobile';
 import ConflictModalMobile from './ConflictModalMobile';
 import { randomEvents, conflictEvents } from '@/lib/game-data';
@@ -29,6 +30,7 @@ import type { RandomEvent, ConflictEvent } from '@/lib/types';
 const TABS = [
   { id: 'story', label: '📖 Сюжет', icon: '📖' },
   { id: 'stats', label: '📊 Статус', icon: '📊' },
+  { id: 'offers', label: '🎯 Офферы', icon: '🎯' },
   { id: 'actions', label: '⚡ Действия', icon: '⚡' },
   { id: 'jobs', label: '💼 Работа', icon: '💼' },
   { id: 'skills', label: '🎯 Навыки', icon: '🎯' },
@@ -180,6 +182,7 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
       <div className="flex-1 overflow-hidden">
         {activeTab === 'story' && <StoryPanel state={gameState} />}
         {activeTab === 'stats' && <StatsPanel state={gameState} />}
+        {activeTab === 'offers' && <OffersPanel state={gameState} />}
         {activeTab === 'actions' && <ExpandedActionsPanel state={gameState} onNextDay={nextDay} />}
         {activeTab === 'jobs' && <JobsPanel state={gameState} />}
         {activeTab === 'skills' && <SkillsPanel state={gameState} />}

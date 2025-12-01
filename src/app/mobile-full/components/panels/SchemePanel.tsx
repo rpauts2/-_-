@@ -24,7 +24,8 @@ export default function SchemePanel({ state }: { state: GameState }) {
       (schemeId === 'tax_fraud' && state.intelligence.level >= 10);
 
     if (!canStart) {
-      addLog(`❌ Недостаточно навыков! ${scheme.req}`);
+      const reqText = schemeId === 'ponzi' ? 'Харизма >= 10' : 'Интеллект >= 10';
+      addLog(`❌ Недостаточно навыков! ${reqText}`);
       return;
     }
 
