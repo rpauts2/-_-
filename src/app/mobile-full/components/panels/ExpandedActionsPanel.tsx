@@ -7,14 +7,21 @@ import { actions, jobs } from '@/lib/game-data';
 
 type CategoryType = 'resource' | 'needs' | 'social' | 'shop' | 'leisure' | 'business' | 'all';
 
-// Все социальные действия дают XP - для прокачки навыков!
-
 export default function ExpandedActionsPanel({ state, onNextDay }: { state: GameState; onNextDay: () => void }) {
   const { setGameState, addLog, addXP, nextDay } = useGameStore();
-  const [category, setCategory] = useState<CategoryType>('resource');
+  const [expandedCategory, setExpandedCategory] = useState<CategoryType | null>('resource');
 
-  const filteredActions = actions.filter(a => 
-    category === 'all' ? true : a.category === category
+  const categories: { id: CategoryType; label: string; emoji: string }[] = [
+    { id: 'resource', label: 'Заработок', emoji: '💰' },
+    { id: 'social', label: 'Социальные', emoji: '💬' },
+    { id: 'needs', label: 'Нужды', emoji: '🍔' },
+    { id: 'shop', label: 'Магазин', emoji: '🛍️' },
+    { id: 'leisure', label: 'Досуг', emoji: '🎮' },
+    { id: 'business', label: 'Бизнес', emoji: '🏢' },
+  ];
+
+  const filteredActions = expandedCategory === null ? actions : actions.filter(a => 
+    a.category === expandedCategory
   );
 
   const executeAction = (action: GameAction) => {
@@ -73,43 +80,32 @@ export default function ExpandedActionsPanel({ state, onNextDay }: { state: Game
   };
 
   const handleNextDay = () => {
-    console.log('[BUTTON] Кнопка нажата! Вызов nextDay()');
     nextDay();
   };
 
-  const categories: { id: CategoryType; label: string; emoji: string }[] = [
-    { id: 'resource', label: 'Заработок', emoji: '💰' },
-    { id: 'social', label: 'Социальные', emoji: '💬' },
-    { id: 'needs', label: 'Нужды', emoji: '🍔' },
-    { id: 'all', label: 'Все', emoji: '⭐' },
-  ];
-
   return (
     <div className="overflow-y-auto h-full p-3 flex flex-col">
-      {/* Info */}
+      {/* ИНФО */}
       <div className="mb-2 p-2 bg-blue-900/50 rounded text-xs">
-        Действий: <span className="font-bold">{state.actionsUsedToday}/5</span> | Деньги: <span className="font-bold">${Math.round(state.money)}</span>
+        Действий: <span className="font-bold">{state.actionsUsedToday}/5</span> | 💰 <span className="font-bold">${Math.round(state.money)}</span>
       </div>
 
-      {/* Category Tabs */}
-      <div className="flex gap-1 mb-3 overflow-x-auto pb-1">
+      {/* КАТЕГОРИИ С ВЫПАДАЮЩИМ МЕНЮ */}
+      <div className="space-y-1 mb-3">
         {categories.map(cat => (
           <button
             key={cat.id}
-            onClick={() => setCategory(cat.id)}
-            className={`px-2 py-1 rounded text-xs font-semibold whitespace-nowrap transition ${
-              category === cat.id
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-            }`}
+            onClick={() => setExpandedCategory(expandedCategory === cat.id ? null : cat.id)}
+            className="w-full flex justify-between items-center p-2 bg-gray-800 hover:bg-gray-700 rounded border border-gray-700 text-white text-sm font-semibold transition"
           >
-            {cat.emoji} {cat.label}
+            <span>{cat.emoji} {cat.label}</span>
+            <span>{expandedCategory === cat.id ? '▼' : '▶'}</span>
           </button>
         ))}
       </div>
 
       {/* Actions Grid */}
-      <div className="grid grid-cols-2 gap-1 mb-3 flex-1 overflow-y-auto">
+      <div className="grid grid-cols-3 gap-1 mb-3 flex-1 overflow-y-auto">
         {filteredActions.map(action => {
           const canExecute = action.requirementsMet(state, action);
           return (
