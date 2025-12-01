@@ -7,7 +7,6 @@ import ExpandedActionsPanel from './panels/ExpandedActionsPanel';
 import JobsPanel from './panels/JobsPanel';
 import SkillsPanel from './panels/SkillsPanel';
 import LogPanel from './panels/LogPanel';
-import EventsAndConflictPanel from './panels/EventsAndConflictPanel';
 import InventoryPanel from './panels/InventoryPanel';
 import ShopPanel from './panels/ShopPanel';
 import CharactersPanel from './panels/CharactersPanel';
@@ -34,7 +33,6 @@ const TABS = [
   { id: 'stats', label: '📊 Статус', icon: '📊' },
   { id: 'actions', label: '⚡ Действия', icon: '⚡' },
   { id: 'jobs', label: '💼 Работа', icon: '💼' },
-  { id: 'events', label: '🎲 События & ⚔️ Конфликты', icon: '🎲' },
   { id: 'skills', label: '🎯 Навыки', icon: '🎯' },
   { id: 'inventory', label: '📦 Инвентарь', icon: '📦' },
   { id: 'shop', label: '🛒 Магазин', icon: '🛒' },
@@ -51,7 +49,7 @@ const TABS = [
   { id: 'achievements', label: '🏆 Достижения', icon: '🏆' },
   { id: 'goals', label: '🎯 Цели', icon: '🎯' },
   { id: 'map', label: '🗺️ Карта', icon: '🗺️' },
-  { id: 'log', label: '📝 Лог', icon: '📝' },
+  { id: 'log', label: '📜 История жизни', icon: '📜' },
 ];
 
 export default function GameUI({ onQuit }: { onQuit: () => void }) {
@@ -188,7 +186,6 @@ export default function GameUI({ onQuit }: { onQuit: () => void }) {
         {activeTab === 'stats' && <StatsPanel state={gameState} />}
         {activeTab === 'actions' && <ExpandedActionsPanel state={gameState} onNextDay={nextDay} />}
         {activeTab === 'jobs' && <JobsPanel state={gameState} />}
-        {activeTab === 'events' && <EventsAndConflictPanel state={gameState} />}
         {activeTab === 'skills' && <SkillsPanel state={gameState} />}
         {activeTab === 'inventory' && <InventoryPanel state={gameState} />}
         {activeTab === 'shop' && <ShopPanel state={gameState} />}
