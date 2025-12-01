@@ -23,13 +23,15 @@ const sectors = Object.values(businessSectors).map(s => ({
 export default function BusinessPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
   const [investAmount, setInvestAmount] = useState('10000');
-  const [activeTab, setActiveTab] = useState<'overview' | 'competitors' | 'prices' | 'employees' | 'loans' | 'analytics' | 'marketing' | 'branches'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'competitors' | 'prices' | 'employees' | 'loans' | 'analytics' | 'marketing' | 'branches' | 'research' | 'ipo' | 'insurance'>('overview');
   const [priceValue, setPriceValue] = useState(state.company?.price || 100);
   const [hireCount, setHireCount] = useState('1');
   const [loanAmount, setLoanAmount] = useState('10000');
   const [analyticsSpend, setAnalyticsSpend] = useState('5000');
   const [marketingSpend, setMarketingSpend] = useState('10000');
   const [branchCount, setBranchCount] = useState('1');
+  const [rdSpend, setRdSpend] = useState('50000');
+  const [insuranceMonthly, setInsuranceMonthly] = useState('20000');
 
   const createCompany = (sectorId: string) => {
     const sector = sectors.find(s => s.id === sectorId);
@@ -320,6 +322,73 @@ export default function BusinessPanel({ state }: { state: GameState }) {
     addLog(`🏢 Открыл ${count} новых филиалов! +${count * 5}% к доходу в день.`);
   };
 
+  const investInRD = () => {
+    if (!state.company) return;
+    const cost = parseInt(rdSpend, 10);
+    if (isNaN(cost) || cost <= 0 || cost < 10000) return;
+    if (state.money < cost) {
+      addLog(`❌ Недостаточно денег! Нужно $${cost}`);
+      return;
+    }
+
+    const newCompany = {
+      ...state.company,
+      rdLevel: (state.company.rdLevel || 0) + 1
+    };
+
+    setGameState({
+      company: newCompany,
+      money: state.money - cost
+    });
+
+    addLog(`🔬 Инвестировал в R&D (уровень ${(state.company.rdLevel || 0) + 1})! +3% бонус к прибыли.`);
+  };
+
+  const doIPO = () => {
+    if (!state.company || state.company.isIPO) return;
+    if ((state.company.capital || 0) < 1000000) {
+      addLog(`❌ Нужен капитал минимум $1,000,000!`);
+      return;
+    }
+
+    const ipoProceed = Math.round((state.company.capital || 0) * 0.5);
+    const newCompany = {
+      ...state.company,
+      isIPO: true,
+      ipoShares: 20,
+      ipoMarketPrice: 100
+    };
+
+    setGameState({
+      company: newCompany,
+      money: state.money + ipoProceed
+    });
+
+    addLog(`💰 IPO УСПЕШНО! Компания стала публичной! Получил $${ipoProceed}! Потерял 20% контроля.`);
+  };
+
+  const buyInsurance = () => {
+    if (!state.company) return;
+    const cost = parseInt(insuranceMonthly, 10);
+    if (isNaN(cost) || cost <= 0 || cost < 10000) return;
+    if (state.money < cost) {
+      addLog(`❌ Недостаточно денег! Нужно $${cost}`);
+      return;
+    }
+
+    const newCompany = {
+      ...state.company,
+      insuranceActive: true
+    };
+
+    setGameState({
+      company: newCompany,
+      money: state.money - cost
+    });
+
+    addLog(`🛡️ Страховка активирована на месяц! -20% урон от рыночных событий.`);
+  };
+
   return (
     <div className="overflow-y-auto h-full p-4 space-y-3">
       {/* Tabs */}
@@ -372,6 +441,24 @@ export default function BusinessPanel({ state }: { state: GameState }) {
             className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'branches' ? 'bg-emerald-600 text-white' : 'bg-gray-700 text-gray-300'}`}
           >
             🏢 Филиалы
+          </button>
+          <button
+            onClick={() => setActiveTab('research')}
+            className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'research' ? 'bg-violet-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+          >
+            🔬 R&D
+          </button>
+          <button
+            onClick={() => setActiveTab('ipo')}
+            className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'ipo' ? 'bg-yellow-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+          >
+            💰 IPO
+          </button>
+          <button
+            onClick={() => setActiveTab('insurance')}
+            className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'insurance' ? 'bg-red-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+          >
+            🛡️ Страховка
           </button>
         </div>
       )}
@@ -657,6 +744,136 @@ export default function BusinessPanel({ state }: { state: GameState }) {
                 • Каждый филиал даёт +5% к дневному доходу
                 • Автоматически работают и генерируют доход
                 • Стартовое количество: 1 филиал (головной офис)
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* R&D Tab */}
+      {state.company && activeTab === 'research' && (
+        <div className="space-y-2">
+          <div className="bg-violet-900/30 p-3 rounded border border-violet-700 text-xs">
+            <div className="font-semibold mb-3">🔬 Исследования и разработки:</div>
+            <div className="bg-gray-800 p-2 rounded mb-3">
+              <div className="text-blue-300">📊 Уровень R&D: {state.company.rdLevel || 0}</div>
+              <div className="text-green-300">✅ Бонус к прибыли: +{(state.company.rdLevel || 0) * 3}%</div>
+            </div>
+            
+            <div className="space-y-2">
+              <input
+                type="number"
+                value={rdSpend}
+                onChange={(e) => setRdSpend(e.target.value)}
+                min="10000"
+                className="w-full px-2 py-1 bg-gray-700 border border-gray-600 rounded text-white text-xs"
+                placeholder="Инвестиция"
+              />
+              <button
+                onClick={investInRD}
+                disabled={state.money < parseInt(rdSpend, 10)}
+                className="w-full bg-violet-600 hover:bg-violet-700 disabled:bg-gray-700 text-white py-2 rounded text-xs font-semibold transition"
+              >
+                🔬 Инвестировать (${parseInt(rdSpend, 10)})
+              </button>
+            </div>
+
+            <div className="mt-3 p-2 bg-blue-900/30 rounded border border-blue-700 text-xs">
+              <div className="font-semibold mb-1">💡 Эффект:</div>
+              <div className="text-gray-300">
+                • Каждый уровень R&D +3% к прибыли
+                • Улучшает качество продукта
+                • Помогает конкурировать
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* IPO Tab */}
+      {state.company && activeTab === 'ipo' && (
+        <div className="space-y-2">
+          <div className="bg-yellow-900/30 p-3 rounded border border-yellow-700 text-xs">
+            <div className="font-semibold mb-3">💰 Выход на IPO:</div>
+            <div className="bg-gray-800 p-2 rounded mb-3">
+              {state.company.isIPO ? (
+                <>
+                  <div className="text-green-300">✅ Компания публична!</div>
+                  <div className="text-blue-300">📊 Доля инвесторов: 20%</div>
+                  <div className="text-yellow-300">💵 Цена акции: $100</div>
+                </>
+              ) : (
+                <>
+                  <div className="text-yellow-300">📈 Требования для IPO:</div>
+                  <div className={`text-${(state.company.capital || 0) >= 1000000 ? 'green' : 'red'}-300`}>
+                    {(state.company.capital || 0) >= 1000000 ? '✅' : '❌'} Капитал $1M+ (текущий: ${Math.round((state.company.capital || 0) / 1000000)}M)
+                  </div>
+                </>
+              )}
+            </div>
+            
+            {!state.company.isIPO && (state.company.capital || 0) >= 1000000 && (
+              <button
+                onClick={doIPO}
+                className="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-2 rounded text-xs font-semibold transition"
+              >
+                💰 Сделать IPO! Получу ~${Math.round((state.company.capital || 0) * 0.5)}
+              </button>
+            )}
+
+            <div className="mt-3 p-2 bg-blue-900/30 rounded border border-blue-700 text-xs">
+              <div className="font-semibold mb-1">💡 Эффект IPO:</div>
+              <div className="text-gray-300">
+                • Получишь деньги (50% от капитала)
+                • Потеряешь 20% контроля
+                • Акции будут торговаться на бирже
+                • Можно купить их обратно
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Insurance Tab */}
+      {state.company && activeTab === 'insurance' && (
+        <div className="space-y-2">
+          <div className="bg-red-900/30 p-3 rounded border border-red-700 text-xs">
+            <div className="font-semibold mb-3">🛡️ Страховка:</div>
+            <div className="bg-gray-800 p-2 rounded mb-3">
+              {state.company.insuranceActive ? (
+                <div className="text-green-300">✅ Страховка активна! -20% урон от событий</div>
+              ) : (
+                <div className="text-yellow-300">❌ Страховка не активна</div>
+              )}
+            </div>
+            
+            {!state.company.insuranceActive && (
+              <div className="space-y-2">
+                <input
+                  type="number"
+                  value={insuranceMonthly}
+                  onChange={(e) => setInsuranceMonthly(e.target.value)}
+                  min="10000"
+                  className="w-full px-2 py-1 bg-gray-700 border border-gray-600 rounded text-white text-xs"
+                  placeholder="Месячный взнос"
+                />
+                <button
+                  onClick={buyInsurance}
+                  disabled={state.money < parseInt(insuranceMonthly, 10)}
+                  className="w-full bg-red-600 hover:bg-red-700 disabled:bg-gray-700 text-white py-2 rounded text-xs font-semibold transition"
+                >
+                  🛡️ Купить (${parseInt(insuranceMonthly, 10)}/месяц)
+                </button>
+              </div>
+            )}
+
+            <div className="mt-3 p-2 bg-blue-900/30 rounded border border-blue-700 text-xs">
+              <div className="font-semibold mb-1">💡 Защита:</div>
+              <div className="text-gray-300">
+                • -20% урон от рыночных событий
+                • Если рынок упадёт на -25%, ты теряешь -20%
+                • Страховка держится месяц (30 дней)
+                • Хорошо для стабильности
               </div>
             </div>
           </div>

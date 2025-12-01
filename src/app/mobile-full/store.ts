@@ -151,13 +151,14 @@ export const useGameStore = create<GameStore>()(
           
           newState.company.marketShare = playerMarketShare;
 
-          // ПРИБЫЛЬ = капитал × 0.05 × цена_мультипликатор × доля_рынка × бонус_сотрудников × бонус_филиалов
+          // ПРИБЫЛЬ = капитал × 0.05 × цена × доля × сотрудники × филиалы × маркетинг × R&D
           const priceMultiplier = playerPrice / 100;
           const marketShareMultiplier = playerMarketShare / 25;
-          const employeeBonus = 1 + (((newState.company.employees || 1) - 1) * 0.1); // каждый сотрудник +10%
-          const branchBonus = 1 + (((newState.company.branches || 1) - 1) * 0.05); // каждый филиал +5%
-          const marketingBonus = (newState.company.marketingDaysLeft || 0) > 0 ? 1.08 : 1; // маркетинг +8%
-          const profit = Math.round(newState.company.capital * 0.05 * priceMultiplier * marketShareMultiplier * employeeBonus * branchBonus * marketingBonus);
+          const employeeBonus = 1 + (((newState.company.employees || 1) - 1) * 0.1);
+          const branchBonus = 1 + (((newState.company.branches || 1) - 1) * 0.05);
+          const marketingBonus = (newState.company.marketingDaysLeft || 0) > 0 ? 1.08 : 1;
+          const rdBonus = 1 + ((newState.company.rdLevel || 0) * 0.03);
+          const profit = Math.round(newState.company.capital * 0.05 * priceMultiplier * marketShareMultiplier * employeeBonus * branchBonus * marketingBonus * rdBonus);
           
           // Зарплата сотрудников
           const employeeSalary = (newState.company.employeeSalaryPerDay || 0);
@@ -203,7 +204,12 @@ export const useGameStore = create<GameStore>()(
             }
             
             if (isAffected) {
-              const capitalChange = Math.round(newState.company.capital * event.effect);
+              let capitalChange = Math.round(newState.company.capital * event.effect);
+              // СТРАХОВКА СНИЖАЕТ УРОН НА 20%
+              if (newState.company.insuranceActive) {
+                capitalChange = Math.round(capitalChange * 0.8);
+                logs.push(`День ${newState.day}: 🛡️ Страховка активна! Урон снижен на 20%`);
+              }
               newState.company.capital = Math.max(0, newState.company.capital + capitalChange);
               logs.push(`День ${newState.day}: 📊 ${event.text} Капитал: ${capitalChange >= 0 ? '+' : ''}$${capitalChange}`);
             }

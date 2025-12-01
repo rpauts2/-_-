@@ -211,6 +211,10 @@ export interface Company {
     marketingBudget?: number;
     marketingDaysLeft?: number;
     analyticsLevel?: number;
+    rdLevel?: number;
+    insuranceActive?: boolean;
+    ipoShares?: number;
+    ipoMarketPrice?: number;
 }
 
 export interface BusinessSector {
