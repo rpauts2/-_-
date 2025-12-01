@@ -150,12 +150,21 @@ export const useGameStore = create<GameStore>()(
           
           newState.company.marketShare = playerMarketShare;
 
-          // ПРИБЫЛЬ = капитал × 0.05 × цена_мультипликатор × доля_рынка
+          // ПРИБЫЛЬ = капитал × 0.05 × цена_мультипликатор × доля_рынка × бонус_сотрудников
           const priceMultiplier = playerPrice / 100;
           const marketShareMultiplier = playerMarketShare / 25;
-          const profit = Math.round(newState.company.capital * 0.05 * priceMultiplier * marketShareMultiplier);
+          const employeeBonus = 1 + (((newState.company.employees || 1) - 1) * 0.1); // каждый сотрудник +10%
+          const profit = Math.round(newState.company.capital * 0.05 * priceMultiplier * marketShareMultiplier * employeeBonus);
+          
+          // Зарплата сотрудников
+          const employeeSalary = (newState.company.employeeSalaryPerDay || 0);
+          newState.money = Math.max(0, newState.money - employeeSalary);
+          if (employeeSalary > 0) {
+            logs.push(`День ${newState.day}: 💸 Выплатил зарплату сотрудникам: -$${employeeSalary}`);
+          }
+          
           newState.accumulatedProfit = newState.accumulatedProfit + profit;
-          logs.push(`День ${newState.day}: 💰 Бизнес принес $${profit} (доля: ${playerMarketShare}%, цена: $${playerPrice})`);
+          logs.push(`День ${newState.day}: 💰 Бизнес принес $${profit} (доля: ${playerMarketShare}%, сотрудников: ${newState.company.employees || 1})`);
         } else {
           const profit = 0;
           newState.accumulatedProfit = newState.accumulatedProfit + profit;

@@ -203,6 +203,8 @@ export interface Company {
         marketShare: number;
         playerOwnershipPercent?: number;
     }>;
+    employees?: number;
+    employeeSalaryPerDay?: number;
 }
 
 export interface BusinessSector {

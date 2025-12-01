@@ -23,8 +23,9 @@ const sectors = Object.values(businessSectors).map(s => ({
 export default function BusinessPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
   const [investAmount, setInvestAmount] = useState('10000');
-  const [activeTab, setActiveTab] = useState<'overview' | 'competitors' | 'prices'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'competitors' | 'prices' | 'employees'>('overview');
   const [priceValue, setPriceValue] = useState(state.company?.price || 100);
+  const [hireCount, setHireCount] = useState('1');
 
   const createCompany = (sectorId: string) => {
     const sector = sectors.find(s => s.id === sectorId);
@@ -168,6 +169,34 @@ export default function BusinessPanel({ state }: { state: GameState }) {
     addLog(`🏆 ПОГЛОТИЛ компанию ${competitor.name}! Получил $${Math.round(competitor.capital)} активов!`);
   };
 
+  const hireEmployees = () => {
+    if (!state.company) return;
+    const count = parseInt(hireCount, 10);
+    if (isNaN(count) || count <= 0) return;
+    
+    const costPerEmployee = 500;
+    const totalCost = costPerEmployee * count;
+    
+    if (state.money < totalCost) {
+      addLog(`❌ Недостаточно денег! Нужно $${totalCost}`);
+      return;
+    }
+
+    const currentEmployees = state.company.employees || 1;
+    const newCompany = {
+      ...state.company,
+      employees: currentEmployees + count,
+      employeeSalaryPerDay: (state.company.employeeSalaryPerDay || 0) + (100 * count)
+    };
+
+    setGameState({
+      company: newCompany,
+      money: state.money - totalCost
+    });
+
+    addLog(`👥 Нанял ${count} сотрудников за $${totalCost}! Зарплата: $${100 * count}/день`);
+  };
+
   return (
     <div className="overflow-y-auto h-full p-4 space-y-3">
       {/* Tabs */}
@@ -190,6 +219,12 @@ export default function BusinessPanel({ state }: { state: GameState }) {
             className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'prices' ? 'bg-green-600 text-white' : 'bg-gray-700 text-gray-300'}`}
           >
             💵 Цены
+          </button>
+          <button
+            onClick={() => setActiveTab('employees')}
+            className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'employees' ? 'bg-purple-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+          >
+            👥 Сотрудники
           </button>
         </div>
       )}
@@ -292,6 +327,50 @@ export default function BusinessPanel({ state }: { state: GameState }) {
                     </div>
                   ))}
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Employees Tab */}
+      {state.company && activeTab === 'employees' && (
+        <div className="space-y-2">
+          <div className="bg-purple-900/30 p-3 rounded border border-purple-700 text-xs">
+            <div className="font-semibold mb-3">👥 Управление сотрудниками:</div>
+            <div className="bg-gray-800 p-2 rounded mb-3 space-y-1">
+              <div className="text-yellow-300">🎯 Текущие сотрудники: {state.company.employees || 1}</div>
+              <div className="text-green-300">💰 Зарплата/день: ${state.company.employeeSalaryPerDay || 0}</div>
+              <div className="text-blue-300">📈 Бонус к прибыли: +{((state.company.employees || 1) - 1) * 10}%</div>
+            </div>
+            
+            <div className="space-y-2">
+              <div className="text-gray-300">
+                Нанять сотрудников: $500 за каждого
+              </div>
+              <input
+                type="number"
+                value={hireCount}
+                onChange={(e) => setHireCount(e.target.value)}
+                min="1"
+                className="w-full px-2 py-1 bg-gray-700 border border-gray-600 rounded text-white text-xs"
+                placeholder="Количество"
+              />
+              <button
+                onClick={hireEmployees}
+                disabled={state.money < (parseInt(hireCount, 10) || 0) * 500}
+                className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-700 text-white py-2 rounded text-xs font-semibold transition"
+              >
+                👥 Нанять ({parseInt(hireCount, 10) * 500} $)
+              </button>
+            </div>
+            
+            <div className="mt-3 p-2 bg-blue-900/30 rounded border border-blue-700 text-xs">
+              <div className="font-semibold mb-1">💡 Эффект сотрудников:</div>
+              <div className="text-gray-300">
+                • Каждый даёт +10% бонус к прибыли
+                • Потребляют $100 в день зарплату
+                • Больше сотрудников = выше доход!
               </div>
             </div>
           </div>
