@@ -207,6 +207,10 @@ export interface Company {
     employeeSalaryPerDay?: number;
     bankLoan?: number;
     bankLoanDebt?: number;
+    branches?: number;
+    marketingBudget?: number;
+    marketingDaysLeft?: number;
+    analyticsLevel?: number;
 }
 
 export interface BusinessSector {

@@ -151,11 +151,13 @@ export const useGameStore = create<GameStore>()(
           
           newState.company.marketShare = playerMarketShare;
 
-          // ПРИБЫЛЬ = капитал × 0.05 × цена_мультипликатор × доля_рынка × бонус_сотрудников
+          // ПРИБЫЛЬ = капитал × 0.05 × цена_мультипликатор × доля_рынка × бонус_сотрудников × бонус_филиалов
           const priceMultiplier = playerPrice / 100;
           const marketShareMultiplier = playerMarketShare / 25;
           const employeeBonus = 1 + (((newState.company.employees || 1) - 1) * 0.1); // каждый сотрудник +10%
-          const profit = Math.round(newState.company.capital * 0.05 * priceMultiplier * marketShareMultiplier * employeeBonus);
+          const branchBonus = 1 + (((newState.company.branches || 1) - 1) * 0.05); // каждый филиал +5%
+          const marketingBonus = (newState.company.marketingDaysLeft || 0) > 0 ? 1.08 : 1; // маркетинг +8%
+          const profit = Math.round(newState.company.capital * 0.05 * priceMultiplier * marketShareMultiplier * employeeBonus * branchBonus * marketingBonus);
           
           // Зарплата сотрудников
           const employeeSalary = (newState.company.employeeSalaryPerDay || 0);
@@ -173,7 +175,20 @@ export const useGameStore = create<GameStore>()(
           }
           
           newState.accumulatedProfit = newState.accumulatedProfit + profit;
-          logs.push(`День ${newState.day}: 💰 Бизнес принес $${profit} (доля: ${playerMarketShare}%, сотрудников: ${newState.company.employees || 1})`);
+          logs.push(`День ${newState.day}: 💰 Бизнес принес $${profit} (доля: ${playerMarketShare}%, филиалы: ${newState.company.branches || 1}, реклама: ${(newState.company.marketingDaysLeft || 0) > 0 ? '✅' : '❌'})`);
+          
+          // Уменьшаем дни маркетинга
+          if ((newState.company.marketingDaysLeft || 0) > 0) {
+            newState.company.marketingDaysLeft = (newState.company.marketingDaysLeft || 0) - 1;
+            
+            // Маркетинг добавляет долю рынка
+            const marketingBoost = 5 + Math.random() * 5;
+            newState.company.marketShare = Math.min(40, (newState.company.marketShare || 25) + marketingBoost / 100);
+            
+            if ((newState.company.marketingDaysLeft || 0) === 0) {
+              logs.push(`День ${newState.day}: 📢 Рекламная кампания завершена!`);
+            }
+          }
           
           // РЫНОЧНЫЕ СОБЫТИЯ (раз в 2-5 дней)
           if (newState.day - (newState.lastMarketEventDay || 0) >= (Math.random() > 0.5 ? 2 : 4) && Math.random() < 0.6) {

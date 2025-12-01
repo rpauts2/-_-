@@ -23,10 +23,13 @@ const sectors = Object.values(businessSectors).map(s => ({
 export default function BusinessPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
   const [investAmount, setInvestAmount] = useState('10000');
-  const [activeTab, setActiveTab] = useState<'overview' | 'competitors' | 'prices' | 'employees' | 'loans'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'competitors' | 'prices' | 'employees' | 'loans' | 'analytics' | 'marketing' | 'branches'>('overview');
   const [priceValue, setPriceValue] = useState(state.company?.price || 100);
   const [hireCount, setHireCount] = useState('1');
   const [loanAmount, setLoanAmount] = useState('10000');
+  const [analyticsSpend, setAnalyticsSpend] = useState('5000');
+  const [marketingSpend, setMarketingSpend] = useState('10000');
+  const [branchCount, setBranchCount] = useState('1');
 
   const createCompany = (sectorId: string) => {
     const sector = sectors.find(s => s.id === sectorId);
@@ -246,6 +249,77 @@ export default function BusinessPanel({ state }: { state: GameState }) {
     addLog(`✅ Погасил кредит: $${Math.round(debt)}! Свободен от долга!`);
   };
 
+  const buyAnalytics = () => {
+    if (!state.company) return;
+    const cost = parseInt(analyticsSpend, 10);
+    if (isNaN(cost) || cost <= 0 || cost < 5000) return;
+    if (state.money < cost) {
+      addLog(`❌ Недостаточно денег! Нужно $${cost}`);
+      return;
+    }
+
+    const newCompany = {
+      ...state.company,
+      analyticsLevel: (state.company.analyticsLevel || 0) + 1
+    };
+
+    setGameState({
+      company: newCompany,
+      money: state.money - cost
+    });
+
+    addLog(`📊 Купил аналитику (уровень ${(state.company.analyticsLevel || 0) + 1})! Теперь видна информация о конкурентах.`);
+  };
+
+  const startMarketing = () => {
+    if (!state.company) return;
+    const cost = parseInt(marketingSpend, 10);
+    if (isNaN(cost) || cost <= 0 || cost < 5000) return;
+    if (state.money < cost) {
+      addLog(`❌ Недостаточно денег! Нужно $${cost}`);
+      return;
+    }
+
+    const newCompany = {
+      ...state.company,
+      marketingBudget: (state.company.marketingBudget || 0) + cost,
+      marketingDaysLeft: (state.company.marketingDaysLeft || 0) + 7
+    };
+
+    setGameState({
+      company: newCompany,
+      money: state.money - cost
+    });
+
+    addLog(`📢 Запустил рекламную кампанию на 7 дней! +5-10% к доле рынка в день.`);
+  };
+
+  const openBranch = () => {
+    if (!state.company) return;
+    const count = parseInt(branchCount, 10);
+    if (isNaN(count) || count <= 0) return;
+    
+    const costPerBranch = 50000;
+    const totalCost = costPerBranch * count;
+    
+    if (state.money < totalCost) {
+      addLog(`❌ Недостаточно денег! Нужно $${totalCost}`);
+      return;
+    }
+
+    const newCompany = {
+      ...state.company,
+      branches: (state.company.branches || 1) + count
+    };
+
+    setGameState({
+      company: newCompany,
+      money: state.money - totalCost
+    });
+
+    addLog(`🏢 Открыл ${count} новых филиалов! +${count * 5}% к доходу в день.`);
+  };
+
   return (
     <div className="overflow-y-auto h-full p-4 space-y-3">
       {/* Tabs */}
@@ -280,6 +354,24 @@ export default function BusinessPanel({ state }: { state: GameState }) {
             className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'loans' ? 'bg-orange-600 text-white' : 'bg-gray-700 text-gray-300'}`}
           >
             🏦 Финансы
+          </button>
+          <button
+            onClick={() => setActiveTab('analytics')}
+            className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'analytics' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+          >
+            📊 Аналитика
+          </button>
+          <button
+            onClick={() => setActiveTab('marketing')}
+            className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'marketing' ? 'bg-pink-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+          >
+            📢 Маркетинг
+          </button>
+          <button
+            onClick={() => setActiveTab('branches')}
+            className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'branches' ? 'bg-emerald-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+          >
+            🏢 Филиалы
           </button>
         </div>
       )}
@@ -444,6 +536,127 @@ export default function BusinessPanel({ state }: { state: GameState }) {
                 • Процент: 10% в месяц (0.33% в день)
                 • Макс кредит: 2× от капитала компании
                 • Можешь взять только 1 кредит одновременно
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Analytics Tab */}
+      {state.company && activeTab === 'analytics' && (
+        <div className="space-y-2">
+          <div className="bg-blue-900/30 p-3 rounded border border-blue-700 text-xs">
+            <div className="font-semibold mb-3">📊 Аналитика конкурентов:</div>
+            <div className="bg-gray-800 p-2 rounded mb-3">
+              {(state.company.analyticsLevel || 0) > 0 ? (
+                <div className="space-y-1">
+                  <div className="text-blue-300">🔍 Уровень аналитики: {state.company.analyticsLevel}</div>
+                  <div className="text-green-300">✅ Видишь капитал конкурентов</div>
+                  <div className="text-green-300">✅ Видишь цены конкурентов</div>
+                  {(state.company.analyticsLevel || 0) >= 2 && <div className="text-green-300">✅ Видишь их стратегию</div>}
+                </div>
+              ) : (
+                <div className="text-gray-400">Купи аналитику, чтобы видеть информацию о конкурентах</div>
+              )}
+            </div>
+            
+            {(state.company.analyticsLevel || 0) < 3 && (
+              <div className="space-y-2">
+                <input
+                  type="number"
+                  value={analyticsSpend}
+                  onChange={(e) => setAnalyticsSpend(e.target.value)}
+                  min="5000"
+                  className="w-full px-2 py-1 bg-gray-700 border border-gray-600 rounded text-white text-xs"
+                  placeholder="Сумма"
+                />
+                <button
+                  onClick={buyAnalytics}
+                  disabled={state.money < parseInt(analyticsSpend, 10)}
+                  className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 text-white py-2 rounded text-xs font-semibold transition"
+                >
+                  📊 Купить аналитику (${parseInt(analyticsSpend, 10)})
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Marketing Tab */}
+      {state.company && activeTab === 'marketing' && (
+        <div className="space-y-2">
+          <div className="bg-pink-900/30 p-3 rounded border border-pink-700 text-xs">
+            <div className="font-semibold mb-3">📢 Рекламная кампания:</div>
+            <div className="bg-gray-800 p-2 rounded mb-3 space-y-1">
+              {(state.company.marketingDaysLeft || 0) > 0 ? (
+                <>
+                  <div className="text-green-300">🎬 Реклама активна!</div>
+                  <div className="text-yellow-300">📅 Осталось дней: {state.company.marketingDaysLeft}</div>
+                  <div className="text-blue-300">📈 +5-10% к доле рынка каждый день</div>
+                </>
+              ) : (
+                <div className="text-gray-400">Нет активной рекламы</div>
+              )}
+            </div>
+            
+            <div className="space-y-2">
+              <div className="text-gray-300">Запустить кампанию на 7 дней</div>
+              <input
+                type="number"
+                value={marketingSpend}
+                onChange={(e) => setMarketingSpend(e.target.value)}
+                min="5000"
+                className="w-full px-2 py-1 bg-gray-700 border border-gray-600 rounded text-white text-xs"
+                placeholder="Бюджет"
+              />
+              <button
+                onClick={startMarketing}
+                disabled={state.money < parseInt(marketingSpend, 10)}
+                className="w-full bg-pink-600 hover:bg-pink-700 disabled:bg-gray-700 text-white py-2 rounded text-xs font-semibold transition"
+              >
+                📢 Реклама (${parseInt(marketingSpend, 10)})
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Branches Tab */}
+      {state.company && activeTab === 'branches' && (
+        <div className="space-y-2">
+          <div className="bg-emerald-900/30 p-3 rounded border border-emerald-700 text-xs">
+            <div className="font-semibold mb-3">🏢 Филиалы:</div>
+            <div className="bg-gray-800 p-2 rounded mb-3 space-y-1">
+              <div className="text-yellow-300">🏢 Активные филиалы: {state.company.branches || 1}</div>
+              <div className="text-green-300">📈 Бонус к доходу: +{((state.company.branches || 1) - 1) * 5}%</div>
+              <div className="text-blue-300">💰 Стоимость: $50,000 за филиал</div>
+            </div>
+            
+            <div className="space-y-2">
+              <input
+                type="number"
+                value={branchCount}
+                onChange={(e) => setBranchCount(e.target.value)}
+                min="1"
+                className="w-full px-2 py-1 bg-gray-700 border border-gray-600 rounded text-white text-xs"
+                placeholder="Количество"
+              />
+              <button
+                onClick={openBranch}
+                disabled={state.money < (parseInt(branchCount, 10) || 0) * 50000}
+                className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-700 text-white py-2 rounded text-xs font-semibold transition"
+              >
+                🏢 Открыть ({(parseInt(branchCount, 10) || 0) * 50000} $)
+              </button>
+            </div>
+
+            <div className="mt-3 p-2 bg-blue-900/30 rounded border border-blue-700 text-xs">
+              <div className="font-semibold mb-1">💡 Эффект филиалов:</div>
+              <div className="text-gray-300">
+                • Каждый филиал даёт +5% к дневному доходу
+                • Автоматически работают и генерируют доход
+                • Стартовое количество: 1 филиал (головной офис)
               </div>
             </div>
           </div>
