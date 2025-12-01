@@ -1224,7 +1224,10 @@ export default function BusinessPanel({ state }: { state: GameState }) {
       {state.company && activeTab === 'competitors' && (
         <div className="space-y-2">
           <div className="bg-red-900/30 p-3 rounded border border-red-700">
-            <div className="font-semibold mb-3">⚔️ Конкуренты на рынке & Покупка акций:</div>
+            <div className="font-semibold mb-3">⚔️ Конкуренты на рынке & Покупка акций ({state.company.competitors?.length || 0}):</div>
+            {(!state.company.competitors || state.company.competitors.length === 0) && (
+              <div className="text-yellow-300 text-xs mb-2">⚠️ Конкуренты еще не загружены. Попробуй перезагрузить или создать новую компанию.</div>
+            )}
             {(state.company.competitors || []).map((comp: any) => {
               const costFor10 = Math.round(comp.capital * 0.1);
               const costFor5 = Math.round(comp.capital * 0.05);
