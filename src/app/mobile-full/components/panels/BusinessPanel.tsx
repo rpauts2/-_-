@@ -177,6 +177,31 @@ export default function BusinessPanel({ state }: { state: GameState }) {
     addLog(`🏆 ПОГЛОТИЛ компанию ${competitor.name}! Получил $${Math.round(competitor.capital)} активов!`);
   };
 
+  const sellCompetitorStocks = (compId: string, percent: number) => {
+    if (!state.company || !state.company.competitors) return;
+    
+    const competitor = state.company.competitors.find((c: any) => c.id === compId);
+    if (!competitor || (competitor.playerOwnershipPercent || 0) < percent) return;
+
+    const costPerPercent = competitor.capital * 0.1;
+    const totalProceeds = costPerPercent * percent;
+
+    const updatedCompetitors = state.company.competitors.map((c: any) => {
+      if (c.id === compId) {
+        const currentOwnership = c.playerOwnershipPercent || 0;
+        return { ...c, playerOwnershipPercent: Math.max(0, currentOwnership - percent) };
+      }
+      return c;
+    });
+
+    setGameState({
+      company: { ...state.company, competitors: updatedCompetitors },
+      money: state.money + totalProceeds
+    });
+
+    addLog(`📉 Продал ${percent}% акций ${competitor.name} за $${Math.round(totalProceeds)}! Осталось: ${(competitor.playerOwnershipPercent || 0) - percent}%`);
+  };
+
   const hireEmployees = () => {
     if (!state.company) return;
     const count = parseInt(hireCount, 10);
@@ -1177,9 +1202,29 @@ export default function BusinessPanel({ state }: { state: GameState }) {
                   </div>
                   
                   {(comp.playerOwnershipPercent || 0) > 0 && (
-                    <div className={`${(comp.playerOwnershipPercent || 0) >= 51 ? 'bg-yellow-900/50 border-yellow-700 text-yellow-300' : 'bg-green-900/50 border-green-700 text-green-300'} p-1.5 rounded border`}>
-                      ✅ Твои акции: {comp.playerOwnershipPercent}% | Дивиденды: ${Math.round((comp.capital * 0.05) * (comp.playerOwnershipPercent / 100))}/день
-                      {(comp.playerOwnershipPercent || 0) >= 51 && ' 🏆 МОЖЕШЬ ЗАХВАТИТЬ!'}
+                    <div className={`${(comp.playerOwnershipPercent || 0) >= 51 ? 'bg-yellow-900/50 border-yellow-700 text-yellow-300' : 'bg-green-900/50 border-green-700 text-green-300'} p-1.5 rounded border space-y-1`}>
+                      <div>
+                        ✅ Твои акции: {comp.playerOwnershipPercent}% | Дивиденды: ${Math.round((comp.capital * 0.05) * (comp.playerOwnershipPercent / 100))}/день
+                        {(comp.playerOwnershipPercent || 0) >= 51 && ' 🏆 МОЖЕШЬ ЗАХВАТИТЬ!'}
+                      </div>
+                      {(comp.playerOwnershipPercent || 0) > 0 && (
+                        <div className="flex gap-1">
+                          <button
+                            onClick={() => sellCompetitorStocks(comp.id, 5)}
+                            disabled={(comp.playerOwnershipPercent || 0) < 5}
+                            className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 text-white py-0.5 rounded text-xs font-semibold transition"
+                          >
+                            📉 Продать -5%
+                          </button>
+                          <button
+                            onClick={() => sellCompetitorStocks(comp.id, 10)}
+                            disabled={(comp.playerOwnershipPercent || 0) < 10}
+                            className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 text-white py-0.5 rounded text-xs font-semibold transition"
+                          >
+                            📉 Продать -10%
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
                   
