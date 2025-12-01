@@ -37,10 +37,24 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cacheVersion = Date.now();
+  
   return (
     <html lang="ru" className="dark" suppressHydrationWarning>
       <head>
         <script src="/service-worker-register.js" />
+        <script dangerouslySetInnerHTML={{
+          __html: `
+            document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+              if (!link.href.includes('?v=')) {
+                link.href = link.href + '?v=' + Date.now();
+              }
+            });
+          `
+        }} />
+        <meta httpEquiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+        <meta httpEquiv="Pragma" content="no-cache" />
+        <meta httpEquiv="Expires" content="0" />
       </head>
       <body className={cn("font-body antialiased", fontBody.variable, fontHeadline.variable)}>
         <Providers>
