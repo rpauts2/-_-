@@ -158,9 +158,9 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
     if (!state.itProject.inMiniGame) return;
 
     if (gameEnemies.length === 0) {
-      const newEnemies = Array.from({length: 2 + Math.random() * 2}, (_, i) => ({
+      const newEnemies = Array.from({length: 2}, (_, i) => ({
         id: i,
-        x: Math.random() * 80 + 10,
+        x: Math.random() * 60 + 20,
       }));
       setGameEnemies(newEnemies);
 
@@ -168,14 +168,14 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
         gameLoopRef.current = setInterval(() => {
           setGameEnemies((prev) =>
             prev
-              .map((e) => ({ ...e, x: e.x + 2 }))
-              .filter((e) => e.x < 110)
+              .map((e) => ({ ...e, x: e.x + 3 }))
+              .filter((e) => e.x < 105)
           );
-        }, 100);
+        }, 150);
       }
     } else {
-      // Попадание - случайно
-      if (Math.random() > 0.4) {
+      // Попадание
+      if (Math.random() > 0.35) {
         const newBugs = Math.max(0, state.itProject.miniGameBugs - 1);
         setGameState({
           itProject: {
@@ -189,7 +189,7 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
         addLog(`✅ ПОП! Ошибка уничтожена! +100 очков! Осталось: ${newBugs}`);
 
         if (newBugs === 0) {
-          addLog('🏆 ВСЕ БАГИ УНИЧТОЖЕНЫ! ПРИЛОЖЕНИЕ ГОТОВО К ЗАПУСКУ! 🚀');
+          addLog('🏆 ВСЕ БАГИ УНИЧТОЖЕНЫ! ГОТОВО К ЗАПУСКУ! 🚀');
         }
       } else {
         const newMisses = state.itProject.miniGameMisses + 1;
@@ -199,7 +199,7 @@ export default function ITBusinessPanel({ state }: { state: GameState }) {
             miniGameMisses: newMisses,
           },
         });
-        addLog(`❌ МИМО! Баг ускользнул!`);
+        addLog(`❌ МИМО!`);
       }
     }
   };
