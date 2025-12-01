@@ -22,7 +22,8 @@ const sectors = Object.values(businessSectors).map(s => ({
 export default function BusinessPanel({ state }: { state: GameState }) {
   const { setGameState, addLog } = useGameStore();
   const [investAmount, setInvestAmount] = useState('10000');
-  const [activeTab, setActiveTab] = useState<'overview' | 'competitors'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'competitors' | 'prices'>('overview');
+  const [priceValue, setPriceValue] = useState(state.company?.price || 100);
 
   const createCompany = (sectorId: string) => {
     const sector = sectors.find(s => s.id === sectorId);
@@ -108,22 +109,40 @@ export default function BusinessPanel({ state }: { state: GameState }) {
     addLog(`💰 Получил прибыль: $${Math.round(state.accumulatedProfit)}`);
   };
 
+  const changePrice = (newPrice: number) => {
+    setPriceValue(newPrice);
+    if (!state.company) return;
+    
+    const newCompany = { ...state.company, price: newPrice } as any;
+    setGameState({ company: newCompany });
+    
+    // Логирование воздействия цены на долю рынка
+    const priceEffect = newPrice < 80 ? 'выросла' : newPrice > 120 ? 'упала' : 'осталась';
+    addLog(`💵 Установил цену товара: $${newPrice} (доля рынка ${priceEffect})`);
+  };
+
   return (
     <div className="overflow-y-auto h-full p-4 space-y-3">
       {/* Tabs */}
       {state.company && (
-        <div className="flex gap-2 mb-3">
+        <div className="flex gap-2 mb-3 overflow-x-auto">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`px-3 py-1 rounded text-xs font-semibold transition ${activeTab === 'overview' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+            className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'overview' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'}`}
           >
             📊 Компания
           </button>
           <button
             onClick={() => setActiveTab('competitors')}
-            className={`px-3 py-1 rounded text-xs font-semibold transition ${activeTab === 'competitors' ? 'bg-red-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+            className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'competitors' ? 'bg-red-600 text-white' : 'bg-gray-700 text-gray-300'}`}
           >
             ⚔️ Конкуренты
+          </button>
+          <button
+            onClick={() => setActiveTab('prices')}
+            className={`px-3 py-1 rounded text-xs font-semibold transition whitespace-nowrap ${activeTab === 'prices' ? 'bg-green-600 text-white' : 'bg-gray-700 text-gray-300'}`}
+          >
+            💵 Цены
           </button>
         </div>
       )}
@@ -177,6 +196,60 @@ export default function BusinessPanel({ state }: { state: GameState }) {
       )}
 
       {/* Create Company */}
+      {/* Prices Tab */}
+      {state.company && activeTab === 'prices' && (
+        <div className="space-y-3">
+          <div className="bg-green-900/30 p-3 rounded border border-green-700">
+            <div className="font-semibold mb-3">💵 Система установки цены</div>
+            
+            <div className="space-y-2">
+              <div>
+                <div className="flex justify-between items-center text-xs mb-1">
+                  <span className="text-gray-300">Текущая цена товара:</span>
+                  <span className="font-bold text-yellow-300 text-sm">${priceValue}</span>
+                </div>
+                <input
+                  type="range"
+                  min="50"
+                  max="200"
+                  value={priceValue}
+                  onChange={(e) => changePrice(parseInt(e.target.value, 10))}
+                  className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-green-500"
+                />
+                <div className="flex justify-between text-xs text-gray-400 mt-1">
+                  <span>$50 (низко)</span>
+                  <span>$200 (высоко)</span>
+                </div>
+              </div>
+
+              <div className="mt-4 p-2 bg-blue-900/30 rounded border border-blue-700 text-xs space-y-1">
+                <div className="font-semibold">📈 Влияние цены:</div>
+                <div className="text-gray-300">
+                  {priceValue < 75 && '✅ НИЗКАЯ ЦЕНА: +20% доля рынка, -20% доход'}
+                  {priceValue >= 75 && priceValue <= 125 && '⚖️ ОПТИМАЛЬНАЯ: Баланс доли рынка и дохода'}
+                  {priceValue > 125 && '⚠️ ВЫСОКАЯ ЦЕНА: +30% доход, -15% доля рынка'}
+                </div>
+                <div className="text-yellow-300 mt-2">
+                  Прибыль в день: ${Math.round((state.company.capital || 0) * 0.05 * (priceValue / 100))}
+                </div>
+              </div>
+
+              <div className="mt-3 p-2 bg-red-900/30 rounded border border-red-700 text-xs">
+                <div className="font-semibold mb-1">⚔️ Конкуренты:</div>
+                <div className="text-gray-300">
+                  {state.company.competitors && state.company.competitors.map((c: any) => (
+                    <div key={c.id} className="flex justify-between text-xs">
+                      <span>{c.name}</span>
+                      <span className="text-yellow-300">${c.price}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Competitors Tab */}
       {state.company && activeTab === 'competitors' && (
         <div className="space-y-2">
