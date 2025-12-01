@@ -21,6 +21,8 @@ export const metadata: Metadata = {
   ]
 };
 
+export const dynamic = 'force-dynamic';
+
 const fontBody = Inter({
   subsets: ['latin', 'cyrillic'],
   variable: '--font-body',
@@ -37,17 +39,28 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cacheVersion = Date.now();
+  const cacheVersion = Math.random().toString(36).substring(7);
   
   return (
     <html lang="ru" className="dark" suppressHydrationWarning>
       <head>
+        <meta httpEquiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0" />
+        <meta httpEquiv="Pragma" content="no-cache" />
+        <meta httpEquiv="Expires" content="0" />
         <script dangerouslySetInnerHTML={{
           __html: `
+            if ('caches' in window) {
+              caches.keys().then(names => names.forEach(name => caches.delete(name)));
+            }
             document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
-              if (!link.href.includes('?v=')) {
-                link.href = link.href + '?v=' + Date.now();
-              }
+              link.href = link.href + (link.href.includes('?') ? '&' : '?') + 'v=' + Date.now();
+            });
+            window.addEventListener('load', () => {
+              document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+                if (!link.href.includes('?v=')) {
+                  link.href = link.href + (link.href.includes('?') ? '&' : '?') + 'v=' + Date.now();
+                }
+              });
             });
           `
         }} />
