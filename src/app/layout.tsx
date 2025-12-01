@@ -42,7 +42,6 @@ export default function RootLayout({
   return (
     <html lang="ru" className="dark" suppressHydrationWarning>
       <head>
-        <script src="/service-worker-register.js" />
         <script dangerouslySetInnerHTML={{
           __html: `
             document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
